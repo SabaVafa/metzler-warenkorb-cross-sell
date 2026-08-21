@@ -161,7 +161,7 @@
 /* Cross-sell "Hinzu" — signature add button (creative, off design-system) */
 .ck-xadd { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
   height: 42px; padding: 0 16px 0 6px; border-radius: var(--r-pill);
-  background: linear-gradient(135deg, #037b7c 0%, #014a4b 100%);
+  background: var(--teal);
   color: #fff; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .01em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 2px 6px rgba(1,82,83,.28), inset 0 1px 0 rgba(255,255,255,.14);
@@ -178,7 +178,7 @@
   background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); transform: skewX(-20deg); }
 .ck-xadd:hover::after { animation: ck-shine .7s ease; }
 @keyframes ck-shine { from { left: -75%; } to { left: 130%; } }
-.ck-xadd.is-added { background: linear-gradient(135deg, #12b268 0%, #009951 100%);
+.ck-xadd.is-added { background: #009951;
   box-shadow: 0 6px 16px rgba(0,153,81,.34), inset 0 1px 0 rgba(255,255,255,.18); animation: ck-pop .34s cubic-bezier(.34,1.56,.64,1); }
 .ck-xadd.is-added .ck-xadd__icon { transform: none; background: rgba(255,255,255,.28); }
 .ck-xadd[aria-disabled="true"] { cursor: default; }

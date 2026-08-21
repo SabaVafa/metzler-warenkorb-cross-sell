@@ -50,6 +50,8 @@
     // item count
     var label = units + (units === 1 ? ' Artikel' : ' Artikel');
     set('#ckCount', label);
+    var posEl = $('.ck-items__count');
+    if (posEl) posEl.textContent = items.length + (items.length === 1 ? ' Position' : ' Positionen');
     var sInfo = $('.ck-stickybar__label'); if (sInfo) sInfo.textContent = 'Gesamt · ' + label;
 
     // free-shipping bar
@@ -148,7 +150,7 @@
   var GENERAL = ['kamera'];
   // Category weight — higher categories are surfaced first when ranking ties.
   var CAT_WEIGHT = { sprechanlage: 3, innenstation: 2, briefkasten: 2 };
-  var XSELL_N = 4;                 // visible slots
+  var XSELL_N = 5;                 // visible slots (fixed min/max)
 
   // Accessory master data, read once from the hidden catalog in the markup.
   // key → { key, sku, price, multi, node }  (node = pristine card to clone)
@@ -175,8 +177,10 @@
   function readCart() {
     var cats = [], skus = {}, included = {};
     $$('#ckItems .ck-item').forEach(function (it) {
-      var cat = it.dataset.cat;
-      if (cat && cats.indexOf(cat) === -1) cats.push(cat);
+      // data-cat may list several categories (combo products), space/comma separated
+      (it.dataset.cat || '').split(/[\s,]+/).forEach(function (c) {
+        if (c && cats.indexOf(c) === -1) cats.push(c);
+      });
       if (it.dataset.sku) skus[it.dataset.sku] = true;
       (it.dataset.included || '').split(/[\s,]+/).forEach(function (k) {
         if (k) included[k] = true;

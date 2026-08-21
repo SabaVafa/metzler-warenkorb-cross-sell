@@ -42,7 +42,7 @@ Drei Schichten in `cart.js`:
    Ausschlüsse aus → bewertet Kandidaten (nach Anzahl passender Warenkorb-Kategorien,
    dann Kategoriegewicht, dann Position in der Regel) → füllt aus `GENERAL` auf →
    Sicherheitsnetz füllt bis `N` mit weiterem passenden Zubehör → `slice(N)`. So bleibt
-   der Block bei `N` (=4), solange genügend Zubehör übrig ist: Wird z. B. der Briefkasten
+   der Block bei `N` (=5, Konstante `XSELL_N`), solange genügend Zubehör übrig ist: Wird z. B. der Briefkasten
    entfernt, fallen dessen Zubehörteile raus und die frei gewordenen Plätze werden mit
    Zubehör für die verbleibenden Produkte (z. B. Netzgerät, Patchkabel) aufgefüllt.
 3. **Auslöser** – `refreshXsell()` läuft in `recalc()` (feuert bei Menge/Entfernen) und
