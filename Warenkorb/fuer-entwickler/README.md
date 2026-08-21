@@ -40,7 +40,11 @@ Drei Schichten in `cart.js`:
    (kategorie­übergreifende Auffüll-Liste) und `CAT_WEIGHT` (Priorität je Kategorie).
 2. **Auswahl** – `getSuggestions(cart, added, N)`, eine **reine Funktion**: schließt
    Ausschlüsse aus → bewertet Kandidaten (nach Anzahl passender Warenkorb-Kategorien,
-   dann Kategoriegewicht, dann Position in der Regel) → füllt aus `GENERAL` auf → `slice(N)`.
+   dann Kategoriegewicht, dann Position in der Regel) → füllt aus `GENERAL` auf →
+   Sicherheitsnetz füllt bis `N` mit weiterem passenden Zubehör → `slice(N)`. So bleibt
+   der Block bei `N` (=4), solange genügend Zubehör übrig ist: Wird z. B. der Briefkasten
+   entfernt, fallen dessen Zubehörteile raus und die frei gewordenen Plätze werden mit
+   Zubehör für die verbleibenden Produkte (z. B. Netzgerät, Patchkabel) aufgefüllt.
 3. **Auslöser** – `refreshXsell()` läuft in `recalc()` (feuert bei Menge/Entfernen) und
    einmal nach jedem „Hinzu"-Klick.
 

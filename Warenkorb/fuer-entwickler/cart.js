@@ -138,12 +138,14 @@
   // (1) Relationship source ------------------------------------------------
   // Cart category → ordered accessory keys (most relevant first).
   var RULES = {
-    sprechanlage: ['verteiler', 'patchkabel'],
-    innenstation: ['patchkabel'],
+    sprechanlage: ['verteiler', 'netzteil', 'patchkabel'],
+    innenstation: ['patchkabel', 'netzteil'],
     briefkasten:  ['namensschild', 'standfuss']
   };
-  // Fallback pool used to keep the strip full (cross-category security upsell).
-  var GENERAL = ['alarm', 'kamera'];
+  // Backfill pool — used only to keep the strip full when a category runs out
+  // of accessories (e.g. after a whole category is removed). Accessories /
+  // non-configurable products ONLY — never a configurable product.
+  var GENERAL = ['kamera'];
   // Category weight — higher categories are surfaced first when ranking ties.
   var CAT_WEIGHT = { sprechanlage: 3, innenstation: 2, briefkasten: 2 };
   var XSELL_N = 4;                 // visible slots
@@ -218,10 +220,20 @@
       })
       .map(function (s) { return s.key; });
 
-    // Backfill from the general pool so the strip stays useful.
+    // Backfill from the general pool (cross-category upsell) so freed slots —
+    // e.g. after a Briefkasten is removed — get refilled with something useful.
     GENERAL.forEach(function (key) {
       if (ranked.indexOf(key) === -1 && !isExcluded(key)) ranked.push(key);
     });
+
+    // Safety net: keep the strip at N whenever the eligible catalog allows it,
+    // pulling any remaining accessory in catalog order. The strip only drops
+    // below N once fewer than N accessories are still eligible.
+    if (ranked.length < N) {
+      Object.keys(ACCESSORIES).forEach(function (key) {
+        if (ranked.length < N && ranked.indexOf(key) === -1 && !isExcluded(key)) ranked.push(key);
+      });
+    }
 
     return ranked.slice(0, N);
   }

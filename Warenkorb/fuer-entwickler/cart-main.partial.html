@@ -36,8 +36,11 @@
           <div class="ck-items" id="ckItems">
             <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count">3 Positionen</span></div>
 
-            <!-- Item 1 — VDM10 (configured + engraving). data-included: accessories already bundled in the configuration → excluded from suggestions. -->
-            <article class="ck-item" data-price="699.00" data-qty="1" data-cat="sprechanlage" data-sku="31101-AN" data-included="verteiler">
+            <!-- Item 1 — VDM10 (configured + engraving).
+                 data-included would list accessories already bundled in the configuration
+                 (canonical keys) so they are excluded from suggestions — e.g. data-included="verteiler".
+                 Left empty here so the strip can keep 4 relevant accessories; enable per product as needed. -->
+            <article class="ck-item" data-price="699.00" data-qty="1" data-cat="sprechanlage" data-sku="31101-AN">
               <div class="ck-item__media"><img src="Product%20Image/Sprechanlage/video-station.png" alt="Metzler VDM10 2.0 Video-Türsprechanlage Colson"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
@@ -229,6 +232,19 @@
                 </div>
               </article>
 
+              <article class="pcard ck-xcard" data-key="netzteil" data-sku="ZUB-NT1" data-price="59.00" data-name="Netzgerät Hutschiene 48 V – für IP-Sprechanlagen" data-img="Product%20Image/Zubehoer/metzler-netzgeraet-hutschiene-48v-ip.png">
+                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Zubehoer/metzler-netzgeraet-hutschiene-48v-ip.png" alt="Netzgerät Hutschiene 48 V – für IP-Sprechanlagen" loading="lazy"></div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(19)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="#">Netzgerät Hutschiene 48 V – für IP-Sprechanlagen</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">59,00 €</span></div>
+                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
               <article class="pcard ck-xcard" data-key="namensschild" data-sku="ZUB-NS1" data-price="24.90" data-name="Namensschild mit Lasergravur (Edelstahl)" data-img="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp" alt="Namensschild mit Lasergravur (Edelstahl)" loading="lazy"></div>
                 <div class="pcard__body">
@@ -251,19 +267,6 @@
                   </div>
                   <h3 class="pcard__title"><a href="#">Standfuß / Montagepfosten (Edelstahl)</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">149,00 €</span></div>
-                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
-                </div>
-              </article>
-
-              <article class="pcard ck-xcard" data-key="alarm" data-sku="ZUB-AL1" data-price="199.00" data-name="HiLook Funk-Alarmanlage – Starter-Set" data-img="Product%20Image/hilook-alarm.webp">
-                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/hilook-alarm.webp" alt="HiLook Funk-Alarmanlage – Starter-Set" loading="lazy"></div>
-                <div class="pcard__body">
-                  <div class="pcard__top">
-                    <span class="pcard__brand">Metzler</span>
-                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(12)</span></span>
-                  </div>
-                  <h3 class="pcard__title"><a href="#">HiLook Funk-Alarmanlage – Starter-Set</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">199,00 €</span></div>
                   <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
