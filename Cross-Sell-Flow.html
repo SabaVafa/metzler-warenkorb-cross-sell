@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dynamic Accessory Recommendations in the Cart — Concept</title>
+<style>
+  :root{
+    --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10);
+    --mint:#5CDBD3; --schwarz:#1A171B; --green:#009951; --rot:#D42924;
+    --paper:#F5F6FA; --white:#fff; --g100:#F0F0F0; --g300:#DADADA; --g500:#A1A1A1; --muted:#6A6A6A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--schwarz);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:60rem;margin:0 auto;padding:0 1.5rem 4rem;}
+
+  /* Header */
+  header{background:linear-gradient(135deg,#026a6b 0%,#013e3f 100%);color:#fff;margin-bottom:2.5rem;}
+  .header-inner{max-width:60rem;margin:0 auto;padding:3rem 1.5rem 2.5rem;}
+  .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mint);margin-bottom:.75rem;}
+  header h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:.6rem;max-width:34ch;}
+  header p{color:rgba(255,255,255,.82);max-width:66ch;font-size:1.05rem;}
+  .brand{display:flex;align-items:center;gap:.6rem;margin-bottom:2rem;font-weight:800;letter-spacing:.14em;font-size:1rem;}
+  .brand .m{width:26px;height:26px;border-radius:5px;background:var(--rot);display:grid;place-items:center;color:#fff;font-weight:800;font-size:.9rem;}
+
+  /* Sections */
+  section{background:var(--white);border:1px solid var(--g300);border-radius:12px;padding:1.75rem 2rem;margin-bottom:1.25rem;}
+  .sec-head{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;}
+  .sec-num{width:2rem;height:2rem;flex:none;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.95rem;}
+  h2{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;}
+  h2 .light{color:var(--muted);font-weight:400;font-size:1rem;}
+  p.lead{color:var(--muted);margin-bottom:1rem;}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.95rem;}
+  th,td{text-align:left;padding:.7rem .85rem;border-bottom:1px solid var(--g100);vertical-align:top;}
+  thead th{background:var(--teal);color:#fff;font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:0;}
+  thead th:first-child{border-top-left-radius:8px;} thead th:last-child{border-top-right-radius:8px;}
+  tbody tr:nth-child(even){background:var(--teal-5);}
+  td strong{color:var(--schwarz);}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--g100);border-radius:8px;}
+
+  /* Flow / code */
+  .flow{background:var(--schwarz);color:#e8eef0;border-radius:10px;padding:1.25rem 1.4rem;font-family:"SFMono-Regular",Consolas,"Roboto Mono",monospace;font-size:.9rem;line-height:1.9;overflow-x:auto;white-space:pre;}
+  .flow .k{color:var(--mint);font-weight:700;}
+
+  /* Callout */
+  .callout{background:var(--teal-5);border:1px solid rgba(1,82,83,.22);border-left:4px solid var(--teal);border-radius:8px;padding:1rem 1.25rem;margin-top:1rem;}
+  .callout strong{color:var(--teal);}
+
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--teal);background:var(--teal-10);border-radius:999px;padding:.2rem .7rem;}
+
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin:.5rem 0;}
+  ul.clean li{padding-left:1.4rem;position:relative;}
+  ul.clean li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--teal);}
+
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem;font-size:.95rem;}
+  .kv dt{font-weight:700;color:var(--teal);white-space:nowrap;}
+  .kv dd{color:var(--schwarz);}
+
+  code{background:var(--g100);border-radius:4px;padding:.05rem .35rem;font-family:"SFMono-Regular",Consolas,monospace;font-size:.88em;}
+
+  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--g300);}
+
+  @media print{
+    body{background:#fff;}
+    header{background:var(--teal)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    section{break-inside:avoid;border-color:var(--g300);}
+    thead th,tbody tr:nth-child(even),.flow,.callout,.pill{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand"><span class="m">M</span> METZLER</div>
+    <p class="eyebrow">Cross-Sell · Concept</p>
+    <h1>Dynamic Accessory Recommendations in the Cart</h1>
+    <p>Automatically surface the <em>relevant accessories</em> for the products already in the cart (the “Passendes Zubehör” block) — and refresh the suggestions live whenever the cart changes.</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <p class="lead">The flow has three layers:</p>
+    <dl class="kv">
+      <dt>1 · Relationship source</dt><dd>Where does the product → accessory mapping come from?</dd>
+      <dt>2 · Selection algorithm</dt><dd>Which suggestions are chosen, and in what order?</dd>
+      <dt>3 · Refresh trigger</dt><dd>When is the list recomputed and re-rendered?</dd>
+    </dl>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">1</span><h2>Where the “relevant accessories” come from</h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Option</th><th>How it works</th><th>Effort</th><th>Best when</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A · JTL native cross-selling</strong></td><td>Assign an <strong>“Accessories” cross-selling group</strong> to each product in WaWi/Shop. The cart reads each line item’s cross-sells.</td><td>Low<br>(no dev, data entry only)</td><td>You want the shop team to maintain it</td></tr>
+          <tr><td><strong>B · Rule / category mapping</strong></td><td>A mapping table: <em>product category → accessory set</em>. Seeded from the accessory list we already produced (cross-sell audit).</td><td>Medium<br>(one mapping + snippet/plugin)</td><td>You want automatic coverage without tagging every SKU</td></tr>
+          <tr><td><strong>C · Data-driven</strong></td><td>Compute co-purchase pairs from order history (“frequently bought together”) — or a plugin.</td><td>Higher</td><td>You have enough order volume</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout"><strong>Recommendation:</strong> Start with <strong>B</strong> (category rules, seeded from the cross-sell audit) and let <strong>A</strong> override it for hero products (e.g. VDM10 → its exact matching splitter). Rules give instant coverage; manual assignments give precision where it matters.</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">2</span><h2>Selection algorithm <span class="light">· runs on every cart change</span></h2></div>
+    <div class="flow"><span class="k">Cart line items</span>
+   → for each item, look up its accessory candidates (A and/or B)
+   → <span class="k">MERGE</span>      all candidates
+   → <span class="k">DEDUPE</span>
+   → <span class="k">EXCLUDE</span>    items already in the cart
+   → <span class="k">EXCLUDE</span>    out-of-stock / customizable base products
+   → <span class="k">RANK</span>       exact-SKU match &gt; category match &gt; popularity
+   → <span class="k">LIMIT</span>      to N (e.g. 4)
+   → render into the “Passendes Zubehör” block</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">3</span><h2>Refresh trigger <span class="light">· this is what makes it “dynamic”</span></h2></div>
+    <p>Recompute and re-render the block on every cart mutation: <strong>add · remove · quantity change</strong> (and after an accessory is added via the button).</p>
+    <ul class="clean">
+      <li><strong>In the prototype:</strong> a single <code>renderXsell()</code> call inside the existing <code>recalc()</code> function.</li>
+      <li><strong>In the JTL shop:</strong> the same logic server-side (cart template) with an <strong>AJAX refresh</strong> on cart update.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">4</span><h2>How it maps to the stack (JTL-Shop)</h2></div>
+    <dl class="kv">
+      <dt>Data</dt><dd>Cross-selling groups in WaWi <strong>or</strong> a small mapping table in a custom plugin.</dd>
+      <dt>Rendering</dt><dd><code>Warenkorb.tpl</code> (or a plugin) loops the line items → queries the accessory set → outputs the <code>.ck-xsell</code> block we already designed.</dd>
+      <dt>Add to cart</dt><dd>The “+ Hinzu” button posts to the cart, then the block re-renders via AJAX → suggestions update live.</dd>
+    </dl>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">5</span><h2>Example mapping <span class="light">· category rules as a starting point</span></h2></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Product in cart</th><th>Suggested accessories</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Intercom</strong> (e.g. VDM10)</td><td>2-wire splitter + transformer · Cat6 patch cable · indoor station · power supply</td></tr>
+          <tr><td><strong>Mailbox</strong></td><td>Mailbox stand · replacement lock · newspaper compartment · mounting kit</td></tr>
+          <tr><td><strong>Doorbell</strong></td><td>Bell transformer · push button · chime/gong · wireless receiver</td></tr>
+          <tr><td><strong>Parcel box</strong></td><td>Replacement lock · base plate / stand · mounting kit</td></tr>
+          <tr><td><strong>Camera / security</strong></td><td>Power supply · PoE switch · storage (HDD) · patch cable</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="border-color:rgba(1,82,83,.3);background:var(--teal-5);">
+    <div class="sec-head"><span class="sec-num">6</span><h2>Next step — working prototype</h2></div>
+    <p>The prototype can demonstrate the flow <strong>end to end</strong>: a small accessory catalog + a category→accessory mapping, each cart line tagged with its category, and the “Passendes Zubehör” list <strong>recomputing live</strong> as items are added/removed (hiding accessories already in the cart).</p>
+    <p style="margin-top:.75rem;"><strong>To decide — basis for the demo:</strong></p>
+    <ul class="clean">
+      <li><span class="pill">Option 1</span>&nbsp; Category rules (Intercom / Mailbox / Doorbell → accessory sets)</li>
+      <li><span class="pill">Option 2</span>&nbsp; Per-product SKU mapping (more precise, e.g. VDM10 → its exact splitter/transformer)</li>
+    </ul>
+  </section>
+
+  <footer>Metzler · Cross-Sell Concept · Cart — accessory recommendations</footer>
+
+</div>
+</body>
+</html>
