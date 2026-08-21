@@ -36,8 +36,8 @@
           <div class="ck-items" id="ckItems">
             <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count">3 Positionen</span></div>
 
-            <!-- Item 1 — VDM10 (configured + engraving) -->
-            <article class="ck-item" data-price="699.00" data-qty="1">
+            <!-- Item 1 — VDM10 (configured + engraving). data-included: accessories already bundled in the configuration → excluded from suggestions. -->
+            <article class="ck-item" data-price="699.00" data-qty="1" data-cat="sprechanlage" data-sku="31101-AN" data-included="verteiler">
               <div class="ck-item__media"><img src="Product%20Image/Sprechanlage/video-station.png" alt="Metzler VDM10 2.0 Video-Türsprechanlage Colson"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
@@ -69,7 +69,7 @@
             </article>
 
             <!-- Item 2 — Innenstation -->
-            <article class="ck-item" data-price="349.00" data-qty="1">
+            <article class="ck-item" data-price="349.00" data-qty="1" data-cat="innenstation" data-sku="39510-SW">
               <div class="ck-item__media"><img src="Product%20Image/Innenstation/metzler-intercom-innenstation-ultra-10-zoll-touchscreen-lan-poe-schwarz.webp" alt="Metzler Innenstation Ultra 10 Zoll"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
@@ -95,7 +95,7 @@
             </article>
 
             <!-- Item 3 — Briefkasten (sale) -->
-            <article class="ck-item" data-price="189.00" data-was="209.00" data-qty="2">
+            <article class="ck-item" data-price="189.00" data-was="209.00" data-qty="2" data-cat="briefkasten" data-sku="22140-AN">
               <div class="ck-item__media"><img src="Product%20Image/briefkasten-ohne-gravur.webp" alt="Metzler Briefkasten Lepo ohne Gravur"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
@@ -180,16 +180,30 @@
 
       </div><!-- /.ck-layout -->
 
-      <!-- Passendes Zubehör – volle Breite -->
-      <section class="ck-xsell" aria-labelledby="ckXsellTitle">
+      <!-- Passendes Zubehör – volle Breite.
+           Die Karten werden von cart.js (getSuggestions/renderXsell) dynamisch aus
+           #ckXcatalog erzeugt, passend zu den Kategorien im Warenkorb und ohne bereits
+           konfigurierte oder bereits im Warenkorb liegende Positionen. -->
+      <section class="ck-xsell" aria-labelledby="ckXsellTitle" id="ckXsell" hidden>
             <div class="ck-xsell__head">
               <div>
                 <span class="ck-eyebrow">Empfohlen</span><h2 class="ck-xsell__title" id="ckXsellTitle">Passendes Zubehör</h2>
               </div>
             </div>
-            <div class="ck-xsell__scroll">
+            <!-- von renderXsell() befüllt -->
+            <div class="ck-xsell__scroll" id="ckXsellScroll"></div>
+          </section>
 
-              <article class="pcard ck-xcard" data-price="89.00" data-name="2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)" data-img="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp">
+      <!-- ============ ZUBEHÖR-KATALOG (Datenquelle, nicht sichtbar) ============
+           Prototyp-Stammdaten für die Empfehlungs-Engine. Jede Karte = ein Zubehör.
+           data-key   = kanonischer Schlüssel (verknüpft Regeln ↔ Karte ↔ Konfig-Ausschluss)
+           data-sku   = Artikelnummer (Ausschluss, wenn bereits als Position im Warenkorb)
+           data-multi = "1" bei Verbrauchsartikeln (Kabel o. Ä.) → bleibt trotz „im Warenkorb" empfohlen
+           Regeln Kategorie→Schlüssel liegen in cart.js (RULES). Im echten Shop kommt dieser
+           Katalog aus WaWi/DB statt aus dem DOM. -->
+      <div class="ck-xcatalog" id="ckXcatalog" hidden aria-hidden="true">
+
+              <article class="pcard ck-xcard" data-key="verteiler" data-sku="ZUB-VT4" data-price="89.00" data-name="2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)" data-img="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp" alt="2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)" loading="lazy"></div>
                 <div class="pcard__body">
                   <div class="pcard__top">
@@ -202,7 +216,7 @@
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="9.90" data-name="Patchkabel flach Cat6 – weiß, 3 m" data-img="Product%20Image/Anschluss/metzler-patchkabel-flach-cat6-weiss.webp">
+              <article class="pcard ck-xcard" data-key="patchkabel" data-sku="ZUB-PK3" data-multi="1" data-price="9.90" data-name="Patchkabel flach Cat6 – weiß, 3 m" data-img="Product%20Image/Anschluss/metzler-patchkabel-flach-cat6-weiss.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Anschluss/metzler-patchkabel-flach-cat6-weiss.webp" alt="Patchkabel flach Cat6 – weiß, 3 m" loading="lazy"></div>
                 <div class="pcard__body">
                   <div class="pcard__top">
@@ -215,7 +229,33 @@
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="199.00" data-name="HiLook Funk-Alarmanlage – Starter-Set" data-img="Product%20Image/hilook-alarm.webp">
+              <article class="pcard ck-xcard" data-key="namensschild" data-sku="ZUB-NS1" data-price="24.90" data-name="Namensschild mit Lasergravur (Edelstahl)" data-img="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp">
+                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp" alt="Namensschild mit Lasergravur (Edelstahl)" loading="lazy"></div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(17)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="#">Namensschild mit Lasergravur (Edelstahl)</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">24,90 €</span></div>
+                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="standfuss" data-sku="ZUB-SF1" data-price="149.00" data-name="Standfuß / Montagepfosten (Edelstahl)" data-img="Product%20Image/Zubehoer/metzler-standfuss-montagepfosten-edelstahl.webp">
+                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Zubehoer/metzler-standfuss-montagepfosten-edelstahl.webp" alt="Standfuß / Montagepfosten (Edelstahl)" loading="lazy"></div>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(9)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="#">Standfuß / Montagepfosten (Edelstahl)</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">149,00 €</span></div>
+                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="alarm" data-sku="ZUB-AL1" data-price="199.00" data-name="HiLook Funk-Alarmanlage – Starter-Set" data-img="Product%20Image/hilook-alarm.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/hilook-alarm.webp" alt="HiLook Funk-Alarmanlage – Starter-Set" loading="lazy"></div>
                 <div class="pcard__body">
                   <div class="pcard__top">
@@ -228,7 +268,7 @@
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="549.00" data-name="HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)" data-img="Product%20Image/%C3%9Cberwachungskamera/hilook-by-hikvision-4k-ueberwachungskamera-set-4-4k-turret-kamera-smart-hybrid-light-nvr-8-ch-2-tb-hdd-smartphone-app.webp">
+              <article class="pcard ck-xcard" data-key="kamera" data-sku="ZUB-CAM4" data-price="549.00" data-name="HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)" data-img="Product%20Image/%C3%9Cberwachungskamera/hilook-by-hikvision-4k-ueberwachungskamera-set-4-4k-turret-kamera-smart-hybrid-light-nvr-8-ch-2-tb-hdd-smartphone-app.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/%C3%9Cberwachungskamera/hilook-by-hikvision-4k-ueberwachungskamera-set-4-4k-turret-kamera-smart-hybrid-light-nvr-8-ch-2-tb-hdd-smartphone-app.webp" alt="HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)" loading="lazy"></div>
                 <div class="pcard__body">
                   <div class="pcard__top">
@@ -241,8 +281,7 @@
                 </div>
               </article>
 
-            </div>
-          </section>
+      </div><!-- /#ckXcatalog -->
     </div><!-- /#cartFilled -->
     </div><!-- /.ck-inner -->
 

@@ -54,6 +54,9 @@
 
     // free-shipping bar
     updateShip(payable);
+
+    // dynamic accessory recommendations react to every cart change
+    refreshXsell();
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
@@ -124,35 +127,168 @@
     });
   }
 
+  // =========================================================================
+  // Dynamic accessory recommendations — Phase 1 (category rules)
+  // =========================================================================
+  // Three layers: (1) relationship source = RULES (category → accessory keys),
+  // (2) selection = getSuggestions() (pure), (3) refresh trigger = recalc()/add.
+  // In the live shop RULES + the catalog come from WaWi/DB; here they are seeded
+  // from the finder datasets and rendered from the hidden #ckXcatalog markup.
+
+  // (1) Relationship source ------------------------------------------------
+  // Cart category → ordered accessory keys (most relevant first).
+  var RULES = {
+    sprechanlage: ['verteiler', 'patchkabel'],
+    innenstation: ['patchkabel'],
+    briefkasten:  ['namensschild', 'standfuss']
+  };
+  // Fallback pool used to keep the strip full (cross-category security upsell).
+  var GENERAL = ['alarm', 'kamera'];
+  // Category weight — higher categories are surfaced first when ranking ties.
+  var CAT_WEIGHT = { sprechanlage: 3, innenstation: 2, briefkasten: 2 };
+  var XSELL_N = 4;                 // visible slots
+
+  // Accessory master data, read once from the hidden catalog in the markup.
+  // key → { key, sku, price, multi, node }  (node = pristine card to clone)
+  var ACCESSORIES = {};
+  function loadCatalog() {
+    $$('#ckXcatalog .ck-xcard').forEach(function (card) {
+      var key = card.dataset.key;
+      if (!key) return;
+      ACCESSORIES[key] = {
+        key:   key,
+        sku:   card.dataset.sku || '',
+        price: parseFloat(card.dataset.price) || 0,
+        multi: card.dataset.multi === '1',   // consumable → may be recommended repeatedly
+        node:  card
+      };
+    });
+  }
+
+  // Accessory keys added via the strip this session (kept out of future suggestions).
+  var addedKeys = {};
+
+  // Snapshot the cart as plain data: categories present, line-item SKUs,
+  // and accessory keys already bundled in a configuration (data-included).
+  function readCart() {
+    var cats = [], skus = {}, included = {};
+    $$('#ckItems .ck-item').forEach(function (it) {
+      var cat = it.dataset.cat;
+      if (cat && cats.indexOf(cat) === -1) cats.push(cat);
+      if (it.dataset.sku) skus[it.dataset.sku] = true;
+      (it.dataset.included || '').split(/[\s,]+/).forEach(function (k) {
+        if (k) included[k] = true;
+      });
+    });
+    return { cats: cats, skus: skus, included: included };
+  }
+
+  // (2) Selection algorithm — PURE: (cart snapshot, added set) → ordered keys.
+  function getSuggestions(cart, added, N) {
+    N = N || XSELL_N;
+    added = added || {};
+
+    function isExcluded(key) {
+      var acc = ACCESSORIES[key];
+      if (!acc) return true;                            // unknown key
+      if (acc.multi) return false;                      // consumables always allowed
+      if (cart.included[key]) return true;              // already bundled in a configuration
+      if (acc.sku && cart.skus[acc.sku]) return true;   // already a line item in the cart
+      if (added[key]) return true;                      // just added via the strip
+      return false;
+    }
+
+    // Score every category-matched candidate.
+    var scored = {};   // key → { key, match, weight, pos }
+    cart.cats.forEach(function (cat) {
+      var w = CAT_WEIGHT[cat] || 1;
+      (RULES[cat] || []).forEach(function (key, pos) {
+        if (isExcluded(key)) return;
+        var s = scored[key] || (scored[key] = { key: key, match: 0, weight: 0, pos: pos });
+        s.match  += 1;                        // # of cart categories recommending it
+        s.weight  = Math.max(s.weight, w);    // strongest owning category
+        s.pos     = Math.min(s.pos, pos);     // best position within a rule
+      });
+    });
+
+    var ranked = Object.keys(scored)
+      .map(function (k) { return scored[k]; })
+      .sort(function (a, b) {
+        return (b.match - a.match) || (b.weight - a.weight) || (a.pos - b.pos);
+      })
+      .map(function (s) { return s.key; });
+
+    // Backfill from the general pool so the strip stays useful.
+    GENERAL.forEach(function (key) {
+      if (ranked.indexOf(key) === -1 && !isExcluded(key)) ranked.push(key);
+    });
+
+    return ranked.slice(0, N);
+  }
+
+  // (3a) Render — build the visible strip from a key list; hide when empty.
+  function renderXsell(keys) {
+    var scroll = $('#ckXsellScroll'), section = $('#ckXsell');
+    if (!scroll || !section) return;
+    scroll.innerHTML = '';
+    keys.forEach(function (key) {
+      var acc = ACCESSORIES[key];
+      if (!acc) return;
+      var card = acc.node.cloneNode(true);   // clone the pristine catalog card
+      card.removeAttribute('hidden');
+      scroll.appendChild(card);
+    });
+    var has = scroll.children.length > 0;
+    section.hidden = !has;
+    if (has) decorateXadd(scroll);
+  }
+
+  // (3b) Refresh trigger — recompute + re-render from the current cart.
+  function refreshXsell() {
+    renderXsell(getSuggestions(readCart(), addedKeys, XSELL_N));
+  }
+
   // ---- Cross-sell add → accessible success state + open drawer -----------
   var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
-  function bindXsell() {
-    $$('.ck-xadd').forEach(function (btn) {
+
+  // Set button label/aria on freshly rendered cards (markup already carries the + icon).
+  function decorateXadd(scope) {
+    $$('.ck-xadd', scope).forEach(function (btn) {
       var card = btn.closest('.ck-xcard');
-      var name = card.dataset.name || (($('.pcard__title', card) || {}).textContent || '');
-      name = name.trim();
+      var name = (card && card.dataset.name || '').trim();
       btn.setAttribute('type', 'button');
       btn.setAttribute('aria-label', name ? (name + ' zum Warenkorb hinzufügen') : 'Zum Warenkorb hinzufügen');
-      btn.innerHTML = ICON_PLUS + '<span class="ck-xadd__label">Hinzu</span>';
+    });
+  }
 
-      btn.addEventListener('click', function () {
-        if (btn.classList.contains('is-added')) return;          // debounce repeat clicks
-        var price = parseFloat(card.dataset.price);
-        var imgEl = $('.pcard__img', card); var img = card.dataset.img || (imgEl ? imgEl.getAttribute('src') : '');
+  // One delegated handler — survives re-renders of the strip.
+  function bindXsell() {
+    var scroll = $('#ckXsellScroll');
+    if (!scroll) return;
+    scroll.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.ck-xadd') : null;
+      if (!btn || !scroll.contains(btn)) return;
+      if (btn.classList.contains('is-added')) return;          // debounce repeat clicks
 
-        btn.classList.add('is-added');
-        btn.setAttribute('aria-disabled', 'true');
-        btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
-        announce(name + ' wurde zum Warenkorb hinzugefügt.');
-        openDrawer(name, price, img);
+      var card  = btn.closest('.ck-xcard');
+      var key   = card.dataset.key;
+      var name  = (card.dataset.name || (($('.pcard__title', card) || {}).textContent || '')).trim();
+      var price = parseFloat(card.dataset.price);
+      var imgEl = $('.pcard__img', card);
+      var img   = card.dataset.img || (imgEl ? imgEl.getAttribute('src') : '');
 
-        setTimeout(function () {
-          btn.classList.remove('is-added');
-          btn.removeAttribute('aria-disabled');
-          btn.innerHTML = ICON_PLUS + '<span class="ck-xadd__label">Hinzu</span>';
-        }, 1800);
-      });
+      btn.classList.add('is-added');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
+      announce(name + ' wurde zum Warenkorb hinzugefügt.');
+      openDrawer(name, price, img);
+
+      // Remember non-consumables so they drop out of future suggestions,
+      // then recompute the strip (the added item is replaced by the next candidate).
+      var acc = ACCESSORIES[key];
+      if (key && !(acc && acc.multi)) addedKeys[key] = true;
+      setTimeout(refreshXsell, 1100);        // let the ✓ state read for a beat first
     });
   }
 
@@ -209,6 +345,7 @@
   }
 
   // ---- init ---------------------------------------------------------------
+  loadCatalog();                 // must run before the first recalc()/refreshXsell()
   bindQty(); bindRemove(); bindVoucher(); bindXsell(); bindSticky();
-  recalc();
+  recalc();                      // computes totals AND renders the first suggestions
 })();

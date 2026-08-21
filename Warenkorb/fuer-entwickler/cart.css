@@ -128,6 +128,9 @@
 .ck-qty input::-webkit-outer-spin-button, .ck-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---- Cross-sell strip (full width) ---------------------------- */
+/* Hidden catalog (data source) + collapsed section must stay hidden even though
+   .pcard sets display:flex — [hidden] alone would be overridden. */
+.ck-xcatalog[hidden], .ck-xsell[hidden] { display: none !important; }
 .ck-xsell { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--graphite-300); }
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }

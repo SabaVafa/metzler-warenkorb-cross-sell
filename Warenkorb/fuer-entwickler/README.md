@@ -23,3 +23,64 @@ Alle warenkorb-spezifischen Klassen beginnen mit `.ck-` – keine Kollision mit 
 - MwSt.-Satz: 19 % (Konstante `VAT_RATE`)
 
 > Referenz: `Desktop/PDP METZLER` (PDP-Projekt + Design-System) wird nur gelesen und bleibt unverändert.
+
+---
+
+## Dynamische Zubehör-Empfehlungen
+
+Der Block **„Passendes Zubehör"** ist nicht mehr fest verdrahtet, sondern wird von
+`cart.js` passend zum Warenkorb-Inhalt berechnet und live neu gerendert – bei jeder
+Änderung an Menge, Position oder Cross-Sell-Zugabe.
+
+### Prototyp – wie es aktuell funktioniert
+
+Drei Schichten in `cart.js`:
+
+1. **Beziehungsquelle** – `RULES` (Kategorie → geordnete Zubehör-Schlüssel), `GENERAL`
+   (kategorie­übergreifende Auffüll-Liste) und `CAT_WEIGHT` (Priorität je Kategorie).
+2. **Auswahl** – `getSuggestions(cart, added, N)`, eine **reine Funktion**: schließt
+   Ausschlüsse aus → bewertet Kandidaten (nach Anzahl passender Warenkorb-Kategorien,
+   dann Kategoriegewicht, dann Position in der Regel) → füllt aus `GENERAL` auf → `slice(N)`.
+3. **Auslöser** – `refreshXsell()` läuft in `recalc()` (feuert bei Menge/Entfernen) und
+   einmal nach jedem „Hinzu"-Klick.
+
+**Ausschluss-Logik** (Kern von Phase 1) – ein Zubehör wird *nicht* empfohlen, wenn es
+- bereits in der Konfiguration einer Position enthalten ist (`data-included` am `.ck-item`),
+- bereits als eigene Position im Warenkorb liegt (SKU-Abgleich), oder
+- gerade über den Block hinzugefügt wurde.
+Ausnahme: Verbrauchsartikel mit `data-multi="1"` (z. B. Kabel) dürfen mehrfach empfohlen werden.
+
+Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im Markup
+(`cart-main.partial.html`) und werden einmalig via `loadCatalog()` eingelesen.
+
+### Datenverträge
+
+| Ort | Attribut(e) | Bedeutung |
+|-----|-------------|-----------|
+| `.ck-item` (Position) | `data-cat` | Kategorie-Schlüssel (steuert `RULES`) |
+| | `data-sku` | Artikelnummer (Ausschluss, wenn Zubehör dieselbe SKU hat) |
+| | `data-included` | Leerzeichen-/kommagetrennte Zubehör-Schlüssel, die in der Konfiguration schon dabei sind |
+| `#ckXcatalog .ck-xcard` (Zubehör) | `data-key` | kanonischer Schlüssel (verknüpft Regel ↔ Karte ↔ Ausschluss) |
+| | `data-sku`, `data-price`, `data-name`, `data-img` | Stammdaten |
+| | `data-multi="1"` | optional: Verbrauchsartikel |
+
+### Phase 2 – Einbau in den echten JTL-Shop
+
+Im Live-Shop kommen Regeln **und** Katalog aus dem Backend statt aus dem DOM. Der
+Prototyp gibt die Verträge dafür vor:
+
+1. **Regeltabelle** (Plugin-Tabelle oder Attribut in WaWi): `Kategorie → [Zubehör-SKU, Position]`.
+   Entspricht 1:1 dem `RULES`-Objekt; Pflege durch das Shop-Team, kein Deployment nötig.
+2. **Serverfunktion** `getZubehoer(cartCategories, excludeSkus, includedKeys, N)` – dieselbe
+   Auswahl-/Ranking-Logik wie `getSuggestions()`, liefert die Zubehör-SKUs. Kann in PHP
+   (Plugin) oder direkt in `Warenkorb.tpl` liegen.
+3. **Ausschlüsse** aus dem echten Warenkorb speisen: `excludeSkus` = SKUs der Positionen,
+   `includedKeys` = in der Artikelkonfiguration gebündeltes Zubehör (JTL-Stücklisten / Variationen).
+4. **Live-Refresh**: bei Warenkorb-Update (`io.php`/AJAX) den Zubehör-Block neu rendern –
+   analog zu `refreshXsell()`. Kein Full-Reload nötig.
+5. **Fallback**: für Hero-SKUs zusätzlich das **JTL-native Cross-Selling** heranziehen
+   (Plan A als Override über den Kategorie-Regeln), falls für ein Produkt eine eigene
+   Zubehör-Liste gepflegt ist.
+
+> Der Prototyp ist **nicht** an Live-Preise/Bestände gekoppelt und ersetzt nicht das
+> Produktiv-Plugin – er definiert Logik und Datenverträge, die Phase 2 im Backend nachbildet.
