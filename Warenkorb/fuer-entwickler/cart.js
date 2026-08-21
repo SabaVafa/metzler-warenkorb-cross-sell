@@ -140,8 +140,8 @@
   // (1) Relationship source ------------------------------------------------
   // Cart category → ordered accessory keys (most relevant first).
   var RULES = {
-    sprechanlage: ['verteiler', 'netzteil', 'patchkabel'],
-    innenstation: ['patchkabel', 'netzteil'],
+    sprechanlage: ['verteiler', 'patchkabel'],
+    innenstation: ['patchkabel'],
     briefkasten:  ['namensschild', 'standfuss']
   };
   // Backfill pool — used only to keep the strip full when a category runs out
