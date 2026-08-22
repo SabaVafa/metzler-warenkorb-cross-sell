@@ -271,4 +271,22 @@
   .ck-item__pricebox { text-align: left; }
   .ck-items__head { padding: var(--sp-4); }
   .ck-main { padding-bottom: 88px; }
+
+  /* Cross-sell becomes a horizontal swipe carousel (5 cards don't fit a phone row) */
+  .ck-xsell__scroll {
+    display: flex;
+    grid-template-columns: none;
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    /* let cards bleed to the screen edge, then pad back so the strip aligns with the page */
+    margin: 0 calc(-1 * var(--sp-4));
+    padding: 0 var(--sp-4) var(--sp-3);
+  }
+  .ck-xsell__scroll .pcard {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
+  }
 }

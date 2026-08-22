@@ -39,8 +39,10 @@ Drei Schichten in `cart.js`:
 1. **Beziehungsquelle** – `RULES` (Kategorie → geordnete Zubehör-Schlüssel), `GENERAL`
    (kategorie­übergreifende Auffüll-Liste) und `CAT_WEIGHT` (Priorität je Kategorie).
 2. **Auswahl** – `getSuggestions(cart, added, N)`, eine **reine Funktion**: schließt
-   Ausschlüsse aus → bewertet Kandidaten (nach Anzahl passender Warenkorb-Kategorien,
-   dann Kategoriegewicht, dann Position in der Regel) → füllt aus `GENERAL` auf →
+   Ausschlüsse aus → wählt **im Round-Robin über die Warenkorb-Kategorien** (nach
+   `CAT_WEIGHT` sortiert, je Runde ein Treffer pro Kategorie), damit jede Kategorie im
+   Warenkorb vertreten ist (ein gemischter Warenkorb zeigt nicht nur Zubehör einer
+   Kategorie) → füllt aus `GENERAL` auf →
    Sicherheitsnetz füllt bis `N` mit weiterem passenden Zubehör → `slice(N)`. So bleibt
    der Block bei `N` (=5, Konstante `XSELL_N`), solange genügend Zubehör übrig ist: Wird z. B. der Briefkasten
    entfernt, fallen dessen Zubehörteile raus und die frei gewordenen Plätze werden mit

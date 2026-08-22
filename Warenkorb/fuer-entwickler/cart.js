@@ -140,9 +140,9 @@
   // (1) Relationship source ------------------------------------------------
   // Cart category → ordered accessory keys (most relevant first).
   var RULES = {
-    sprechanlage: ['verteiler', 'patchkabel'],
-    innenstation: ['patchkabel'],
-    briefkasten:  ['namensschild', 'standfuss']
+    sprechanlage: ['verteiler', 'poe_switch4', 'rfid_karte', 'patchkabel'],
+    innenstation: ['nt_ultra', 'poe_switch4', 'patchkabel', 'tisch_home'],
+    briefkasten:  ['namensschild', 'standfuss', 'hebelschloss', 'zeitungsfach', 'blumenkasten']
   };
   // Backfill pool — used only to keep the strip full when a category runs out
   // of accessories (e.g. after a whole category is removed). Accessories /
@@ -204,38 +204,40 @@
       return false;
     }
 
-    // Score every category-matched candidate.
-    var scored = {};   // key → { key, match, weight, pos }
-    cart.cats.forEach(function (cat) {
-      var w = CAT_WEIGHT[cat] || 1;
-      (RULES[cat] || []).forEach(function (key, pos) {
-        if (isExcluded(key)) return;
-        var s = scored[key] || (scored[key] = { key: key, match: 0, weight: 0, pos: pos });
-        s.match  += 1;                        // # of cart categories recommending it
-        s.weight  = Math.max(s.weight, w);    // strongest owning category
-        s.pos     = Math.min(s.pos, pos);     // best position within a rule
-      });
-    });
+    var ranked = [];
+    function tryPush(key) {
+      if (ranked.indexOf(key) === -1 && !isExcluded(key)) { ranked.push(key); return true; }
+      return false;
+    }
 
-    var ranked = Object.keys(scored)
-      .map(function (k) { return scored[k]; })
-      .sort(function (a, b) {
-        return (b.match - a.match) || (b.weight - a.weight) || (a.pos - b.pos);
-      })
-      .map(function (s) { return s.key; });
+    // Build by ROUND-ROBIN across the cart's categories, so every category in
+    // the cart is represented — a mixed cart (intercom + letterbox) must not
+    // show only one category's accessories. Categories are visited by weight
+    // (desc); within a category its RULES order is the priority. One pick per
+    // category per round → e.g. 3 cats over 5 slots ≈ a 2-2-1 split.
+    var cats = cart.cats.slice().sort(function (a, b) {
+      return (CAT_WEIGHT[b] || 1) - (CAT_WEIGHT[a] || 1);
+    });
+    var progress = true;
+    while (ranked.length < N && progress) {
+      progress = false;
+      for (var i = 0; i < cats.length && ranked.length < N; i++) {
+        var keys = RULES[cats[i]] || [];
+        for (var j = 0; j < keys.length; j++) {
+          if (tryPush(keys[j])) { progress = true; break; }   // one pick per category per round
+        }
+      }
+    }
 
     // Backfill from the general pool (cross-category upsell) so freed slots —
-    // e.g. after a Briefkasten is removed — get refilled with something useful.
-    GENERAL.forEach(function (key) {
-      if (ranked.indexOf(key) === -1 && !isExcluded(key)) ranked.push(key);
-    });
+    // e.g. after a whole category is removed — still get filled.
+    GENERAL.forEach(tryPush);
 
     // Safety net: keep the strip at N whenever the eligible catalog allows it,
-    // pulling any remaining accessory in catalog order. The strip only drops
-    // below N once fewer than N accessories are still eligible.
+    // pulling any remaining accessory in catalog order.
     if (ranked.length < N) {
       Object.keys(ACCESSORIES).forEach(function (key) {
-        if (ranked.length < N && ranked.indexOf(key) === -1 && !isExcluded(key)) ranked.push(key);
+        if (ranked.length < N) tryPush(key);
       });
     }
 
