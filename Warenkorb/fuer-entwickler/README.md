@@ -70,23 +70,164 @@ Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im 
 | | `data-sku`, `data-price`, `data-name`, `data-img` | Stammdaten |
 | | `data-multi="1"` | optional: Verbrauchsartikel |
 
-### Phase 2 – Einbau in den echten JTL-Shop
+### Phase 2 – Konkreter JTL-Plugin-Bauplan
 
-Im Live-Shop kommen Regeln **und** Katalog aus dem Backend statt aus dem DOM. Der
-Prototyp gibt die Verträge dafür vor:
+Ziel: dieselbe Logik wie im Prototyp, aber Regeln + Katalog aus dem Backend, echte
+Preise/Bestände, live per AJAX. Umsetzung als **JTL-Shop-5-Plugin** (wartbar,
+update-sicher, kein Theme-Bruch). Der Prototyp ist die Referenz-Implementierung:
+`getSuggestions()` → `getZubehoer()`, `.pcard`-Markup + `cart.css` bleiben 1:1.
 
-1. **Regeltabelle** (Plugin-Tabelle oder Attribut in WaWi): `Kategorie → [Zubehör-SKU, Position]`.
-   Entspricht 1:1 dem `RULES`-Objekt; Pflege durch das Shop-Team, kein Deployment nötig.
-2. **Serverfunktion** `getZubehoer(cartCategories, excludeSkus, includedKeys, N)` – dieselbe
-   Auswahl-/Ranking-Logik wie `getSuggestions()`, liefert die Zubehör-SKUs. Kann in PHP
-   (Plugin) oder direkt in `Warenkorb.tpl` liegen.
-3. **Ausschlüsse** aus dem echten Warenkorb speisen: `excludeSkus` = SKUs der Positionen,
-   `includedKeys` = in der Artikelkonfiguration gebündeltes Zubehör (JTL-Stücklisten / Variationen).
-4. **Live-Refresh**: bei Warenkorb-Update (`io.php`/AJAX) den Zubehör-Block neu rendern –
-   analog zu `refreshXsell()`. Kein Full-Reload nötig.
-5. **Fallback**: für Hero-SKUs zusätzlich das **JTL-native Cross-Selling** heranziehen
-   (Plan A als Override über den Kategorie-Regeln), falls für ein Produkt eine eigene
-   Zubehör-Liste gepflegt ist.
+#### 1. Zielarchitektur (Datenfluss)
+
+```
+WaWi/Backend ──seed──▶ Plugin-Tabellen (Regeln + Katalog)
+                              │
+Warenkorb (kArtikel[], Kategorien, Stücklisten)
+                              ▼
+        RecommendationService::getZubehoer(cats, excludeSkus, includedKeys, N)
+          → Round-Robin-Ranking (Port aus cart.js) → kArtikel[]
+                              ▼
+        Artikel-Objekte laden (Preis, Bestand, Bild, Bewertung)
+                              ▼
+     Smarty-Partial (.pcard-Markup)  ──▶  Warenkorb-Seite
+                              ▲
+     AJAX/IO bei Warenkorb-Update  ──▶  nur den Block neu rendern
+```
+
+#### 2. Plugin-Dateistruktur
+
+```
+plugins/metzler_crosssell/
+├─ info.xml                      # Manifest: ID, Version, Hooks, Settings, Migrations
+├─ Bootstrap.php                 # extends JTL\Plugin\Bootstrapper – Hooks registrieren
+├─ Migrations/
+│  ├─ Migration20260101120000.php   # Tabellen anlegen (siehe §4)
+│  └─ Migration20260101120100.php   # Seed aus Produktaudit (Liste_A) importieren
+├─ src/
+│  ├─ RecommendationService.php  # getZubehoer() – Kernlogik (Port von getSuggestions)
+│  ├─ CatalogRepository.php      # Regeln + Zubehör-Stammdaten lesen (mit Cache)
+│  └─ CartContext.php            # Warenkorb → {cats[], excludeSkus[], includedKeys[]}
+├─ frontend/
+│  ├─ template/xsell.tpl         # Block-Partial (rendert .ck-xsell + .pcard-Karten)
+│  ├─ css/cart.css               # aus diesem Ordner übernommen
+│  └─ js/cart.js                 # Render/Refresh; getSuggestions entfällt (Server liefert)
+├─ adminmenu/
+│  └─ RulesController.php + tpl  # Backend-Maske zur Regelpflege (§5)
+└─ Locale/  (de-DE, en-GB)       # Sprachvariablen
+```
+
+#### 3. `info.xml` – Kernpunkte
+
+- `<PluginID>metzler_crosssell</PluginID>`, SemVer-Version, Shop-Min-Version.
+- `<Install><Migrations>` aktiviert die Migrations-Klassen.
+- `<Hooks>`: Frontend-Ausgabe + AJAX (siehe §7/§8).
+- `<Settings>`: `XSELL_N` (Default 5), Ranking-Modus (round-robin | score), Fallback an/aus,
+  Cache-TTL. Bewusst wenige globale Schalter – die Regeln selbst leben in der DB, nicht in `info.xml`.
+- `<AdminMenu>`: Menüpunkt „Cross-Selling-Regeln" → `RulesController`.
+
+#### 4. Datenbank-Schema
+
+```sql
+-- Kategorie → Zubehör (das RULES-Objekt), gewichtet & sortiert
+CREATE TABLE xplugin_metzler_xsell_rule (
+  kRule        INT AUTO_INCREMENT PRIMARY KEY,
+  cCategory    VARCHAR(64)  NOT NULL,   -- Kategorie-Schlüssel (data-cat)
+  kArtikel     INT          NOT NULL,   -- Zubehör-Artikel (statt SKU-Text → stabil)
+  nPos         SMALLINT     NOT NULL DEFAULT 0,  -- Reihenfolge innerhalb der Kategorie
+  bMulti       TINYINT(1)   NOT NULL DEFAULT 0,  -- Verbrauchsartikel (data-multi)
+  KEY idx_cat (cCategory, nPos)
+);
+-- Kategorie-Gewichte (CAT_WEIGHT) + Fallback-Pool (GENERAL)
+CREATE TABLE xplugin_metzler_xsell_cat (
+  cCategory VARCHAR(64) PRIMARY KEY,
+  nWeight   SMALLINT NOT NULL DEFAULT 1,
+  bGeneral  TINYINT(1) NOT NULL DEFAULT 0  -- Zeile als GENERAL-Backfill markieren
+);
+-- „bereits konfiguriert" (data-included): Artikel X bündelt Zubehör Y
+CREATE TABLE xplugin_metzler_xsell_included (
+  kArtikel        INT NOT NULL,
+  kArtikelZubehoer INT NOT NULL,
+  PRIMARY KEY (kArtikel, kArtikelZubehoer)
+);
+```
+
+Kategorie-Zuordnung eines Artikels: über die vorhandenen JTL-Kategorien
+(`tkategorieartikel`) **oder** ein FreiFeld/Attribut `xsell_cat`. Empfehlung:
+Attribut, damit die Cross-Selling-Kategorie unabhängig von der Shop-Navigation ist
+(1:1 zu `data-cat`).
+
+#### 5. Backend-Regelpflege
+
+`adminmenu`-Tab mit CRUD auf `xplugin_metzler_xsell_rule` / `_cat`:
+- Kategorie anlegen, Gewicht setzen, Zubehör per Artikelsuche zuordnen, Reihenfolge
+  per Drag&Drop, `bMulti`/`bGeneral` togglen.
+- „Included"-Pflege pro Artikel (welches Zubehör ist in der Konfiguration bereits dabei).
+- Seed-Button: Import aus `Produktlisten/Liste_A_Zubehoer_Add-ons.csv` (Bereich→Kategorie-Mapping),
+  danach nur noch Feinpflege.
+- Kein Deployment nötig – Shop-Team pflegt selbst.
+
+#### 6. `RecommendationService::getZubehoer()` – Port von `getSuggestions()`
+
+```php
+public function getZubehoer(array $cats, array $excludeSkus,
+                            array $includedKeys, int $n = 5): array
+```
+Gleiche Schritte wie im Prototyp: `isExcluded()` (included / bereits im Warenkorb /
+`bMulti` erlaubt Mehrfach) → **Round-Robin** über `$cats` (nach `nWeight` sortiert,
+je Runde ein Treffer pro Kategorie) → `GENERAL`-Backfill → Sicherheitsnetz bis `N` →
+`array_slice`. Rückgabe: `kArtikel[]`. Danach echte Artikel laden
+(`JTL\Catalog\Product\Artikel`) → Preis/Bestand/Bild/Bewertung. **Die reine Auswahl
+bleibt testbar** (nur Arrays rein/raus) – 1:1 wie `getSuggestions`.
+
+#### 7. Frontend-Einbau (Rendering)
+
+- **OnPage-Composer-Portlet** „Passendes Zubehör" (empfohlen): Shop-Team platziert den
+  Block per Drag&Drop auf der Warenkorb-Seite – kein Template-Override.
+  Alternativ Smarty-Template-Hook (`\HOOK_SMARTY_OUTPUTFILTER` bzw. Block-`append`
+  im Child-Theme), falls fixe Position gewünscht.
+- Das Portlet/Partial rendert exakt das `.ck-xsell` + `.pcard`-Markup aus dem Prototyp;
+  `cart.css` wird vom Plugin geladen (nach `styles-v2.css`).
+
+#### 8. Live-Refresh (AJAX)
+
+- Plugin-IO-Funktion registrieren (JTL `IO`/`io.php`), z. B. `metzlerXsellRefresh`.
+- `cart.js` ruft sie nach add/remove/qty (wie heute `refreshXsell()`), bekommt das
+  fertige HTML des Blocks zurück und ersetzt `#ckXsellScroll` – kein Full-Reload.
+  Die Add→Done-Animation (Checkmark-Draw, Karten-Leave/Enter) bleibt clientseitig.
+
+#### 9. Fallback / Override
+
+Für Hero-SKUs zusätzlich das **JTL-native Cross-Selling** (WaWi-Cross-Selling-Gruppe)
+lesen: existiert für einen Warenkorb-Artikel eine gepflegte Zubehörliste, hat sie
+Vorrang vor den Kategorie-Regeln (Plan A als Override über Plan B).
+
+#### 10. Performance & Tests
+
+- Regeln/Katalog pro Request einmal cachen (`RedisCache`/JTL-Object-Cache, TTL aus Settings).
+- Unit-Tests für die reine Auswahl (Fixtures = Warenkorb-Zustände → erwartete `kArtikel[]`),
+  identisch zu den im Prototyp geprüften Szenarien (Briefkasten entfernt, Multi-Artikel,
+  Round-Robin-Verteilung, min/max = N).
+
+#### 11. Umfang & Aufwand (Richtwerte, Personentage)
+
+| Baustein | Aufwand |
+|----------|---------|
+| Plugin-Gerüst, `info.xml`, Install/Migrationen | 0,5–1 |
+| DB-Schema + Seed-Importer (aus Produktaudit) | 1 |
+| Backend-Regelpflege (CRUD-Maske) | 1,5–2,5 |
+| `getZubehoer()` + echte Artikeldaten (Preis/Bestand) | 1,5–2 |
+| Frontend-Portlet/Template (reuse `.pcard`/`cart.css`) | 1–1,5 |
+| AJAX-Live-Refresh | 1 |
+| JTL-native Fallback / Hero-Override | 0,5 |
+| Caching, Unit-Tests, QA, A11y | 1,5–2,5 |
+| Doku + Übergabe | 0,5 |
+| **Summe** | **≈ 9–13 PT** |
+
+**MVP-Abkürzung (≈ 3–4 PT):** eine Regeltabelle direkt per SQL/Seed befüllen (noch
+keine Backend-Maske), Block als Portlet, `getZubehoer()` + AJAX. Damit ist die Funktion
+live; die komfortable Regelpflege (§5) folgt als zweiter Schritt.
 
 > Der Prototyp ist **nicht** an Live-Preise/Bestände gekoppelt und ersetzt nicht das
-> Produktiv-Plugin – er definiert Logik und Datenverträge, die Phase 2 im Backend nachbildet.
+> Produktiv-Plugin – er definiert Logik, Datenverträge und UI, die dieses Plugin nachbildet.
+> Hook-/Klassennamen oben sind idiomatisch für JTL-Shop 5 und beim Bau gegen die
+> installierte Shop-Version zu verifizieren.
