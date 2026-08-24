@@ -164,8 +164,17 @@
 .pcard__price { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); }
 .pcard__price--sale { color: var(--red-default); }
 .pcard__uvp { font-size: var(--text-body-sm); color: var(--graphite-500); text-decoration: line-through; }
-.pcard__cart { margin-top: auto; padding-top: var(--sp-4); }
-.pcard__cart .ck-xadd { width: 100%; }
+.pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+.pcard__cart .ck-xadd { flex: 1 1 auto; min-width: 0; }
+/* compact quantity stepper on the recommendation card (matches the cart stepper) */
+.ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px;
+  border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--white); overflow: hidden; }
+.ck-xqty button { width: 30px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .14s, color .14s; }
+.ck-xqty button:hover { background: var(--teal-5); color: var(--teal); }
+.ck-xqty button svg { width: 13px; height: 13px; }
+.ck-xqty input { width: 26px; height: 100%; text-align: center; border: 0; outline: none; background: none;
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ck-xqty input::-webkit-outer-spin-button, .ck-xqty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 /* Cross-sell "Hinzu" — premium add-to-cart button.
    Design intent: calm at rest (flat teal, no shadow), responsive on hover
    (darken to teal-600 + 1px lift + soft directional shadow), one elegant
@@ -244,8 +253,10 @@
 
 .ck-divider { height: 1px; background: var(--graphite-100); margin-block: var(--sp-4); border: 0; }
 
-.ck-sum { display: flex; flex-direction: column; gap: var(--sp-3); }
-.ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-sum { display: flex; flex-direction: column; }
+.ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); padding-block: var(--sp-3); }
+/* hairline divider between each summary row */
+.ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-100); }
 .ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
 .ck-sum__row.is-discount span { color: var(--green); }
 .ck-sum__free { color: var(--green); font-weight: 700; }
@@ -324,3 +335,8 @@
     scroll-snap-align: start;
   }
 }
+
+/* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
+.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ck-item.is-adding { animation: none; } }

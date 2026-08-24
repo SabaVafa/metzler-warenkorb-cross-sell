@@ -15,7 +15,9 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // ---- Totals -------------------------------------------------------------
-  function recalc() {
+  // skipXsell=true updates totals/counts only (used when adding an accessory,
+  // so the strip's leave/enter choreography can run instead of an instant swap).
+  function recalc(skipXsell) {
     var items = $$('#ckItems .ck-item');
     var sub = 0, wasSub = 0, units = 0;
     items.forEach(function (it) {
@@ -58,7 +60,7 @@
     updateShip(payable);
 
     // dynamic accessory recommendations react to every cart change
-    refreshXsell();
+    if (!skipXsell) refreshXsell();
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
@@ -77,11 +79,11 @@
     }
   }
 
-  // ---- Quantity -----------------------------------------------------------
-  function bindQty() {
-    $$('#ckItems .ck-item').forEach(function (it) {
-      var input = $('.ck-qty input', it);
-      var dec = $('[data-dec]', it), inc = $('[data-inc]', it);
+  // ---- Quantity + remove (per item, so dynamically added items work too) --
+  function wireItem(it) {
+    var input = $('.ck-qty input', it);
+    var dec = $('[data-dec]', it), inc = $('[data-inc]', it);
+    if (input && dec && inc) {
       var sync = function () {
         var q = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
         input.value = q; it.dataset.qty = q;
@@ -91,19 +93,20 @@
       dec.addEventListener('click', function () { input.value = (parseInt(input.value, 10) || 1) - 1; sync(); });
       inc.addEventListener('click', function () { input.value = (parseInt(input.value, 10) || 1) + 1; sync(); });
       input.addEventListener('input', sync);
-      sync();
-    });
-  }
-
-  // ---- Remove -------------------------------------------------------------
-  function bindRemove() {
-    $$('#ckItems .ck-remove').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var it = btn.closest('.ck-item');
+      // initial normalize WITHOUT recalc (init + dynamic add call recalc themselves)
+      var q0 = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
+      input.value = q0; it.dataset.qty = q0; dec.disabled = q0 <= 1;
+    }
+    var rm = $('.ck-remove', it);
+    if (rm) {
+      rm.addEventListener('click', function () {
         it.classList.add('is-removing');
         setTimeout(function () { it.remove(); recalc(); }, 300);
       });
-    });
+    }
+  }
+  function bindItems() {
+    $$('#ckItems .ck-item').forEach(wireItem);
   }
 
   // ---- Voucher ------------------------------------------------------------
@@ -272,6 +275,66 @@
     renderXsell(getSuggestions(readCart(), addedKeys, XSELL_N), animate);
   }
 
+  // Current quantity chosen on a cross-sell card (clamped 1–99).
+  function cardQty(card) {
+    var i = $('.ck-xqty input', card);
+    return i ? Math.max(1, Math.min(99, parseInt(i.value, 10) || 1)) : 1;
+  }
+
+  // Inner markup for a real cart line item created from an accessory.
+  function itemMarkup(name, price, img, qty) {
+    var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+    var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    return '' +
+      '<div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' +
+      '<div class="ck-item__main">' +
+        '<div class="ck-item__head">' +
+          '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
+          '<div class="ck-item__pricebox">' +
+            '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span>' +
+            '<span class="ck-item__unit">' + euro(price) + ' / Stück</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="ck-item__meta">Metzler · Zubehör</p>' +
+        '<p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>' +
+        '<div class="ck-item__controls">' +
+          '<div class="ck-qty" data-qty>' +
+            '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
+            '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
+            '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
+          '</div>' +
+          '<div class="ck-links"><button type="button" class="ck-remove">Entfernen</button></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // Add an accessory to the cart as a real position (or bump qty if already there).
+  // Updates totals immediately; the strip is refreshed by the caller's choreography.
+  function addAccessoryToCart(sku, name, price, img, qty) {
+    var list = $('#ckItems');
+    if (!list) return;
+    var existing = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
+    if (existing) {
+      var inp = $('.ck-qty input', existing);
+      var q = Math.min(99, (parseInt(existing.dataset.qty, 10) || 1) + qty);
+      existing.dataset.qty = q; if (inp) inp.value = q;
+      existing.classList.remove('is-adding');
+      void existing.offsetWidth;                 // restart the highlight animation
+      existing.classList.add('is-adding');
+      recalc(true);
+      return;
+    }
+    var el = document.createElement('article');
+    el.className = 'ck-item is-adding';
+    el.dataset.price = price.toFixed(2);
+    el.dataset.qty = String(qty);
+    if (sku) el.dataset.sku = sku;               // enables the "already in cart" exclusion
+    el.innerHTML = itemMarkup(name, price, img, qty);
+    list.appendChild(el);
+    wireItem(el);
+    recalc(true);
+  }
+
   // ---- Cross-sell add → accessible success state + open drawer -----------
   var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
@@ -291,27 +354,42 @@
     var scroll = $('#ckXsellScroll');
     if (!scroll) return;
     scroll.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.ck-xadd') : null;
+      if (!e.target.closest) return;
+
+      // Quantity stepper on the card (− / +) — adjust without adding.
+      var step = e.target.closest('.ck-xqty [data-dec], .ck-xqty [data-inc]');
+      if (step) {
+        var qcard = step.closest('.ck-xcard');
+        var qin = $('.ck-xqty input', qcard);
+        var dir = step.hasAttribute('data-inc') ? 1 : -1;
+        qin.value = Math.max(1, Math.min(99, (parseInt(qin.value, 10) || 1) + dir));
+        return;
+      }
+
+      var btn = e.target.closest('.ck-xadd');
       if (!btn || !scroll.contains(btn)) return;
       if (btn.classList.contains('is-added')) return;          // debounce repeat clicks
 
       var card  = btn.closest('.ck-xcard');
       var key   = card.dataset.key;
+      var sku   = card.dataset.sku || '';
       var name  = (card.dataset.name || (($('.pcard__title', card) || {}).textContent || '')).trim();
       var price = parseFloat(card.dataset.price);
       var imgEl = $('.pcard__img', card);
       var img   = card.dataset.img || (imgEl ? imgEl.getAttribute('src') : '');
+      var qty   = cardQty(card);
 
       btn.classList.add('is-added');
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
-      announce(name + ' wurde zum Warenkorb hinzugefügt.');
-      openDrawer(name, price, img);
+      announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
+      openDrawer(name, price, img, qty);
+      addAccessoryToCart(sku, name, price, img, qty);   // real line item + live totals
 
-      // Remember non-consumables so they drop out of future suggestions.
+      // Exclusion is now driven by the real cart line (SKU) — removing the item
+      // re-enables the suggestion, so no separate "added" flag is kept.
       var acc = ACCESSORIES[key];
-      var willLeave = !(acc && acc.multi);   // non-consumables get replaced
-      if (key && willLeave) addedKeys[key] = true;
+      var willLeave = !(acc && acc.multi);   // consumables stay recommendable
 
       // Sequence: let the ✓ "Hinzugefügt" state read → the added card gracefully
       // leaves → the strip re-renders with the replacement fading in.
@@ -342,15 +420,16 @@
 
   // ---- Mini-cart drawer ---------------------------------------------------
   var drawer = $('#ckDrawer');
-  function openDrawer(name, price, img) {
+  function openDrawer(name, price, img, qty) {
+    qty = qty || 1;
     if (name) {
       var body = $('.ck-drawer__body');
       body.insertAdjacentHTML('afterbegin',
         '<div class="ck-mini"><div class="ck-mini__media"><img src="' + img + '" alt=""></div>' +
-        '<div><p class="ck-mini__name">' + name + '</p><p class="ck-mini__meta">Menge: 1</p></div>' +
-        '<span class="ck-mini__price">' + euro(price) + '</span></div>');
+        '<div><p class="ck-mini__name">' + name + '</p><p class="ck-mini__meta">Menge: ' + qty + '</p></div>' +
+        '<span class="ck-mini__price">' + euro(price * qty) + '</span></div>');
       var cur = parseFloat(($('#ckTotal').textContent || '0').replace(/\./g, '').replace(',', '.')) || 0;
-      $('#ckDrawerSub').textContent = euro(cur + price);
+      $('#ckDrawerSub').textContent = euro(cur + price * qty);
     }
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
@@ -380,6 +459,6 @@
 
   // ---- init ---------------------------------------------------------------
   loadCatalog();                 // must run before the first recalc()/refreshXsell()
-  bindQty(); bindRemove(); bindVoucher(); bindXsell(); bindSticky();
+  bindItems(); bindVoucher(); bindXsell(); bindSticky();
   recalc();                      // computes totals AND renders the first suggestions
 })();
