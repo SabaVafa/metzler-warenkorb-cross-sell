@@ -169,6 +169,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 @media (min-width: 2560px) {
   :root { --container: 2040px; }
 }
+/* Base the cart on the PDP page: pdp-b.css flattens the container to 100rem
+   (1600px). Declared after the responsive defs above so it wins at every width. */
+:root { --container: 100rem; }
 .section { padding-block: var(--section-y); }
 .eyebrow {
   font-size: var(--text-caption);
@@ -3386,7 +3389,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 .ck-page { background: var(--white); }
 .ck-main { padding-block: var(--sp-6) var(--sp-16); }
-.ck-inner { max-width: 74rem; }
+.ck-inner { max-width: none; }
 
 /* eyebrow / section label */
 .ck-eyebrow { display: block; font-size: var(--text-caption); font-weight: 700; letter-spacing: .15em; line-height: 1.4; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--sp-2); }

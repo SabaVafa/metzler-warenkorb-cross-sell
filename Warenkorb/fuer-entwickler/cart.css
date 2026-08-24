@@ -26,7 +26,15 @@
 
 .ck-page { background: var(--white); }
 .ck-main { padding-block: var(--sp-6) var(--sp-16); }
-.ck-inner { max-width: 74rem; }
+
+/* Base the cart layout on the PDP page. The PDP loads pdp-b.css, which flattens
+   the shared container to 100rem (1600px). Mirror that here (cart.css loads after
+   styles-v2.css, so this wins) so the cart uses the exact same content width and
+   gutters as the PDP. */
+:root { --container: 100rem; }
+/* Fill that container (no extra cap) → cart aligns with the header: logo ↔ left
+   edge, account/cart icons ↔ order-summary right edge. */
+.ck-inner { max-width: none; }
 
 /* eyebrow / section label */
 .ck-eyebrow { display: block; font-size: var(--text-caption); font-weight: 700; letter-spacing: .15em; line-height: 1.4; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--sp-2); }
