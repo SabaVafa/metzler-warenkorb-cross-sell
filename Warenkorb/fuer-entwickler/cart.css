@@ -189,17 +189,36 @@
 .ck-xadd:active { transform: translateY(0) scale(.98);
   box-shadow: 0 4px 12px -6px rgba(1,82,83,.5); }
 .ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.6); }
+.ck-xadd[aria-disabled="true"] { cursor: default; }
+@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* Add → done: teal→green settle, gentle button pop, icon springs in and the
+   checkmark draws itself, label crossfades to "Hinzugefügt". */
 .ck-xadd.is-added { background: var(--green);
   box-shadow: 0 10px 22px -8px rgba(0,153,81,.55);
-  animation: ck-pop .3s cubic-bezier(.2,.8,.2,1); }
+  animation: ck-pop .34s cubic-bezier(.2,.8,.2,1); }
+.ck-xadd.is-added .ck-xadd__icon { animation: ck-badge-in .34s cubic-bezier(.34,1.56,.64,1) both; }
 .ck-xadd.is-added .ck-xadd__icon svg { transform: none; }
-.ck-xadd[aria-disabled="true"] { cursor: default; }
-@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.045); } 100% { transform: scale(1); } }
+.ck-xadd.is-added .ck-xadd__icon svg path { stroke-dasharray: 26; stroke-dashoffset: 26;
+  animation: ck-check .42s .08s cubic-bezier(.65,0,.35,1) forwards; }
+.ck-xadd.is-added .ck-xadd__label { animation: ck-fade-up .3s .05s ease both; }
+@keyframes ck-badge-in { from { transform: scale(.4); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+@keyframes ck-check { to { stroke-dashoffset: 0; } }
+@keyframes ck-fade-up { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* Strip choreography after an add: the added card leaves, replacement fades in. */
+.ck-xcard.is-entering { animation: ck-card-in .44s cubic-bezier(.2,.8,.2,1) both; }
+.ck-xcard.is-leaving  { animation: ck-card-out .38s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+@keyframes ck-card-in  { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ck-card-out { to { opacity: 0; transform: scale(.94); } }
+
 @media (prefers-reduced-motion: reduce) {
   .ck-xadd, .ck-xadd__icon svg { transition: background .2s ease; }
   .ck-xadd:hover, .ck-xadd:active { transform: none; }
   .ck-xadd:hover .ck-xadd__icon svg { transform: none; }
-  .ck-xadd.is-added { animation: none; } }
+  .ck-xadd.is-added, .ck-xadd.is-added .ck-xadd__icon,
+  .ck-xadd.is-added .ck-xadd__label, .ck-xcard.is-entering, .ck-xcard.is-leaving { animation: none; }
+  .ck-xadd.is-added .ck-xadd__icon svg path { animation: none; stroke-dashoffset: 0; } }
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }

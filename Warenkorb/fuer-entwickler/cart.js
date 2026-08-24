@@ -245,15 +245,21 @@
   }
 
   // (3a) Render — build the visible strip from a key list; hide when empty.
-  function renderXsell(keys) {
+  // animate=true staggers a fade/slide-in for the cards (used after an add,
+  // NOT on every qty recalc so the strip doesn't flicker on unrelated changes).
+  function renderXsell(keys, animate) {
     var scroll = $('#ckXsellScroll'), section = $('#ckXsell');
     if (!scroll || !section) return;
     scroll.innerHTML = '';
-    keys.forEach(function (key) {
+    keys.forEach(function (key, i) {
       var acc = ACCESSORIES[key];
       if (!acc) return;
       var card = acc.node.cloneNode(true);   // clone the pristine catalog card
       card.removeAttribute('hidden');
+      if (animate) {
+        card.classList.add('is-entering');
+        card.style.animationDelay = (i * 45) + 'ms';
+      }
       scroll.appendChild(card);
     });
     var has = scroll.children.length > 0;
@@ -262,8 +268,8 @@
   }
 
   // (3b) Refresh trigger — recompute + re-render from the current cart.
-  function refreshXsell() {
-    renderXsell(getSuggestions(readCart(), addedKeys, XSELL_N));
+  function refreshXsell(animate) {
+    renderXsell(getSuggestions(readCart(), addedKeys, XSELL_N), animate);
   }
 
   // ---- Cross-sell add → accessible success state + open drawer -----------
@@ -302,11 +308,21 @@
       announce(name + ' wurde zum Warenkorb hinzugefügt.');
       openDrawer(name, price, img);
 
-      // Remember non-consumables so they drop out of future suggestions,
-      // then recompute the strip (the added item is replaced by the next candidate).
+      // Remember non-consumables so they drop out of future suggestions.
       var acc = ACCESSORIES[key];
-      if (key && !(acc && acc.multi)) addedKeys[key] = true;
-      setTimeout(refreshXsell, 1100);        // let the ✓ state read for a beat first
+      var willLeave = !(acc && acc.multi);   // non-consumables get replaced
+      if (key && willLeave) addedKeys[key] = true;
+
+      // Sequence: let the ✓ "Hinzugefügt" state read → the added card gracefully
+      // leaves → the strip re-renders with the replacement fading in.
+      setTimeout(function () {
+        if (willLeave && card.isConnected) {
+          card.classList.add('is-leaving');
+          setTimeout(function () { refreshXsell(true); }, 380);
+        } else {
+          refreshXsell(true);                // consumable stays; just refresh
+        }
+      }, 950);
     });
   }
 
