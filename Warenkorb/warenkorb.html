@@ -3389,6 +3389,14 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 .ck-page { background: var(--white); }
 .ck-main { padding-block: var(--sp-6) var(--sp-16); }
+
+/* Base the cart layout on the PDP page. The PDP loads pdp-b.css, which flattens
+   the shared container to 100rem (1600px). Mirror that here (cart.css loads after
+   styles-v2.css, so this wins) so the cart uses the exact same content width and
+   gutters as the PDP. */
+:root { --container: 100rem; }
+/* Fill that container (no extra cap) → cart aligns with the header: logo ↔ left
+   edge, account/cart icons ↔ order-summary right edge. */
 .ck-inner { max-width: none; }
 
 /* eyebrow / section label */
@@ -3447,8 +3455,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
 .ck-item:hover { background: rgba(1,82,83,.055); }
 .ck-item.is-removing { opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s; }
-.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
-@keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
 .ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
@@ -3477,9 +3483,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
 .ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-6); margin-top: var(--sp-1); flex-wrap: wrap; }
-.ck-links { display: flex; align-items: center; gap: var(--sp-2); }
-.ck-links button { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-body-sm); color: var(--text-muted); transition: color .15s; }
-.ck-links button:hover { color: var(--teal); }
+.ck-item__menge { font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); font-variant-numeric: tabular-nums; }
+.ck-links { display: flex; align-items: center; gap: var(--sp-1); }
+.ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .14s, color .14s; }
+.ck-links button svg { width: 17px; height: 17px; }
+.ck-links button:hover { background: var(--teal-5); color: var(--teal); }
+.ck-links .ck-remove:hover { background: rgba(201,0,0,.07); color: var(--red-default); }
 .ck-links .ck-remove:hover { color: var(--red-default); }
 .ck-links__sep { color: var(--graphite-300); }
 
@@ -3493,11 +3502,13 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-qty input::-webkit-outer-spin-button, .ck-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---- Cross-sell strip (full width) ---------------------------- */
+/* Hidden catalog (data source) + collapsed section must stay hidden even though
+   .pcard sets display:flex — [hidden] alone would be overridden. */
+.ck-xcatalog[hidden], .ck-xsell[hidden] { display: none !important; }
 .ck-xsell { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--graphite-300); }
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
 .ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 2px; }
-.ck-xcatalog[hidden], .ck-xsell[hidden] { display: none !important; }
 .ck-xsell__scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-5); }
 /* Cross-sell cards — match the category-page product card (.pcard) */
 .pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .22s ease, border-color .22s ease; }
@@ -3521,20 +3532,51 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .pcard__uvp { font-size: var(--text-body-sm); color: var(--graphite-500); text-decoration: line-through; }
 .pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: stretch; gap: var(--sp-2); }
 .pcard__cart .ck-xadd { flex: 1 1 auto; min-width: 0; }
+/* While confirming ("Hinzugefügt"), collapse the stepper so the button is full-width
+   (beats the hover/pin reveal). */
+.pcard.is-confirming .ck-xqty { max-width: 0 !important; opacity: 0 !important;
+  margin-right: calc(-1 * var(--sp-2)) !important; pointer-events: none !important; }
+
+/* Progressive disclosure — at rest the card shows only the CTA; the quantity
+   stepper is collapsed and reveals on hover / keyboard focus (pointer devices
+   only). Touch devices keep it inline. Declutters the 5-across resting grid. */
 @media (hover: hover) {
-  .pcard__cart .ck-xqty { max-width: 0; opacity: 0; overflow: hidden; pointer-events: none; margin-right: calc(-1 * var(--sp-2)); transition: max-width .5s cubic-bezier(.16,1,.3,1), margin-right .5s cubic-bezier(.16,1,.3,1), opacity .34s ease .1s; }
-  .pcard:hover .ck-xqty, .pcard:focus-within .ck-xqty, .pcard.is-qty-active .ck-xqty { max-width: 7rem; opacity: 1; margin-right: 0; pointer-events: auto; }
+  .pcard__cart .ck-xqty {
+    max-width: 0; opacity: 0; overflow: hidden; pointer-events: none;
+    margin-right: calc(-1 * var(--sp-2));   /* absorb the flex gap while collapsed */
+    /* calm reveal: smooth deceleration (easeOutExpo), fade trails the expansion */
+    transition: max-width .5s cubic-bezier(.16,1,.3,1),
+                margin-right .5s cubic-bezier(.16,1,.3,1),
+                opacity .34s ease .1s;
+  }
+  .pcard:hover .ck-xqty,
+  .pcard:focus-within .ck-xqty,
+  .pcard.is-qty-active .ck-xqty {   /* stays visible once the stepper is used */
+    max-width: 7rem; opacity: 1; margin-right: 0; pointer-events: auto;
+  }
   @media (prefers-reduced-motion: reduce) { .pcard__cart .ck-xqty { transition: none; } }
 }
-.ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease; }
+
+/* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
+   44px tall + 8px radius so it pairs with the button; hairline-divided segments,
+   real hover/active/disabled/focus states. */
+.ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px;
+  border: 1px solid var(--graphite-300); border-radius: var(--r-m);
+  background: var(--paper-white); overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease; }
 .ck-xqty:hover { border-color: var(--graphite-500); }
 .ck-xqty:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(1,82,83,.14); }
-.ck-xqty button { width: 34px; height: 100%; flex: none; display: grid; place-items: center; color: var(--schwarz); cursor: pointer; transition: background .14s ease, color .14s ease, transform .08s ease; }
+.ck-xqty button { width: 34px; height: 100%; flex: none; display: grid; place-items: center;
+  color: var(--schwarz); cursor: pointer;
+  transition: background .14s ease, color .14s ease, transform .08s ease; }
 .ck-xqty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
 .ck-xqty button:active:not(:disabled) { transform: scale(.85); }
 .ck-xqty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
 .ck-xqty button svg { width: 13px; height: 13px; }
-.ck-xqty input { width: 30px; height: 100%; text-align: center; border: 0; outline: none; background: transparent; border-inline: 1px solid var(--graphite-300); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ck-xqty input { width: 30px; height: 100%; text-align: center; border: 0; outline: none;
+  background: transparent; border-inline: 1px solid var(--graphite-300);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz);
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .ck-xqty input::-webkit-outer-spin-button, .ck-xqty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ck-xqty.is-bump input { animation: ck-num-pop .22s ease; }
 @keyframes ck-num-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
@@ -3546,7 +3588,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-xadd { position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   height: 44px; padding: 0 var(--sp-5); border: 0;
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   background: var(--teal); color: #fff;
   font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .02em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -3565,8 +3607,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-xadd[aria-disabled="true"] { cursor: default; }
 @keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-/* Add -> done: teal->green settle, gentle button pop, icon springs in and the
-   checkmark draws itself, label crossfades to "Hinzugefuegt". */
+/* Add → done: teal→green settle, gentle button pop, icon springs in and the
+   checkmark draws itself, label crossfades to "Hinzugefügt". */
 .ck-xadd.is-added { background: var(--green);
   box-shadow: 0 10px 22px -8px rgba(0,153,81,.55);
   animation: ck-pop .34s cubic-bezier(.2,.8,.2,1); }
@@ -3600,7 +3642,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   box-shadow: var(--shadow-sm); overflow: hidden; padding: var(--sp-6); }
 .ck-summary__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz);
   margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) var(--sp-5); padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--graphite-100); }
+  border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: var(--sp-4); }
 .ck-voucher__toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
@@ -3608,32 +3650,52 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(180deg); }
 .ck-voucher__row { display: none; gap: var(--sp-2); margin-top: var(--sp-3); }
 .ck-voucher.is-open .ck-voucher__row { display: flex; }
-.ck-voucher__row input { flex: 1; min-width: 0; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
+.ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
+.ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
 .ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border-radius: var(--r-m); background: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
 .ck-voucher__msg.is-ok { color: var(--green); }
 .ck-voucher__msg.is-err { color: var(--red-default); }
 
-.ck-divider { height: 1px; background: var(--graphite-100); margin-block: var(--sp-4); border: 0; }
+.ck-divider { height: 1px; background: var(--graphite-300); margin-block: var(--sp-4); border: 0; }
 
 .ck-sum { display: flex; flex-direction: column; }
 .ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); padding-block: var(--sp-3); }
-.ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-100); }
+/* hairline divider between each summary row (graphite-300 so it reads on the paper-white box) */
+.ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-300); }
 .ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
 .ck-sum__row.is-discount span { color: var(--green); }
 .ck-sum__free { color: var(--green); font-weight: 700; }
 
 /* full-bleed tinted total band */
-.ck-total { display: flex; align-items: baseline; justify-content: space-between;
-  margin: var(--sp-5) calc(-1 * var(--sp-6)) 0; padding: var(--sp-5) var(--sp-6);
-  background: var(--teal-5); border-top: 1px solid var(--graphite-100); }
+.ck-total { margin: var(--sp-5) calc(-1 * var(--sp-6)) 0; padding: var(--sp-5) var(--sp-6);
+  background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
+.ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 .ck-total__label { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); }
-.ck-total__val { text-align: right; }
-.ck-total__amount { display: block; font-size: 1.625rem; font-weight: 800; color: var(--schwarz); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.ck-total__vat { font-size: var(--text-caption); color: var(--text-muted); white-space: nowrap; }
+.ck-total__amount { font-size: 1.625rem; font-weight: 800; color: var(--schwarz); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* shipping + VAT detail, grouped under the total as small print */
+.ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 6px; }
+.ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-total__line .ck-sum__free { color: var(--green); }
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-5); }
+/* "oder" separator between the two checkout CTAs */
+.ck-or { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0; color: var(--text-muted); font-size: var(--text-body-sm); }
+.ck-or::before, .ck-or::after { content: ""; flex: 1; height: 1px; background: var(--graphite-300); }
+
+/* Universal PayPal express button (secondary checkout) */
+.ck-paypal { width: 100%; height: 48px; border: 0; border-radius: var(--r-m);
+  background: #FFC439; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease; }
+.ck-paypal:hover { background: #F0B72A; }
+.ck-paypal:active { background: #E8AC1F; }
+.ck-paypal:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(1,82,83,.35); }
+.ck-paypal__logo { font-family: Verdana, Arial, sans-serif; font-weight: 800; font-style: italic; font-size: 16px; letter-spacing: -.3px; pointer-events: none; }
+.ck-paypal__logo .pp1 { color: #003087; }
+.ck-paypal__logo .pp2 { color: #009cde; }
+.ck-paypal__txt { font-size: var(--text-body-sm); font-weight: 600; color: #4b5563; pointer-events: none; }
 
 .ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: var(--sp-5); }
 .ck-paylogos img { height: 22px; width: auto; border: 1px solid var(--graphite-100); border-radius: 3px; }
@@ -3679,12 +3741,35 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-item__pricebox { text-align: left; }
   .ck-items__head { padding: var(--sp-4); }
   .ck-main { padding-bottom: 88px; }
-  .ck-xsell__scroll { display: flex; grid-template-columns: none; gap: var(--sp-4); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: thin; margin: 0 calc(-1 * var(--sp-4)); padding: 0 var(--sp-4) var(--sp-3); }
-  .ck-xsell__scroll .pcard { flex: 0 0 62%; scroll-snap-align: start; }
+
+  /* Cross-sell becomes a horizontal swipe carousel (5 cards don't fit a phone row) */
+  .ck-xsell__scroll {
+    display: flex;
+    grid-template-columns: none;
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    /* let cards bleed to the screen edge, then pad back so the strip aligns with the page */
+    margin: 0 calc(-1 * var(--sp-4));
+    padding: 0 var(--sp-4) var(--sp-3);
+  }
+  .ck-xsell__scroll .pcard {
+    flex: 0 0 62%;
+    scroll-snap-align: start;
+  }
+  /* stepper on top, CTA full-width below — never cramp a narrow card */
   .pcard__cart { flex-wrap: wrap; }
   .pcard__cart .ck-xadd { flex-basis: 100%; }
+  /* on confirm, drop the stepper entirely so no empty row remains */
+  .pcard.is-confirming .ck-xqty { display: none; }
 }
 
+/* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
+.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ck-item.is-adding { animation: none; } }
 </style>
 <!-- Prototype variant switch – append ?flow=b (v2) or ?flow=c (v3) to load an alternative
      color-selection flow. Default (no param) renders v1 exactly as-is. Runs in <head> so the
@@ -4033,18 +4118,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   <span class="ck-chip ck-chip--engrave"><span class="ck-engrave-label">Gravur</span><span class="ck-engrave-text">Familie Weber</span></span>
                 </div>
                 <p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-edit">Ändern</button>
-                    <span class="ck-links__sep">·</span>
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <div class="ck-item__controls"><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
               </div>
             </article>
 
@@ -4061,16 +4135,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 </div>
                 <p class="ck-item__meta">Metzler · Art-Nr. 39510-SW · Schwarz · Wandmontage</p>
                 <p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <div class="ck-item__controls"><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
               </div>
             </article>
 
@@ -4088,16 +4153,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 </div>
                 <p class="ck-item__meta">Metzler · Art-Nr. 22140-AN · Anthrazit RAL 7016 · Aufputz</p>
                 <p class="ck-item__avail">Auf Lager · Lieferung <b>Mo, 24.–Mi, 26. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="2" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <div class="ck-item__controls"><span class="ck-item__menge">Menge: 2</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
               </div>
             </article>
 
@@ -4115,16 +4171,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 </div>
                 <p class="ck-item__meta">Metzler · Art-Nr. 31180-FR · IP-System · Gesichtserkennung</p>
                 <p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <div class="ck-item__controls"><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
               </div>
             </article>
 
@@ -4144,16 +4191,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   <span class="ck-chip"><span class="ck-chip__sw" style="background:#383e42"></span>Anthrazit RAL 7016</span>
                 </div>
                 <p class="ck-item__avail">Auf Lager · Lieferung <b>Mo, 24.–Mi, 26. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <div class="ck-item__controls"><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
               </div>
             </article>
 
@@ -4187,21 +4225,24 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
             <div class="ck-sum">
               <div class="ck-sum__row"><span>Zwischensumme</span><span id="ckSub">1.466,00 €</span></div>
               <div class="ck-sum__row is-discount"><span>Rabatt (Sale)</span><span id="ckDisc">−40,00 €</span></div>
-              <div class="ck-sum__row"><span>Versand</span><span class="ck-sum__free">Kostenlos</span></div>
-              <div class="ck-sum__row is-muted"><span>enthaltene MwSt. (19%)</span><span id="ckVat">227,68 €</span></div>
             </div>
 
             <div class="ck-total">
-              <span class="ck-total__label">Gesamt</span>
-              <span class="ck-total__val">
+              <div class="ck-total__main">
+                <span class="ck-total__label">Gesamtsumme</span>
                 <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
-                <span class="ck-total__vat">inkl. MwSt. · Versand kostenlos</span>
-              </span>
+              </div>
+              <div class="ck-total__lines">
+                <div class="ck-total__line"><span>Versandkosten</span><span class="ck-sum__free">0,00 €</span></div>
+                <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
+              </div>
             </div>
 
             <a href="#" class="btn btn--primary btn--lg ck-checkout">
               Zur Kasse
               </a>
+              <div class="ck-or"><span>oder</span></div>
+              <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
 
                                     <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
               <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABG5JREFUeAHtWF1MU2cYfgotAYv8XbRmW9VisuiAyRLdqD/7EadcbBoSIfNiCwlcbVmoJEvIbsaNy3aDmrnFC5a5qyVinBvJNhgqJiag4h8CGqOAFn/gQooBMbZQv/dr39PvO7ZYjBe28Uma852333nP+7w/zzmtBQSvdzmC1t9gsZSKszwkI0I4imBgFw7sHbFIQrO2C99VbM7zfrgReYuykGzwP5zBwTO92HWkzY9A4J10rN1wcE/lttLGLZuQabMhGUFxly1fBgtCmV1DN0vTAMv2mrI1SAXUi04TIFJiiLKSr+ViIcIjLw0piFekkgXWWMbg7WOYHTkKZOToX9gWI6PoK1jEUUXL31cxOHxfrt9wZKNh59s4dOwGevrHNBvjwXRAXHMF3f334Bubkrbc7AwUuQvQVLcGOfaMuP4JtZ+uQlFhPhZEyvp6OdId7yI42onAwM8IPbxjfJe26DXY3vzCOPeNTaOp5axxXl1eKI+tx2+g+3KYlKfYCURIka32+y5B7LF2z9HxaQwMTYiAV4qACww7JUf1T3jLnT8vqbjtR9WwuSsR/Ogf7O/bYNjnJq9q+yjbKhp2rpZHCpDBAVACzIRy7Db5ie4t0PxRcswYHJ7AfLDiGaBW6J3bgc//X4ZfPjiM3Amd1K+ijRhUEWo1CloNnGxyb9ugZm/d/TE8JUvkmtrQHCwlgautIpZNRUJCQZk+M7YUX57cgTl/lBRVY0AJpLp8RdhuCq7IHa7UpKnlXM7FyjobW8tc2vfNf1wy1p5ih7H2jU891b4qEiK19b2l8kjEfhKtyMRalCq5HHZUMamh+9r13FKuSMUYZXVHROB9cp7MoKDbT/uM86a6tZqAqO39XKSoUuxwf99G+G7flevu/mgbeEqcxnp0fMpY03V8bd22VaIV7ZpvqkbVtx1o7/Fp9v/EOVeDEkaJ4YpLUsN64hZMioJSHR4+Z5VBqMGzQIRvqIiEch35ad29BVWbCjX/1E4kIOqsUAUZtSIZ0peiePPNVcIPX7XfO85PykwyWCAYsZSPQbOzx7teioS5atzO1AFqwioi9/YULzFsapeY8Uz1M4JzR6WWVEkNnAWCEE/5zCDV69j3iZirP439fDzUqcs47TGD9hLxWP4TrhTNDM+GGrQqEIR4ykftpA4+79V8Oe0yYbGeTbEwEOd5lXClCNRm5sC43xkPpnSpZeVr77llSDS3nVn1aC5VReV7qqD54+u6L98Tyqw/BggLI1XyNKkK07NFVSVV+dSsmsnQG0XDZ6tlK6mzSq9czfXrtb1EuqmlN+xz6AVUisSifR6BkAhFs8tVohZrrl+HVvEe51MEIFcQpkxXb14h/ZCiUTu7IpWkF1czaLbZv/nFN4qvvwmlEojPqx+JyYKUJeX3z8wgFcA8iNTFfV2nkAr4/TRJfeivdKx7/2TXtes1+VlZmSudDvFv54JU/qWAf+YRfuw8gca2f8XfztZKi7R6G8X/6bN7xWo7khN+8bmEQHoNDvww8gS4q6M/QFIwygAAAABJRU5ErkJggg==" alt="Visa">
@@ -4719,6 +4760,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // Icon buttons for the item controls (edit / delete)
+  var ICON_EDIT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
   // ---- Totals -------------------------------------------------------------
   // skipXsell=true updates totals/counts only (used when adding an accessory,
   // so the strip's leave/enter choreography can run instead of an instant swap).
@@ -5015,12 +5060,14 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
         '<p class="ck-item__meta">Metzler · Zubehör</p>' +
         '<p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>' +
         '<div class="ck-item__controls">' +
-          '<div class="ck-qty" data-qty>' +
+          '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
             '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
             '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
             '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
           '</div>' +
-          '<div class="ck-links"><button type="button" class="ck-remove">Entfernen</button></div>' +
+          '<div class="ck-links">' +
+            '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
   }
@@ -5105,6 +5152,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       var qty   = cardQty(card);
 
       btn.classList.add('is-added');
+      card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
