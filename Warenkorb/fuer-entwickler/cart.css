@@ -164,17 +164,52 @@
 .pcard__price { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); }
 .pcard__price--sale { color: var(--red-default); }
 .pcard__uvp { font-size: var(--text-body-sm); color: var(--graphite-500); text-decoration: line-through; }
-.pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-2); }
+.pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: stretch; gap: var(--sp-2); }
 .pcard__cart .ck-xadd { flex: 1 1 auto; min-width: 0; }
-/* compact quantity stepper on the recommendation card (matches the cart stepper) */
+
+/* Progressive disclosure — at rest the card shows only the CTA; the quantity
+   stepper is collapsed and reveals on hover / keyboard focus (pointer devices
+   only). Touch devices keep it inline. Declutters the 5-across resting grid. */
+@media (hover: hover) {
+  .pcard__cart .ck-xqty {
+    max-width: 0; opacity: 0; overflow: hidden; pointer-events: none;
+    margin-right: calc(-1 * var(--sp-2));   /* absorb the flex gap while collapsed */
+    /* calm reveal: smooth deceleration (easeOutExpo), fade trails the expansion */
+    transition: max-width .5s cubic-bezier(.16,1,.3,1),
+                margin-right .5s cubic-bezier(.16,1,.3,1),
+                opacity .34s ease .1s;
+  }
+  .pcard:hover .ck-xqty,
+  .pcard:focus-within .ck-xqty {
+    max-width: 7rem; opacity: 1; margin-right: 0; pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) { .pcard__cart .ck-xqty { transition: none; } }
+}
+
+/* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
+   44px tall + 8px radius so it pairs with the button; hairline-divided segments,
+   real hover/active/disabled/focus states. */
 .ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px;
-  border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--white); overflow: hidden; }
-.ck-xqty button { width: 30px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .14s, color .14s; }
-.ck-xqty button:hover { background: var(--teal-5); color: var(--teal); }
+  border: 1px solid var(--graphite-300); border-radius: var(--r-l);
+  background: var(--paper-white); overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease; }
+.ck-xqty:hover { border-color: var(--graphite-500); }
+.ck-xqty:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(1,82,83,.14); }
+.ck-xqty button { width: 34px; height: 100%; flex: none; display: grid; place-items: center;
+  color: var(--schwarz); cursor: pointer;
+  transition: background .14s ease, color .14s ease, transform .08s ease; }
+.ck-xqty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
+.ck-xqty button:active:not(:disabled) { transform: scale(.85); }
+.ck-xqty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
 .ck-xqty button svg { width: 13px; height: 13px; }
-.ck-xqty input { width: 26px; height: 100%; text-align: center; border: 0; outline: none; background: none;
-  font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ck-xqty input { width: 30px; height: 100%; text-align: center; border: 0; outline: none;
+  background: transparent; border-inline: 1px solid var(--graphite-300);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz);
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
 .ck-xqty input::-webkit-outer-spin-button, .ck-xqty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ck-xqty.is-bump input { animation: ck-num-pop .22s ease; }
+@keyframes ck-num-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ck-xqty.is-bump input { animation: none; } .ck-xqty button:active:not(:disabled) { transform: none; } }
 /* Cross-sell "Hinzu" — premium add-to-cart button.
    Design intent: calm at rest (flat teal, no shadow), responsive on hover
    (darken to teal-600 + 1px lift + soft directional shadow), one elegant
@@ -334,6 +369,9 @@
     flex: 0 0 62%;
     scroll-snap-align: start;
   }
+  /* stepper on top, CTA full-width below — never cramp a narrow card */
+  .pcard__cart { flex-wrap: wrap; }
+  .pcard__cart .ck-xadd { flex-basis: 100%; }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */

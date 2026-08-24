@@ -281,6 +281,18 @@
     return i ? Math.max(1, Math.min(99, parseInt(i.value, 10) || 1)) : 1;
   }
 
+  // Normalise a card's stepper: clamp 1–99, sync −/+ disabled, optional number pop.
+  function clampXqty(card, bump) {
+    var wrap = $('.ck-xqty', card); if (!wrap) return 1;
+    var inp = $('input', wrap), dec = $('[data-dec]', wrap), inc = $('[data-inc]', wrap);
+    var v = Math.max(1, Math.min(99, parseInt(inp.value, 10) || 1));
+    inp.value = v;
+    if (dec) dec.disabled = v <= 1;
+    if (inc) inc.disabled = v >= 99;
+    if (bump) { wrap.classList.remove('is-bump'); void wrap.offsetWidth; wrap.classList.add('is-bump'); }
+    return v;
+  }
+
   // Inner markup for a real cart line item created from an accessory.
   function itemMarkup(name, price, img, qty) {
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
@@ -336,7 +348,7 @@
   }
 
   // ---- Cross-sell add → accessible success state + open drawer -----------
-  var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
+  var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>';
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
 
   // Set button label/aria on freshly rendered cards (markup already carries the + icon).
@@ -346,6 +358,12 @@
       var name = (card && card.dataset.name || '').trim();
       btn.setAttribute('type', 'button');
       btn.setAttribute('aria-label', name ? (name + ' zum Warenkorb hinzufügen') : 'Zum Warenkorb hinzufügen');
+    });
+    // initialise each quantity stepper (group label + −/+ disabled state)
+    $$('.ck-xqty', scope).forEach(function (wrap) {
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Menge');
+      clampXqty(wrap.closest('.ck-xcard'), false);
     });
   }
 
@@ -359,10 +377,11 @@
       // Quantity stepper on the card (− / +) — adjust without adding.
       var step = e.target.closest('.ck-xqty [data-dec], .ck-xqty [data-inc]');
       if (step) {
+        if (step.disabled) return;
         var qcard = step.closest('.ck-xcard');
         var qin = $('.ck-xqty input', qcard);
-        var dir = step.hasAttribute('data-inc') ? 1 : -1;
-        qin.value = Math.max(1, Math.min(99, (parseInt(qin.value, 10) || 1) + dir));
+        qin.value = (parseInt(qin.value, 10) || 1) + (step.hasAttribute('data-inc') ? 1 : -1);
+        clampXqty(qcard, true);
         return;
       }
 
@@ -401,6 +420,19 @@
           refreshXsell(true);                // consumable stays; just refresh
         }
       }, 950);
+    });
+
+    // Stepper input: clamp on commit + arrow-key increments.
+    scroll.addEventListener('change', function (e) {
+      var inp = e.target.closest && e.target.closest('.ck-xqty input');
+      if (inp) clampXqty(inp.closest('.ck-xcard'), false);
+    });
+    scroll.addEventListener('keydown', function (e) {
+      var inp = e.target.closest && e.target.closest('.ck-xqty input');
+      if (!inp || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      inp.value = (parseInt(inp.value, 10) || 1) + (e.key === 'ArrowUp' ? 1 : -1);
+      clampXqty(inp.closest('.ck-xcard'), true);
     });
   }
 
