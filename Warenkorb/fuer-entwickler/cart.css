@@ -165,34 +165,41 @@
 .pcard__price--sale { color: var(--red-default); }
 .pcard__uvp { font-size: var(--text-body-sm); color: var(--graphite-500); text-decoration: line-through; }
 .pcard__cart { margin-top: auto; padding-top: var(--sp-4); }
-.pcard__cart .ck-xadd { width: 100%; justify-content: center; padding: 0 var(--sp-4); }
-/* Cross-sell "Hinzu" — signature add button (creative, off design-system) */
-.ck-xadd { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 16px 0 6px; border-radius: var(--r-pill);
-  background: var(--teal);
-  color: #fff; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .01em;
+.pcard__cart .ck-xadd { width: 100%; }
+/* Cross-sell "Hinzu" — premium add-to-cart button.
+   Design intent: calm at rest (flat teal, no shadow), responsive on hover
+   (darken to teal-600 + 1px lift + soft directional shadow), one elegant
+   icon turn as the signature. Cohesive with the design-system primary. */
+.ck-xadd { position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  height: 44px; padding: 0 var(--sp-5); border: 0;
+  border-radius: var(--r-l);
+  background: var(--teal); color: #fff;
+  font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .02em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 2px 6px rgba(1,82,83,.28), inset 0 1px 0 rgba(255,255,255,.14);
-  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background .25s ease; }
-.ck-xadd__icon { width: 30px; height: 30px; flex: none; border-radius: 50%; background: rgba(255,255,255,.18);
-  display: grid; place-items: center; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease; }
-.ck-xadd__icon svg { width: 16px; height: 16px; }
-.ck-xadd__label { padding-right: 6px; }
-.ck-xadd:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(1,82,83,.34), inset 0 1px 0 rgba(255,255,255,.18); }
-.ck-xadd:hover .ck-xadd__icon { transform: rotate(90deg); background: rgba(255,255,255,.30); }
-.ck-xadd:active { transform: translateY(0) scale(.97); }
-.ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.65), 0 6px 14px rgba(1,82,83,.3); }
-.ck-xadd::after { content: ""; position: absolute; top: 0; left: -75%; width: 45%; height: 100%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); transform: skewX(-20deg); }
-.ck-xadd:hover::after { animation: ck-shine .7s ease; }
-@keyframes ck-shine { from { left: -75%; } to { left: 130%; } }
-.ck-xadd.is-added { background: #009951;
-  box-shadow: 0 6px 16px rgba(0,153,81,.34), inset 0 1px 0 rgba(255,255,255,.18); animation: ck-pop .34s cubic-bezier(.34,1.56,.64,1); }
-.ck-xadd.is-added .ck-xadd__icon { transform: none; background: rgba(255,255,255,.28); }
+  transition: background .2s ease,
+              box-shadow .28s cubic-bezier(.2,.8,.2,1),
+              transform .2s cubic-bezier(.2,.8,.2,1); }
+.ck-xadd__icon { display: inline-flex; margin-left: -2px; }
+.ck-xadd__icon svg { width: 18px; height: 18px; display: block;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+.ck-xadd:hover { background: var(--teal-600); transform: translateY(-1px);
+  box-shadow: 0 10px 22px -8px rgba(1,82,83,.55); }
+.ck-xadd:hover .ck-xadd__icon svg { transform: scale(1.18); }
+.ck-xadd:active { transform: translateY(0) scale(.98);
+  box-shadow: 0 4px 12px -6px rgba(1,82,83,.5); }
+.ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.6); }
+.ck-xadd.is-added { background: var(--green);
+  box-shadow: 0 10px 22px -8px rgba(0,153,81,.55);
+  animation: ck-pop .3s cubic-bezier(.2,.8,.2,1); }
+.ck-xadd.is-added .ck-xadd__icon svg { transform: none; }
 .ck-xadd[aria-disabled="true"] { cursor: default; }
-@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ck-xadd, .ck-xadd__icon { transition: background .2s ease; }
-  .ck-xadd:hover, .ck-xadd:hover .ck-xadd__icon { transform: none; } .ck-xadd.is-added { animation: none; } .ck-xadd:hover::after { animation: none; } }
+@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.045); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ck-xadd, .ck-xadd__icon svg { transition: background .2s ease; }
+  .ck-xadd:hover, .ck-xadd:active { transform: none; }
+  .ck-xadd:hover .ck-xadd__icon svg { transform: none; }
+  .ck-xadd.is-added { animation: none; } }
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
