@@ -381,6 +381,7 @@
         var qcard = step.closest('.ck-xcard');
         var qin = $('.ck-xqty input', qcard);
         qin.value = (parseInt(qin.value, 10) || 1) + (step.hasAttribute('data-inc') ? 1 : -1);
+        qcard.classList.add('is-qty-active');   // pin the stepper once used
         clampXqty(qcard, true);
         return;
       }
@@ -420,6 +421,12 @@
           refreshXsell(true);                // consumable stays; just refresh
         }
       }, 950);
+    });
+
+    // Once the stepper is engaged (focus/tab/type), keep it visible.
+    scroll.addEventListener('focusin', function (e) {
+      var q = e.target.closest && e.target.closest('.ck-xqty');
+      if (q) q.closest('.ck-xcard').classList.add('is-qty-active');
     });
 
     // Stepper input: clamp on commit + arrow-key increments.

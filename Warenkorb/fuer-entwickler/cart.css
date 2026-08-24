@@ -180,7 +180,8 @@
                 opacity .34s ease .1s;
   }
   .pcard:hover .ck-xqty,
-  .pcard:focus-within .ck-xqty {
+  .pcard:focus-within .ck-xqty,
+  .pcard.is-qty-active .ck-xqty {   /* stays visible once the stepper is used */
     max-width: 7rem; opacity: 1; margin-right: 0; pointer-events: auto;
   }
   @media (prefers-reduced-motion: reduce) { .pcard__cart .ck-xqty { transition: none; } }
