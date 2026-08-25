@@ -372,21 +372,17 @@
 .ck-drawer__actions { display: grid; gap: var(--sp-2); }
 
 /* ---- Responsive ----------------------------------------------- */
-@media (max-width: 560px) {
-  .ck-item { grid-template-columns: 76px 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); }
-  .ck-item__media { width: 76px; height: 76px; }
-  .ck-item__head { flex-wrap: wrap; }
-  .ck-item__pricebox { text-align: left; }
-  .ck-items__head { padding: var(--sp-4); }
-  .ck-main { padding-bottom: 88px; }
-
-  /* Cross-sell becomes a horizontal swipe carousel (5 cards don't fit a phone row) */
+/* Tablet & below (< two-column breakpoint): the 5-across cross-sell grid can't
+   fit a full row without stretching the last card, so it becomes a horizontal
+   swipe carousel with fixed-width cards that peek the next one. */
+@media (max-width: 1023px) {
   .ck-xsell__scroll {
     display: flex;
     grid-template-columns: none;
     gap: var(--sp-4);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--sp-4);
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     /* let cards bleed to the screen edge, then pad back so the strip aligns with the page */
@@ -394,7 +390,8 @@
     padding: 0 var(--sp-4) var(--sp-3);
   }
   .ck-xsell__scroll .pcard {
-    flex: 0 0 62%;
+    flex: 0 0 auto;
+    width: clamp(11rem, 62%, 15rem);   /* 176–240px cards, peek the next */
     scroll-snap-align: start;
   }
   /* stepper on top, CTA full-width below — never cramp a narrow card */
@@ -402,6 +399,19 @@
   .pcard__cart .ck-xadd { flex-basis: 100%; }
   /* on confirm, drop the stepper entirely so no empty row remains */
   .pcard.is-confirming .ck-xqty { display: none; }
+}
+
+/* Phone: compact item rows */
+@media (max-width: 560px) {
+  .ck-item { grid-template-columns: 76px 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); }
+  .ck-item__media { width: 76px; height: 76px; }
+  .ck-item__head { flex-wrap: wrap; }
+  .ck-item__pricebox { text-align: left; }
+  .ck-items__head { padding: var(--sp-4); }
+  .ck-main { padding-bottom: 88px; }
+  /* let the total label + amount stack instead of forcing a min-width overflow
+     on very narrow screens (the full-bleed band otherwise can't shrink) */
+  .ck-total__main { flex-wrap: wrap; row-gap: var(--sp-1); }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
