@@ -312,7 +312,7 @@
           '</div>' +
         '</div>' +
         '<p class="ck-item__meta">Metzler · Zubehör</p>' +
-        '<p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>' +
+        '<p class="ck-item__avail">Auf Lager</p>' +
         '<div class="ck-item__controls">' +
           '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
             '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
