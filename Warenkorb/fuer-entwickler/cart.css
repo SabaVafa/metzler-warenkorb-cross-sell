@@ -291,7 +291,10 @@
 .ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
 .ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
-.ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border-radius: var(--r-m); background: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); }
+/* border-box 44px to match the input's outer height; a 1px transparent border
+   (clipped bg) insets the black fill to 42px so it optically matches the input's
+   42px white interior (input loses 1px top/bottom to its visible border). No shadow. */
+.ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border: 1px solid transparent; background-clip: padding-box; border-radius: var(--r-m); background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
 .ck-voucher__msg.is-ok { color: var(--green); }
 .ck-voucher__msg.is-err { color: var(--red-default); }
