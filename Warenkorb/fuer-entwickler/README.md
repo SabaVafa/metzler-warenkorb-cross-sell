@@ -11,7 +11,7 @@ Für den Warenkorb werden nur diese drei Teile benötigt:
 | Datei | Einbau |
 |-------|--------|
 | `cart.css` | In den `<head>` einbinden (nach `styles-v2.css`). Nutzt ausschließlich vorhandene Design-System-Tokens (`--teal`, `--graphite-*`, `--sp-*`, `--r-*`, `--schwarz` …). |
-| `cart-main.partial.html` | Der Inhalt der Warenkorb-Seite: `<main class="ck-main">` (Positionen, Cross-Sell, Bestellübersicht) + der Mini-Warenkorb `#ckDrawer`. In das Warenkorb-Template einsetzen. Bild-/Preis-/Artikeldaten sind Platzhalter und kommen später aus dem Shop-System. |
+| `cart-main.partial.html` | Der Inhalt der Warenkorb-Seite: `<main class="ck-main">` (Positionen, Cross-Sell, Bestellübersicht) + der Mini-Warenkorb `#ckDrawer`. In das Warenkorb-Template einsetzen. Bild-/Preis-/Artikeldaten sind Platzhalter und kommen später aus dem Shop-System. **Hinweis Bildpfade:** die relativen `src`/`data-img`-Pfade (`Product Image/…`, `Paymentshipping logos/…`) zeigen auf die Asset-Ordner der PDP-/PLP-Prototypen und liegen **nicht** in diesem Repo – in `../warenkorb.html` sind dieselben Bilder als Base64 eingebettet. Im Shop durch die echten Artikelbild-URLs ersetzen. |
 | `cart.js` | Vor `</body>` einbinden. Menge, Live-Summen, Gutschein, Cross-Sell-Hinzufügen, Mini-Warenkorb, mobile Sticky-Leiste. |
 
 ### Klassen-Präfix
@@ -36,17 +36,24 @@ Der Block **„Passendes Zubehör"** ist nicht mehr fest verdrahtet, sondern wir
 
 Drei Schichten in `cart.js`:
 
-1. **Beziehungsquelle** – `RULES` (Kategorie → geordnete Zubehör-Schlüssel), `GENERAL`
-   (kategorie­übergreifende Auffüll-Liste) und `CAT_WEIGHT` (Priorität je Kategorie).
+1. **Beziehungsquelle** – `RULES` (Kategorie → geordnete Zubehör-Schlüssel) und
+   `CAT_WEIGHT` (Priorität je Kategorie).
 2. **Auswahl** – `getSuggestions(cart, added, N)`, eine **reine Funktion**: schließt
    Ausschlüsse aus → wählt **im Round-Robin über die Warenkorb-Kategorien** (nach
    `CAT_WEIGHT` sortiert, je Runde ein Treffer pro Kategorie), damit jede Kategorie im
    Warenkorb vertreten ist (ein gemischter Warenkorb zeigt nicht nur Zubehör einer
-   Kategorie) → füllt aus `GENERAL` auf →
-   Sicherheitsnetz füllt bis `N` mit weiterem passenden Zubehör → `slice(N)`. So bleibt
-   der Block bei `N` (=5, Konstante `XSELL_N`), solange genügend Zubehör übrig ist: Wird z. B. der Briefkasten
-   entfernt, fallen dessen Zubehörteile raus und die frei gewordenen Plätze werden mit
-   Zubehör für die verbleibenden Produkte (z. B. Netzgerät, Patchkabel) aufgefüllt.
+   Kategorie) → `slice(N)` (max. 5, Konstante `XSELL_N`).
+   **Regel: strikte Relevanz.** Es wird nur Zubehör einer Kategorie gezeigt, die im
+   Warenkorb liegt – **kein kategorieübergreifendes Auffüllen**. Wird ein Produkt
+   entfernt, verschwindet sein Zubehör sofort; frei gewordene Plätze füllt nur noch
+   Zubehör der verbleibenden Produkte. Reicht das nicht für 5, zeigt der Block weniger.
+   **Einzige Ausnahme:** Hat der Kunde den Mengen-Stepper einer Karte einmal benutzt
+   (−/+, Eingabe, Pfeiltasten, Fokus), gilt die Karte als aktiviert und bleibt mit ihrer
+   Menge stehen, auch wenn das zugehörige Produkt entfernt wird – unabhängig vom Wert,
+   also auch nach Erhöhen und Zurückstellen auf 1 (`cardQtyState` + `refreshXsell()`).
+   Aufgehoben wird das nur durch „Hinzu" (Karte wird Warenkorb-Position).
+   **Leerer Warenkorb** (keine Kategorien) → `getSuggestions()` liefert `[]` und der Block
+   wird ausgeblendet – ohne Positionen gibt es kein „passendes" Zubehör.
 3. **Auslöser** – `refreshXsell()` läuft in `recalc()` (feuert bei Menge/Entfernen) und
    einmal nach jedem „Hinzu"-Klick.
 
@@ -137,11 +144,10 @@ CREATE TABLE xplugin_metzler_xsell_rule (
   bMulti       TINYINT(1)   NOT NULL DEFAULT 0,  -- Verbrauchsartikel (data-multi)
   KEY idx_cat (cCategory, nPos)
 );
--- Kategorie-Gewichte (CAT_WEIGHT) + Fallback-Pool (GENERAL)
+-- Kategorie-Gewichte (CAT_WEIGHT)
 CREATE TABLE xplugin_metzler_xsell_cat (
   cCategory VARCHAR(64) PRIMARY KEY,
-  nWeight   SMALLINT NOT NULL DEFAULT 1,
-  bGeneral  TINYINT(1) NOT NULL DEFAULT 0  -- Zeile als GENERAL-Backfill markieren
+  nWeight   SMALLINT NOT NULL DEFAULT 1
 );
 -- „bereits konfiguriert" (data-included): Artikel X bündelt Zubehör Y
 CREATE TABLE xplugin_metzler_xsell_included (
@@ -160,7 +166,7 @@ Attribut, damit die Cross-Selling-Kategorie unabhängig von der Shop-Navigation 
 
 `adminmenu`-Tab mit CRUD auf `xplugin_metzler_xsell_rule` / `_cat`:
 - Kategorie anlegen, Gewicht setzen, Zubehör per Artikelsuche zuordnen, Reihenfolge
-  per Drag&Drop, `bMulti`/`bGeneral` togglen.
+  per Drag&Drop, `bMulti` togglen.
 - „Included"-Pflege pro Artikel (welches Zubehör ist in der Konfiguration bereits dabei).
 - Seed-Button: Import aus `Produktlisten/Liste_A_Zubehoer_Add-ons.csv` (Bereich→Kategorie-Mapping),
   danach nur noch Feinpflege.
@@ -174,8 +180,8 @@ public function getZubehoer(array $cats, array $excludeSkus,
 ```
 Gleiche Schritte wie im Prototyp: `isExcluded()` (included / bereits im Warenkorb /
 `bMulti` erlaubt Mehrfach) → **Round-Robin** über `$cats` (nach `nWeight` sortiert,
-je Runde ein Treffer pro Kategorie) → `GENERAL`-Backfill → Sicherheitsnetz bis `N` →
-`array_slice`. Rückgabe: `kArtikel[]`. Danach echte Artikel laden
+je Runde ein Treffer pro Kategorie) → `array_slice` (kein kategorieübergreifendes
+Auffüllen; die „Menge erhöht"-Ausnahme ist UI-Zustand und bleibt im Frontend). Rückgabe: `kArtikel[]`. Danach echte Artikel laden
 (`JTL\Catalog\Product\Artikel`) → Preis/Bestand/Bild/Bewertung. **Die reine Auswahl
 bleibt testbar** (nur Arrays rein/raus) – 1:1 wie `getSuggestions`.
 

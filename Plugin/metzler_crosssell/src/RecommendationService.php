@@ -27,7 +27,6 @@ class RecommendationService
     {
         $rules    = $this->repo->getRulesByCategory(); // cat => [ ['k'=>kArtikel,'multi'=>bool], ... ] (nach nPos)
         $weights  = $this->repo->getWeights();         // cat => int
-        $general  = $this->repo->getGeneralPool();     // [kArtikel, ...]
         $multiMap = $this->repo->getMultiMap();        // kArtikel => bool
 
         $exclude = \array_fill_keys(\array_merge($excludeKArtikel, $includedKArtikel), true);
@@ -71,24 +70,10 @@ class RecommendationService
             }
         }
 
-        // GENERAL-Backfill.
-        foreach ($general as $k) {
-            if (\count($ranked) >= $n) {
-                break;
-            }
-            $tryPush((int)$k);
-        }
-
-        // Sicherheitsnetz: irgendein übriges Zubehör (Katalogreihenfolge).
-        if (\count($ranked) < $n) {
-            foreach ($this->repo->getAllAccessoryKArtikel() as $k) {
-                if (\count($ranked) >= $n) {
-                    break;
-                }
-                $tryPush((int)$k);
-            }
-        }
-
+        // STRIKTE RELEVANZ: kein kategorieübergreifendes Auffüllen (kein GENERAL-
+        // Backfill, kein Sicherheitsnetz). Nur Zubehör der Warenkorb-Kategorien;
+        // weniger als $n Treffer ist korrekt. Die „Menge erhöht"-Ausnahme ist
+        // UI-Zustand und bleibt im Frontend (cart.js: cardQtyState/refreshXsell).
         return \array_slice($ranked, 0, $n);
     }
 

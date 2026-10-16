@@ -14,7 +14,7 @@ kein fertig lauffähiges Plugin.
 - **Struktur & Manifest** — `info.xml` (Settings, Adminmenu), `Bootstrap.php` (Render- + AJAX-Einhängepunkte).
 - **DB-Schema** — `Migrations/…120000` legt Regel-/Kategorie-/Included-/Artikel-Kategorie-Tabellen an (README §4 des Prototyps).
 - **Seed-Importer** — `Migrations/…120100` importiert `data/seed_accessories.csv` (353 Zeilen aus dem Produktaudit) und `data/category_weights.php`; löst Produkt→`kArtikel` über den SEO-Slug (`tseo`) auf, überspringt+zählt Nicht-Treffer.
-- **Kernlogik** — `src/RecommendationService::getZubehoer()` ist der **1:1-Port von `getSuggestions()`** (Ausschluss, Round-Robin über Warenkorb-Kategorien, GENERAL-Backfill, Sicherheitsnetz, `slice(N)`); reine Array-Funktion → unit-testbar.
+- **Kernlogik** — `src/RecommendationService::getZubehoer()` ist der **1:1-Port von `getSuggestions()`** (Ausschluss, Round-Robin über Warenkorb-Kategorien, `slice(N)` — **strikte Relevanz, kein kategorieübergreifendes Auffüllen**; `bGeneral`/`getGeneralPool()` sind im Schema noch vorhanden, werden aber nicht mehr genutzt); reine Array-Funktion → unit-testbar.
 - **Datenzugriff** — `src/CatalogRepository` (gecacht) + `src/CartContext` (Warenkorb → cats/exclude/included).
 - **Rendering** — `frontend/template/xsell.tpl` mit exakt dem `.ck-xsell`/`.pcard`-Markup des Prototyps.
 

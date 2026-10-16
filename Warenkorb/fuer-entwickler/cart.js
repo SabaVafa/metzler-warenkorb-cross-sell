@@ -105,7 +105,20 @@
     if (rm) {
       rm.addEventListener('click', function () {
         it.classList.add('is-removing');
-        setTimeout(function () { it.remove(); recalc(); }, 300);
+        setTimeout(function () {
+          it.remove(); recalc();
+          // keep the mini-cart flyout in sync — drop the row of a removed line
+          var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
+          if (mini) mini.remove();
+        }, 300);
+      });
+    }
+    // Edit (pencil) on customizable items → the product / configurator page
+    var ed = $('.ck-edit', it);
+    if (ed) {
+      ed.addEventListener('click', function () {
+        var link = $('.ck-item__name a', it);
+        if (link && link.getAttribute('href')) window.location.href = link.getAttribute('href');
       });
     }
   }
@@ -118,6 +131,9 @@
     var wrap = $('#ckVoucher'), toggle = $('#ckVoucherToggle');
     if (!wrap) return;
     toggle.addEventListener('click', function () { wrap.classList.toggle('is-open'); });
+    $('#ckVoucherInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
+    });
     $('#ckVoucherApply').addEventListener('click', function () {
       var code = ($('#ckVoucherInput').value || '').trim().toUpperCase();
       var msg = $('#ckVoucherMsg');
@@ -151,10 +167,6 @@
     innenstation: ['nt_ultra', 'poe_switch4', 'patchkabel', 'tisch_home'],
     briefkasten:  ['namensschild', 'standfuss', 'hebelschloss', 'zeitungsfach', 'blumenkasten']
   };
-  // Backfill pool — used only to keep the strip full when a category runs out
-  // of accessories (e.g. after a whole category is removed). Accessories /
-  // non-configurable products ONLY — never a configurable product.
-  var GENERAL = ['kamera'];
   // Category weight — higher categories are surfaced first when ranking ties.
   var CAT_WEIGHT = { sprechanlage: 3, innenstation: 2, briefkasten: 2 };
   var XSELL_N = 5;                 // visible slots (fixed min/max)
@@ -179,6 +191,18 @@
   // Accessory keys added via the strip this session (kept out of future suggestions).
   var addedKeys = {};
 
+  // Cards whose quantity stepper the customer has ENGAGED (any interaction:
+  // −/+, typing, arrow keys, focus), by accessory key → current quantity.
+  // Engagement is sticky: once touched, the card stays engaged whatever the
+  // value (raising then lowering back to 1 still counts). An engaged card keeps
+  // its quantity across re-renders and stays in the strip even when the product
+  // that made it relevant is removed (see refreshXsell). Cleared only by "Hinzu".
+  var cardQtyState = {};
+  function rememberQty(card) {
+    if (!card || !card.dataset.key) return;
+    cardQtyState[card.dataset.key] = cardQty(card);
+  }
+
   // Snapshot the cart as plain data: categories present, line-item SKUs,
   // and accessory keys already bundled in a configuration (data-included).
   function readCart() {
@@ -200,6 +224,9 @@
   function getSuggestions(cart, added, N) {
     N = N || XSELL_N;
     added = added || {};
+    // Nothing in the cart → nothing to match: return empty so renderXsell() hides
+    // the block instead of showing arbitrary accessories under "Passendes Zubehör".
+    if (!cart.cats.length) return [];
 
     function isExcluded(key) {
       var acc = ACCESSORIES[key];
@@ -236,18 +263,10 @@
       }
     }
 
-    // Backfill from the general pool (cross-category upsell) so freed slots —
-    // e.g. after a whole category is removed — still get filled.
-    GENERAL.forEach(tryPush);
-
-    // Safety net: keep the strip at N whenever the eligible catalog allows it,
-    // pulling any remaining accessory in catalog order.
-    if (ranked.length < N) {
-      Object.keys(ACCESSORIES).forEach(function (key) {
-        if (ranked.length < N) tryPush(key);
-      });
-    }
-
+    // STRICT RELEVANCE: no cross-category backfill. Only accessories of a
+    // category that is in the cart qualify — if its product is removed, its
+    // accessories drop out. Fewer than N cards is correct for a sparse cart.
+    // (The single exception — cards the customer engaged — is in refreshXsell.)
     return ranked.slice(0, N);
   }
 
@@ -263,6 +282,12 @@
       if (!acc) return;
       var card = acc.node.cloneNode(true);   // clone the pristine catalog card
       card.removeAttribute('hidden');
+      var q = cardQtyState[key];             // restore an engaged card's quantity
+      if (q) {
+        var qi = $('.ck-xqty input', card);
+        if (qi) qi.value = q;
+        card.classList.add('is-qty-active'); // keep its stepper revealed
+      }
       if (animate) {
         card.classList.add('is-entering');
         card.style.animationDelay = (i * 45) + 'ms';
@@ -276,7 +301,22 @@
 
   // (3b) Refresh trigger — recompute + re-render from the current cart.
   function refreshXsell(animate) {
-    renderXsell(getSuggestions(readCart(), addedKeys, XSELL_N), animate);
+    var cart = readCart();
+    var keys = getSuggestions(cart, addedKeys, XSELL_N);   // relevant only
+    // Exception to strict relevance: a card whose quantity the customer raised
+    // stays, even if the product that made it relevant was removed.
+    Object.keys(cardQtyState).forEach(function (k) {
+      var acc = ACCESSORIES[k];
+      if (!acc) { delete cardQtyState[k]; return; }
+      if (keys.indexOf(k) !== -1) return;
+      if (!acc.multi && acc.sku && cart.skus[acc.sku]) { delete cardQtyState[k]; return; }  // now a cart line
+      keys.push(k);
+    });
+    // Cap at N, dropping the lowest-ranked NON-engaged cards first.
+    for (var i = keys.length - 1; keys.length > XSELL_N && i >= 0; i--) {
+      if (!cardQtyState[keys[i]]) keys.splice(i, 1);
+    }
+    renderXsell(keys, animate);
   }
 
   // Current quantity chosen on a cross-sell card (clamped 1–99).
@@ -389,6 +429,7 @@
         qin.value = (parseInt(qin.value, 10) || 1) + (step.hasAttribute('data-inc') ? 1 : -1);
         qcard.classList.add('is-qty-active');   // pin the stepper once used
         clampXqty(qcard, true);
+        rememberQty(qcard);
         return;
       }
 
@@ -404,14 +445,15 @@
       var imgEl = $('.pcard__img', card);
       var img   = card.dataset.img || (imgEl ? imgEl.getAttribute('src') : '');
       var qty   = cardQty(card);
+      delete cardQtyState[key];              // added → the card's choice is consumed
 
       btn.classList.add('is-added');
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
-      openDrawer(name, price, img, qty);
       addAccessoryToCart(sku, name, price, img, qty);   // real line item + live totals
+      openDrawer(sku, name, price, img);                // then mirror it in the flyout
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
       // re-enables the suggestion, so no separate "added" flag is kept.
@@ -433,13 +475,13 @@
     // Once the stepper is engaged (focus/tab/type), keep it visible.
     scroll.addEventListener('focusin', function (e) {
       var q = e.target.closest && e.target.closest('.ck-xqty');
-      if (q) q.closest('.ck-xcard').classList.add('is-qty-active');
+      if (q) { q.closest('.ck-xcard').classList.add('is-qty-active'); rememberQty(q.closest('.ck-xcard')); }
     });
 
     // Stepper input: clamp on commit + arrow-key increments.
     scroll.addEventListener('change', function (e) {
       var inp = e.target.closest && e.target.closest('.ck-xqty input');
-      if (inp) clampXqty(inp.closest('.ck-xcard'), false);
+      if (inp) { clampXqty(inp.closest('.ck-xcard'), false); rememberQty(inp.closest('.ck-xcard')); }
     });
     scroll.addEventListener('keydown', function (e) {
       var inp = e.target.closest && e.target.closest('.ck-xqty input');
@@ -447,6 +489,7 @@
       e.preventDefault();
       inp.value = (parseInt(inp.value, 10) || 1) + (e.key === 'ArrowUp' ? 1 : -1);
       clampXqty(inp.closest('.ck-xcard'), true);
+      rememberQty(inp.closest('.ck-xcard'));
     });
   }
 
@@ -466,16 +509,27 @@
 
   // ---- Mini-cart drawer ---------------------------------------------------
   var drawer = $('#ckDrawer');
-  function openDrawer(name, price, img, qty) {
-    qty = qty || 1;
+  // Shows the accessory just added — merged by SKU, so a repeat add bumps the
+  // row's Menge instead of duplicating it — and mirrors the live cart total.
+  // Called AFTER addAccessoryToCart(), so the cart line and #ckTotal are current.
+  function openDrawer(sku, name, price, img) {
     if (name) {
       var body = $('.ck-drawer__body');
-      body.insertAdjacentHTML('afterbegin',
-        '<div class="ck-mini"><div class="ck-mini__media"><img src="' + img + '" alt=""></div>' +
-        '<div><p class="ck-mini__name">' + name + '</p><p class="ck-mini__meta">Menge: ' + qty + '</p></div>' +
-        '<span class="ck-mini__price">' + euro(price * qty) + '</span></div>');
-      var cur = parseFloat(($('#ckTotal').textContent || '0').replace(/\./g, '').replace(',', '.')) || 0;
-      $('#ckDrawerSub').textContent = euro(cur + price * qty);
+      var line = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
+      var qty  = line ? (parseInt(line.dataset.qty, 10) || 1) : 1;
+      var row  = sku ? $('.ck-mini[data-sku="' + sku + '"]', body) : null;
+      if (row) {
+        $('.ck-mini__meta', row).textContent = 'Menge: ' + qty;
+        $('.ck-mini__price', row).textContent = euro(price * qty);
+        body.insertBefore(row, body.firstChild);          // surface the touched row
+      } else {
+        body.insertAdjacentHTML('afterbegin',
+          '<div class="ck-mini"' + (sku ? ' data-sku="' + sku + '"' : '') + '>' +
+          '<div class="ck-mini__media"><img src="' + img + '" alt=""></div>' +
+          '<div><p class="ck-mini__name">' + name + '</p><p class="ck-mini__meta">Menge: ' + qty + '</p></div>' +
+          '<span class="ck-mini__price">' + euro(price * qty) + '</span></div>');
+      }
+      $('#ckDrawerSub').textContent = $('#ckTotal').textContent;   // live cart total
     }
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
