@@ -146,7 +146,10 @@
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
 .ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 2px; }
-.ck-xsell__scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-5); }
+/* Fixed 5 tracks (= XSELL_N) so a card keeps its 1/5 width when fewer remain —
+   auto-fit stretched a lone card across the full row (huge image). Desktop only;
+   ≤1023px this becomes the swipe carousel below. */
+.ck-xsell__scroll { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5); }
 /* Cross-sell cards — match the category-page product card (.pcard) */
 .pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .22s ease, border-color .22s ease; }
 .pcard:hover { box-shadow: var(--shadow-md); border-color: rgba(1,82,83,.25); }
