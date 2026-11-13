@@ -11,7 +11,7 @@
    correctly standalone. Values are the canonical Metzler tokens. */
 .ck-page, .ck-main, .ck-drawer, .ck-stickybar {
   --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-mint:#5CDBD3;
-  --schwarz:#1A171B; --green:#009951; --red-default:#C90000;
+  --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --text-muted:#6A6A6A;
   --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
@@ -111,7 +111,7 @@
 .ck-item__name a:hover { color: var(--teal); }
 .ck-item__pricebox { text-align: right; flex: none; white-space: nowrap; }
 .ck-item__total { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-item__was { display: block; font-size: var(--text-caption); color: var(--graphite-500); text-decoration: line-through; }
+.ck-item__was { display: block; font-size: var(--text-caption); color: var(--text-muted); text-decoration: line-through; }  /* graphite-500 is for placeholders only (2.6:1) */
 .ck-item__unit { display: block; font-size: var(--text-caption); color: var(--text-muted); }
 
 .ck-specs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
@@ -332,7 +332,32 @@
 /* hairline divider between each summary row (graphite-300 so it reads on the paper-white box) */
 .ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-300); }
 .ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
-.ck-sum__row.is-discount span { color: var(--green); }
+.ck-sum__row[hidden] { display: none; }   /* display:flex would otherwise override [hidden] */
+/* DS cart pattern: saving label black, amount green */
+.ck-sum__row.is-discount span:last-child { color: var(--green); font-weight: 700; }
+
+/* ---- Sale & savings ------------------------------------------------------
+   DS language: metzler-rot badge marks the sale (red is reserved for sale
+   badges — the price itself stays black), savings amounts are green. */
+.ck-item__media { position: relative; }
+.ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
+  padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
+  font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ck-item__save { display: block; margin-top: 2px; font-size: var(--text-caption); font-weight: 700; color: var(--green); }
+
+/* Savings callout in the total band — the last thing read before "Zur Kasse" */
+.ck-save { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4);
+  background: var(--white); border: 1px solid rgba(0,153,81,.25); border-left: 3px solid var(--green); border-radius: var(--r-m); }
+.ck-save[hidden] { display: none; }
+.ck-save__ico { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: var(--r-m);
+  background: rgba(0,153,81,.10); color: var(--green); }
+.ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
+.ck-save__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ck-save__main { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
+.ck-save__main strong { color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-save__sub { font-size: var(--text-caption); color: var(--text-muted); }
+.ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green); }
+.ck-stickybar__save:empty { display: none; }
 .ck-sum__free { color: var(--green); font-weight: 700; }
 
 /* full-bleed tinted total band */

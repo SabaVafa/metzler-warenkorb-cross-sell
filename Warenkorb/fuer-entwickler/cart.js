@@ -34,24 +34,32 @@
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.textContent = euro(was * qty);
+      decorateSale(it, price, was, qty);
     });
 
-    var discount = wasSub - sub;                        // sale savings
-    if (voucher) discount += sub * voucher.pct;         // voucher on discounted subtotal
-    var payable = wasSub - discount;
+    var saleDisc    = wasSub - sub;                         // saved through sale prices
+    var voucherDisc = voucher ? sub * voucher.pct : 0;      // voucher on the discounted subtotal
+    var payable = sub - voucherDisc;
+    var saved   = saleDisc + voucherDisc;
     var vat = payable - payable / (1 + VAT_RATE);
 
-    // summary
+    // summary — sale and voucher as separate rows
     set('#ckSub', euro(wasSub));
-    var discRow = $('#ckDisc').closest('.ck-sum__row');
-    if (discount > 0.001) {
-      discRow.hidden = false;
-      $('#ckDisc').textContent = '−' + euro(discount);
-      discRow.querySelector('span:first-child').textContent = voucher ? 'Rabatt (Sale + ' + voucher.code + ')' : 'Rabatt (Sale)';
-    } else { discRow.hidden = true; }
+    discountRow('#ckDisc', saleDisc);
+    discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(payable));
     set('#ckStickyTotal', euro(payable));
+
+    // savings callout (total band) + mobile sticky bar
+    var saveBox = $('#ckSave');
+    if (saveBox) {
+      saveBox.hidden = saved < 0.005;
+      set('#ckSaveAmt', euro(saved));
+      set('#ckSaveSub', saleDisc > 0.005 && voucherDisc > 0.005 ? 'durch Sale-Preise und Ihren Gutschein'
+                      : voucherDisc > 0.005 ? 'durch Ihren Gutschein' : 'gegenüber dem regulären Preis');
+    }
+    set('#ckStickySave', saved >= 0.005 ? 'Sie sparen ' + euro(saved) : '');
 
     // item count
     var label = units + (units === 1 ? ' Artikel' : ' Artikel');
@@ -68,6 +76,28 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+
+  // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
+  function discountRow(sel, amount, label) {
+    var el = $(sel); if (!el) return;
+    var row = el.closest('.ck-sum__row');
+    row.hidden = amount < 0.005;
+    el.textContent = '−' + euro(amount);
+    if (label) row.querySelector('span:first-child').textContent = label;
+  }
+
+  // Sale line item (data-was > data-price): red "−X %" badge on the image and a
+  // green "Sie sparen …" line under the price. Removed again if the sale ends.
+  function decorateSale(it, price, was, qty) {
+    var media = $('.ck-item__media', it), box = $('.ck-item__pricebox', it);
+    var badge = media && $('.ck-item__badge', media), saveEl = box && $('.ck-item__save', box);
+    if (!(was > price + 0.001)) { if (badge) badge.remove(); if (saveEl) saveEl.remove(); return; }
+    var pct = Math.round((was - price) / was * 100);
+    if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
+    if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
+    if (box && !saveEl) { saveEl = document.createElement('span'); saveEl.className = 'ck-item__save'; box.insertBefore(saveEl, $('.ck-item__unit', box)); }
+    if (saveEl) saveEl.textContent = 'Sie sparen ' + euro((was - price) * qty);
+  }
 
   function updateShip(total) {
     var ship = $('#ckShip'); if (!ship) return;

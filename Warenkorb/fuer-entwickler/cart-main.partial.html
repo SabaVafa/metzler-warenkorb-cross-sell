@@ -161,7 +161,8 @@
 
             <div class="ck-sum">
               <div class="ck-sum__row"><span>Zwischensumme</span><span id="ckSub">1.466,00 €</span></div>
-              <div class="ck-sum__row is-discount"><span>Rabatt (Sale)</span><span id="ckDisc">−40,00 €</span></div>
+              <div class="ck-sum__row is-discount"><span>Sale-Rabatt</span><span id="ckDisc">−40,00 €</span></div>
+              <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
             </div>
 
             <div class="ck-total">
@@ -172,6 +173,11 @@
               <div class="ck-total__lines">
                 <div class="ck-total__line"><span>Versandkosten</span><span class="ck-sum__free">0,00 €</span></div>
                 <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
+              </div>
+              <!-- Savings callout — filled/hidden by recalc() in cart.js -->
+              <div class="ck-save" id="ckSave">
+                <span class="ck-save__ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1"/></svg></span>
+                <span class="ck-save__txt"><span class="ck-save__main">Sie sparen <strong id="ckSaveAmt">40,00 €</strong></span><span class="ck-save__sub" id="ckSaveSub">gegenüber dem regulären Preis</span></span>
               </div>
             </div>
 
@@ -384,6 +390,7 @@
     <div class="ck-stickybar__info">
       <span class="ck-stickybar__label">Gesamt · 3 Artikel</span>
       <span class="ck-stickybar__total" id="ckStickyTotal">1.426,00 €</span>
+      <span class="ck-stickybar__save" id="ckStickySave"></span>
     </div>
     <a href="#" class="btn btn--primary">Zur Kasse</a>
   </div>
