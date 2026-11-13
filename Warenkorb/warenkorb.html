@@ -2226,6 +2226,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   color: rgba(255, 255, 255, 0.85);
 }
 .footer__legal-links a:hover { color: var(--color-mint); }
+/* The 10 legal links only fit one line from ~1280px; below that the nowrap row
+   ran off the right edge (horizontal page scroll at 768–1279). Wrap + center. */
+@media (max-width: 1279px) {
+  .footer__legal-links { flex-wrap: wrap; justify-content: center; column-gap: var(--sp-5); row-gap: var(--sp-2); }
+}
 
 /* Copyright */
 .footer__copy {
@@ -2580,6 +2585,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     gap: var(--sp-3);
     flex: 1;
   }
+  .topbar__claims li { white-space: nowrap; }
+}
+/* Small phones: two claims wrapped onto 2 lines inside the 36px bar — show one, centered. */
+@media (max-width: 440px) {
+  .topbar__claims li:nth-child(3) { display: none; }
+  .topbar__claims { justify-content: center; }
 }
 
 /* ============================================================
@@ -3351,7 +3362,14 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 /* Two-column layout */
 .ck-layout { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }
-@media (min-width: 1024px) { .ck-layout { grid-template-columns: minmax(0,1fr) 22.5rem; gap: var(--sp-8); } }
+/* Two columns from 900px (small laptops / landscape tablets). 900–1199 uses a
+   slightly narrower summary so the item column keeps ≥ ~460px. */
+@media (min-width: 900px)  { .ck-layout { grid-template-columns: minmax(0,1fr) 20rem; gap: var(--sp-6); } }
+@media (min-width: 1200px) { .ck-layout { grid-template-columns: minmax(0,1fr) 22.5rem; gap: var(--sp-8); } }
+/* Portrait tablets (640–899, single column): a full-width summary spreads the
+   labels and amounts ~700px apart. Cap it and right-align it like a receipt,
+   so it scans easily and sits where the desktop summary column sits. */
+@media (min-width: 640px) and (max-width: 899px) { .ck-aside { width: 100%; max-width: 26rem; margin-left: auto; } }
 
 /* ---- Free-shipping banner (premium success) ------------------- */
 .ck-ship { display: flex; align-items: center; gap: var(--sp-4);
@@ -3490,6 +3508,22 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   @media (prefers-reduced-motion: reduce) { .pcard__cart .ck-xqty { transition: none; } }
 }
 
+/* Narrow cards — decided by the CARD's width, not the screen. Inline stepper +
+   CTA needs ~228px (2×16 padding + 100 stepper + 8 gap + ~88 CTA). Below that
+   (5-across grid at 1024–1439px, phone carousel cards) the stepper stays visible
+   on its own row and the CTA goes full width: the CTA is never crushed when the
+   stepper reveals, and no empty row is left by a collapsed stepper. */
+.pcard { container: pcard / inline-size; }
+@container pcard (max-width: 227px) {
+  /* brand + 5 stars + review count need ~190px: let the rating drop under the brand */
+  .pcard__top { flex-wrap: wrap; row-gap: 2px; }
+  .pcard__cart { flex-wrap: wrap; }
+  .pcard__cart .ck-xadd { flex-basis: 100%; }
+  .pcard__cart .ck-xqty { max-width: none; opacity: 1; margin-right: 0; pointer-events: auto; }
+  /* on confirm, drop the stepper entirely so no empty row remains */
+  .pcard.is-confirming .ck-xqty { display: none; }
+}
+
 /* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
    44px tall + 8px radius so it pairs with the button; hairline-divided segments,
    real hover/active/disabled/focus states. */
@@ -3570,7 +3604,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
-@media (min-width: 1024px) { .ck-aside { position: sticky; top: 96px; } }
+@media (min-width: 900px) { .ck-aside { position: sticky; top: 96px; } }
 .ck-summary { background: var(--paper-white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
   box-shadow: var(--shadow-sm); overflow: hidden; padding: var(--sp-6); }
 .ck-summary__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz);
@@ -3644,7 +3678,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-stickybar .btn { margin-left: auto; flex: none; }
-@media (min-width: 1024px) { .ck-stickybar { display: none; } }
+@media (min-width: 900px) { .ck-stickybar { display: none; } }
 
 /* ---- Mini-cart drawer ----------------------------------------- */
 .ck-drawer { position: fixed; inset: 0; z-index: 200; visibility: hidden; }
@@ -3701,19 +3735,33 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     width: clamp(11rem, 62%, 15rem);   /* 176–240px cards, peek the next */
     scroll-snap-align: start;
   }
-  /* stepper on top, CTA full-width below — never cramp a narrow card */
-  .pcard__cart { flex-wrap: wrap; }
-  .pcard__cart .ck-xadd { flex-basis: 100%; }
-  /* on confirm, drop the stepper entirely so no empty row remains */
-  .pcard.is-confirming .ck-xqty { display: none; }
+  /* stepper/CTA arrangement follows the card width — see @container pcard */
+}
+
+/* Narrow two-column range (900–1023): the item column is only ~470px next to
+   the summary, so use an 80px image and stack the price under the name instead
+   of squeezing the name into ~180px beside it. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
+  .ck-item__media { width: 80px; height: 80px; }
+  .ck-item__head { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .ck-item__pricebox { text-align: left; }
 }
 
 /* Phone: compact item rows */
 @media (max-width: 560px) {
-  .ck-item { grid-template-columns: 76px 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); }
-  .ck-item__media { width: 76px; height: 76px; }
-  .ck-item__head { flex-wrap: wrap; }
+  /* Image + name/price share the top row; meta, chips, stock and controls then
+     use the FULL card width (the old layout indented everything beside the
+     image, leaving ~130px of text column on a 320px phone). .ck-item__main
+     becomes display:contents so its children join the item's grid. */
+  .ck-item { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
+    align-items: start; padding: var(--sp-5) var(--sp-4); }
+  .ck-item__media { width: 64px; height: 64px; grid-column: 1; grid-row: 1; }
+  .ck-item__main { display: contents; }
+  .ck-item__main > * { grid-column: 1 / -1; }
+  .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
   .ck-item__pricebox { text-align: left; }
+  .ck-item__controls { margin-top: 0; }
   .ck-items__head { padding: var(--sp-4); }
   .ck-main { padding-bottom: 88px; }
   /* let the total label + amount stack instead of forcing a min-width overflow
@@ -5186,7 +5234,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   function bindSticky() {
     var bar = $('#ckStickyBar'); if (!bar) return;
     var onScroll = function () {
-      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 1024;
+      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 900;
       bar.classList.toggle('is-visible', show);
     };
     window.addEventListener('scroll', onScroll, { passive: true });

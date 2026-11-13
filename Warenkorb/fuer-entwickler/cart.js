@@ -549,7 +549,7 @@
   function bindSticky() {
     var bar = $('#ckStickyBar'); if (!bar) return;
     var onScroll = function () {
-      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 1024;
+      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 900;
       bar.classList.toggle('is-visible', show);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
