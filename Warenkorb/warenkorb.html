@@ -3317,7 +3317,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-mint:#5CDBD3;
   --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
-  --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --text-muted:#6A6A6A;
+  --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --graphite-700:#54545C; --text-muted:#6A6A6A;
   --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
   --text-h1:1.875rem; --text-h3:1.25rem; --text-h4:1.125rem; --text-body:1rem; --text-body-sm:.875rem; --text-caption:.75rem;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px;
@@ -3351,11 +3351,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-crumbs .is-current { color: var(--schwarz); font-weight: 500; }
 
 /* Page head — with a hairline divider under it for structure */
-.ck-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+.ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
   margin-block: 0 var(--sp-8); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
-.ck-head__title { display: flex; align-items: baseline; gap: var(--sp-3); }
+.ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
-.ck-head__count { font-size: var(--text-body); color: var(--text-muted); }
 .ck-continue { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
 .ck-continue svg { width: 16px; height: 16px; }
 .ck-continue:hover { color: var(--teal-600); }
@@ -3395,7 +3394,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-items__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
   padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
 .ck-items__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
-.ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); }
+/* Quantity lives with the list it describes: "6 Artikel · 5 Positionen" — units
+   emphasised, positions secondary. (A count beside the 30px H1 never aligned
+   optically: cap-height vs. line-box centre.) */
+.ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-items__count strong { font-weight: 600; color: var(--schwarz); }
 
 .ck-item { display: grid; grid-template-columns: 104px 1fr; gap: var(--sp-5);
   padding: var(--sp-6); transition: background .15s ease; }
@@ -3647,7 +3650,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.ck-item__save { display: block; margin-top: 2px; font-size: var(--text-caption); font-weight: 700; color: var(--green); }
 
 /* Savings callout in the total band — the last thing read before "Zur Kasse" */
 .ck-save { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4);
@@ -4073,7 +4075,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       <div class="ck-head">
         <div class="ck-head__title">
           <h1>Warenkorb</h1>
-          <span class="ck-head__count" id="ckCount">3 Artikel</span>
         </div>
         <a class="ck-continue" href="index.html">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
@@ -4088,7 +4089,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
           <!-- Items -->
           <div class="ck-items" id="ckItems">
-            <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count">3 Positionen</span></div>
+            <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count"><strong id="ckCount">6 Artikel</strong><span aria-hidden="true"> · </span><span id="ckPos">5 Positionen</span></span></div>
 
             <!-- Item 1 — VDM10 (configured + engraving) -->
             <article class="ck-item" data-price="699.00" data-qty="1" data-cat="sprechanlage" data-sku="31101-AN">
@@ -4751,7 +4752,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.textContent = euro(was * qty);
-      decorateSale(it, price, was, qty);
+      decorateSale(it, price, was);
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -4781,8 +4782,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     // item count
     var label = units + (units === 1 ? ' Artikel' : ' Artikel');
     set('#ckCount', label);
-    var posEl = $('.ck-items__count');
-    if (posEl) posEl.textContent = items.length + (items.length === 1 ? ' Position' : ' Positionen');
+    set('#ckPos', items.length + (items.length === 1 ? ' Position' : ' Positionen'));
     var sInfo = $('.ck-stickybar__label'); if (sInfo) sInfo.textContent = 'Gesamt · ' + label;
 
     // free-shipping bar
@@ -4803,17 +4803,16 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     if (label) row.querySelector('span:first-child').textContent = label;
   }
 
-  // Sale line item (data-was > data-price): red "−X %" badge on the image and a
-  // green "Sie sparen …" line under the price. Removed again if the sale ends.
-  function decorateSale(it, price, was, qty) {
-    var media = $('.ck-item__media', it), box = $('.ck-item__pricebox', it);
-    var badge = media && $('.ck-item__badge', media), saveEl = box && $('.ck-item__save', box);
-    if (!(was > price + 0.001)) { if (badge) badge.remove(); if (saveEl) saveEl.remove(); return; }
+  // Sale line item (data-was > data-price): red "−X %" badge on the image
+  // (removed again if the sale ends). The saving itself is shown only once,
+  // as the overall total in the summary (#ckSave) — not per item.
+  function decorateSale(it, price, was) {
+    var media = $('.ck-item__media', it);
+    var badge = media && $('.ck-item__badge', media);
+    if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
     var pct = Math.round((was - price) / was * 100);
     if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
     if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
-    if (box && !saveEl) { saveEl = document.createElement('span'); saveEl.className = 'ck-item__save'; box.insertBefore(saveEl, $('.ck-item__unit', box)); }
-    if (saveEl) saveEl.textContent = 'Sie sparen ' + euro((was - price) * qty);
   }
 
   function updateShip(total) {

@@ -34,7 +34,7 @@
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.textContent = euro(was * qty);
-      decorateSale(it, price, was, qty);
+      decorateSale(it, price, was);
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -64,8 +64,7 @@
     // item count
     var label = units + (units === 1 ? ' Artikel' : ' Artikel');
     set('#ckCount', label);
-    var posEl = $('.ck-items__count');
-    if (posEl) posEl.textContent = items.length + (items.length === 1 ? ' Position' : ' Positionen');
+    set('#ckPos', items.length + (items.length === 1 ? ' Position' : ' Positionen'));
     var sInfo = $('.ck-stickybar__label'); if (sInfo) sInfo.textContent = 'Gesamt · ' + label;
 
     // free-shipping bar
@@ -86,17 +85,16 @@
     if (label) row.querySelector('span:first-child').textContent = label;
   }
 
-  // Sale line item (data-was > data-price): red "−X %" badge on the image and a
-  // green "Sie sparen …" line under the price. Removed again if the sale ends.
-  function decorateSale(it, price, was, qty) {
-    var media = $('.ck-item__media', it), box = $('.ck-item__pricebox', it);
-    var badge = media && $('.ck-item__badge', media), saveEl = box && $('.ck-item__save', box);
-    if (!(was > price + 0.001)) { if (badge) badge.remove(); if (saveEl) saveEl.remove(); return; }
+  // Sale line item (data-was > data-price): red "−X %" badge on the image
+  // (removed again if the sale ends). The saving itself is shown only once,
+  // as the overall total in the summary (#ckSave) — not per item.
+  function decorateSale(it, price, was) {
+    var media = $('.ck-item__media', it);
+    var badge = media && $('.ck-item__badge', media);
+    if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
     var pct = Math.round((was - price) / was * 100);
     if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
     if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
-    if (box && !saveEl) { saveEl = document.createElement('span'); saveEl.className = 'ck-item__save'; box.insertBefore(saveEl, $('.ck-item__unit', box)); }
-    if (saveEl) saveEl.textContent = 'Sie sparen ' + euro((was - price) * qty);
   }
 
   function updateShip(total) {

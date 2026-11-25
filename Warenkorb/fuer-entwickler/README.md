@@ -21,7 +21,7 @@ Alle warenkorb-spezifischen Klassen beginnen mit `.ck-` – keine Kollision mit 
 - Gutschein-Testcode: `WILLKOMMEN10` (10 %)
 - Gratisversand-Schwelle: 50 € (Konstante `FREE_SHIP`)
 - MwSt.-Satz: 19 % (Konstante `VAT_RATE`)
-- **Sale & Ersparnis:** Positionen mit `data-was` > `data-price` erhalten automatisch das rote „−X %“-Badge am Bild und „Sie sparen …“ unter dem Preis (`decorateSale()`). Die Bestellübersicht zeigt „Sale-Rabatt“ und „Gutschein (CODE)“ als getrennte Zeilen sowie den grünen Ersparnis-Hinweis `#ckSave` über „Zur Kasse“ (Summe aus Sale + Gutschein; ausgeblendet ohne Ersparnis). Farben laut Design-System: `--color-metzler-rot` nur für das Sale-Badge, Beträge grün.
+- **Sale & Ersparnis:** Positionen mit `data-was` > `data-price` erhalten automatisch das rote „−X %“-Badge am Bild und den Streichpreis (`decorateSale()`); die Ersparnis wird nicht pro Position, sondern nur gesamt angezeigt. Die Bestellübersicht zeigt „Sale-Rabatt“ und „Gutschein (CODE)“ als getrennte Zeilen sowie den grünen Ersparnis-Hinweis `#ckSave` über „Zur Kasse“ (Summe aus Sale + Gutschein; ausgeblendet ohne Ersparnis). Farben laut Design-System: `--color-metzler-rot` nur für das Sale-Badge, Beträge grün.
 
 > Referenz: `Desktop/PDP METZLER` (PDP-Projekt + Design-System) wird nur gelesen und bleibt unverändert.
 
