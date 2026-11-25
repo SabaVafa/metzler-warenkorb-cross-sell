@@ -15,6 +15,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // Icon buttons for the item controls (edit / delete)
+  var ICON_TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
   var ICON_EDIT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 
@@ -23,7 +24,7 @@
   // so the strip's leave/enter choreography can run instead of an instant swap).
   function recalc(skipXsell) {
     var items = $$('#ckItems .ck-item');
-    var sub = 0, wasSub = 0, units = 0;
+    var sub = 0, wasSub = 0, units = 0, latest = null;
     items.forEach(function (it) {
       var price = parseFloat(it.dataset.price);
       var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
@@ -35,6 +36,11 @@
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.textContent = euro(was * qty);
       decorateSale(it, price, was);
+      var unitEl = $('.ck-item__unit', it);
+      if (unitEl) unitEl.hidden = qty < 2;               // unit price only when it differs from the line price
+      var win = shipRange(it.dataset.ship), shipEl = $('.ck-item__ship span', it);
+      if (shipEl) shipEl.textContent = 'Versand ' + fmtRange(win[0], win[1]) + (it.dataset.shipNote ? ' · ' + it.dataset.shipNote : '');
+      if (!latest || win[1] > latest[1]) latest = win;   // the order ships when its last item is ready
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -44,8 +50,8 @@
     var vat = payable - payable / (1 + VAT_RATE);
 
     // summary — sale and voucher as separate rows
-    set('#ckSub', euro(wasSub));
-    discountRow('#ckDisc', saleDisc);
+    set('#ckSub', euro(sub));               // = sum of the line prices shown in the list
+    set('#ckShipWin', latest ? fmtRange(latest[0], latest[1]) : '–');
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(payable));
@@ -75,6 +81,18 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+
+  // Ship window "YYYY-MM-DD/YYYY-MM-DD" (data-ship) → "27.–28.11." / "30.11.–2.12."
+  var DEFAULT_SHIP = '2026-11-27/2026-11-28';         // demo: in-stock items
+  function shipRange(s) {
+    var p = (s || DEFAULT_SHIP).split('/');
+    return [new Date(p[0] + 'T00:00:00'), new Date((p[1] || p[0]) + 'T00:00:00')];
+  }
+  function fmtRange(a, b) {
+    var d = function (x, withMonth) { return x.getDate() + '.' + (withMonth ? (x.getMonth() + 1) + '.' : ''); };
+    if (a.getTime() === b.getTime()) return d(a, true);
+    return d(a, a.getMonth() !== b.getMonth()) + '–' + d(b, true);
+  }
 
   // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
   function discountRow(sel, amount, label) {
@@ -132,13 +150,15 @@
     var rm = $('.ck-remove', it);
     if (rm) {
       rm.addEventListener('click', function () {
+        it.style.height = it.offsetHeight + 'px';   // fixed start height → can animate to 0
+        void it.offsetHeight;
         it.classList.add('is-removing');
         setTimeout(function () {
           it.remove(); recalc();
           // keep the mini-cart flyout in sync — drop the row of a removed line
           var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
           if (mini) mini.remove();
-        }, 300);
+        }, 420);
       });
     }
     // Edit (pencil) on customizable items → the product / configurator page
@@ -169,7 +189,11 @@
   function bindVoucher() {
     var wrap = $('#ckVoucher'), toggle = $('#ckVoucherToggle');
     if (!wrap) return;
-    toggle.addEventListener('click', function () { wrap.classList.toggle('is-open'); });
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', function () {
+      var open = wrap.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
     $('#ckVoucherInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
     });
@@ -399,8 +423,9 @@
         (chips ? '<div class="ck-specs">' + chips + '</div>' : '') +
         '<div class="ck-item__info"><dl class="ck-facts">' +
           '<div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>' + (sku || '–') + '</dd></div>' +
-          '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +
-        '</dl><p class="ck-item__avail">Auf Lager</p></div>' +
+          (maker && maker !== 'Metzler'                   // brand only when it adds information
+            ? '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + maker + '</a></dd></div>' : '') +
+        '</dl><p class="ck-item__ship">' + ICON_TRUCK + '<span></span></p></div>' +
         '<div class="ck-item__controls">' +
           '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
             '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
@@ -579,14 +604,22 @@
       }
       $('#ckDrawerSub').textContent = $('#ckTotal').textContent;   // live cart total
     }
+    lastFocus = document.activeElement;            // return focus here on close
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    var closeBtn = $('.ck-drawer__close', drawer);
+    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
   }
+  var lastFocus = null;
   function closeDrawer() {
+    if (!drawer.classList.contains('is-open')) return;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    // the triggering card may have been re-rendered meanwhile → fall back to the newest cart line
+    var target = lastFocus && lastFocus.isConnected ? lastFocus : $('#ckItems .ck-item:last-of-type .ck-item__name a');
+    if (target && target.focus) target.focus();
   }
   if (drawer) {
     $$('[data-drawer-close]', drawer).forEach(function (el) { el.addEventListener('click', closeDrawer); });
@@ -596,8 +629,13 @@
   // ---- Mobile sticky bar (reveal on scroll) ------------------------------
   function bindSticky() {
     var bar = $('#ckStickyBar'); if (!bar) return;
+    // hidden while the summary's own "Zur Kasse" is on screen (no duplicate CTA)
+    var ctaVisible = false, cta = $('.ck-checkout');
+    if (cta && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { ctaVisible = en[0].isIntersecting; onScroll(); }).observe(cta);
+    }
     var onScroll = function () {
-      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 900;
+      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 900 && !ctaVisible;
       bar.classList.toggle('is-visible', show);
     };
     window.addEventListener('scroll', onScroll, { passive: true });

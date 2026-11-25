@@ -48,7 +48,7 @@
 
 /* Page head — with a hairline divider under it for structure */
 .ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
-  margin-block: 0 var(--sp-8); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
+  margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
 .ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
 .ck-continue { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
@@ -88,7 +88,7 @@
 .ck-items { background: var(--white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
   box-shadow: var(--shadow-sm); overflow: hidden; }
 .ck-items__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
-  padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
+  padding: var(--sp-4) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
 .ck-items__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
 /* Quantity lives with the list it describes: "6 Artikel · 5 Positionen" — units
    emphasised, positions secondary. (A count beside the 30px H1 never aligned
@@ -101,7 +101,9 @@
 .ck-item + .ck-item { border-top: 1px solid var(--graphite-100); }
 .ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
 .ck-item:hover { background: rgba(1,82,83,.055); }
-.ck-item.is-removing { opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s; }
+/* removal: fade, then collapse height so the rows below glide up (no snap / layout jump) */
+.ck-item.is-removing { overflow: hidden; opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
+  transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
 
 .ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
@@ -118,7 +120,7 @@
 .ck-item__unit { display: block; font-size: var(--text-caption); color: var(--text-muted); }
 
 .ck-specs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.ck-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-pill);
+.ck-chip { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
   background: var(--paper-white); border: 1px solid var(--graphite-300); font-size: var(--text-caption); color: var(--schwarz); white-space: nowrap; }
 .ck-chip__sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
 .ck-chip--engrave { background: var(--teal-5); border-color: rgba(1,82,83,.22); color: var(--teal); }
@@ -130,14 +132,23 @@
 .ck-item__meta { font-size: var(--text-body-sm); color: var(--graphite-700); line-height: 1.45; }
 .ck-item__info { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-5); row-gap: var(--sp-1); }
 .ck-facts { display: flex; flex-wrap: wrap; column-gap: var(--sp-5); row-gap: var(--sp-1); margin: 0; font-size: var(--text-caption); }
-.ck-facts__i { display: inline-flex; align-items: baseline; gap: 5px; }
+.ck-facts__i { display: inline-flex; align-items: baseline; gap: 4px; }
 .ck-facts dt { color: var(--text-muted); }
 .ck-facts dd { margin: 0; color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-facts dd a { color: var(--teal); text-decoration: none; }
 .ck-facts dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ck-chip__k { color: var(--text-muted); }
 .ck-item__info .ck-item__avail { font-size: var(--text-caption); }   /* same size as Art.-Nr. / Hersteller */
-.ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 7px; }
+.ck-item__unit[hidden] { display: none; }
+/* ship window replaces the identical "Auf Lager" on every line — decision-relevant, with the reason when later */
+.ck-item__ship { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-caption); color: var(--graphite-700); }
+.ck-item__ship svg { width: 15px; height: 15px; flex: none; color: var(--teal); }
+.ck-cfg__ref { padding: 8px 0; font-size: var(--text-caption); color: var(--text-muted); border-bottom: 1px solid var(--graphite-300); }
+.ck-cfg__ref strong { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-cfg__ref + .ck-cfg__row { border-top: 0; }
+/* voucher now sits below the payment buttons */
+.ck-summary .ck-voucher { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }
+.ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
@@ -145,8 +156,8 @@
 
 /* "Konfiguration ansehen" — right end of the controls row; the breakdown adds up
    to the line price (base unit + paid add-ons + included choices). */
-.ck-cfg-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none;
-  font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); cursor: pointer; }
+.ck-cfg-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }   /* grey: teal stays reserved for the CTA */
 .ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
 .ck-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .ck-cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
@@ -154,19 +165,19 @@
 .ck-cfg { padding: var(--sp-1) var(--sp-4) var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
 .ck-cfg[hidden] { display: none; }
 .ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
-  padding: 9px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
+  padding: 8px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
 .ck-cfg__row + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
 .ck-cfg__row--base .ck-cfg__n { font-weight: 600; }
 .ck-cfg__q { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ck-cfg__p del { margin-left: 6px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
+.ck-cfg__p del { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green); }
-.ck-cfg__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-top: 2px; padding-top: 10px;
+.ck-cfg__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-top: 0; padding-top: 12px;
   border-top: 1px solid var(--graphite-500); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-cfg__foot small { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-item__menge { font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-links { display: flex; align-items: center; gap: var(--sp-1); }
-.ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .14s, color .14s; }
+.ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .15s, color .15s; }
 .ck-links button svg { width: 17px; height: 17px; }
 .ck-links button:hover { background: var(--teal-5); color: var(--teal); }
 .ck-links .ck-remove:hover { background: rgba(201,0,0,.07); color: var(--red-default); }
@@ -175,7 +186,7 @@
 
 /* quantity stepper */
 .ck-qty { display: inline-flex; align-items: center; border: 1px solid var(--graphite-300); border-radius: var(--r-m); height: 40px; background: var(--white); overflow: hidden; }
-.ck-qty button { width: 38px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .14s, color .14s; }
+.ck-qty button { width: 38px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .15s, color .15s; }
 .ck-qty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
 .ck-qty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
 .ck-qty button svg { width: 14px; height: 14px; }
@@ -189,27 +200,27 @@
 .ck-xsell { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--graphite-300); }
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
-.ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 2px; }
+.ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 4px; }
 /* Fixed 5 tracks (= XSELL_N) so a card keeps its 1/5 width when fewer remain —
    auto-fit stretched a lone card across the full row (huge image). Desktop only;
    ≤1023px this becomes the swipe carousel below. */
 .ck-xsell__scroll { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5); }
 /* Cross-sell cards — match the category-page product card (.pcard) */
-.pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .22s ease, border-color .22s ease; }
+.pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .15s ease, border-color .15s ease; }
 .pcard:hover { box-shadow: var(--shadow-md); border-color: rgba(1,82,83,.25); }
 .pcard__media { position: relative; aspect-ratio: 1 / 1; background: #fff; display: grid; place-items: center; overflow: hidden; }
 .pcard__img { width: 86%; height: auto; }
 .pcard__body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); flex: 1; }
 .pcard__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pcard__brand { font-size: var(--text-body-sm); font-weight: 400; color: var(--ink-60); }
-.pcard__rating { display: flex; align-items: center; gap: 6px; }
+.pcard__rating { display: flex; align-items: center; gap: 4px; }
 .pcard__stars { display: inline-flex; font-size: 18px; letter-spacing: 1px; }
 .pcard__stars .star { color: var(--graphite-300); }
 .pcard__stars .star.is-full { color: #FFC041; }
 .pcard__reviews { font-size: var(--text-body-sm); color: var(--ink-60); }
 .pcard__title { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--schwarz); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.7em; }
 .pcard__title a:hover { color: var(--teal); }
-.pcard__pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.pcard__pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .pcard__ab { font-size: var(--text-body); font-weight: 400; color: var(--ink-60); }
 .pcard__price { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); }
 .pcard__price--sale { color: var(--red-default); }
@@ -249,7 +260,7 @@
 .pcard { container: pcard / inline-size; }
 @container pcard (max-width: 227px) {
   /* brand + 5 stars + review count need ~190px: let the rating drop under the brand */
-  .pcard__top { flex-wrap: wrap; row-gap: 2px; }
+  .pcard__top { flex-wrap: wrap; row-gap: 4px; }
   .pcard__cart { flex-wrap: wrap; }
   .pcard__cart .ck-xadd { flex-basis: 100%; }
   .pcard__cart .ck-xqty { max-width: none; opacity: 1; margin-right: 0; pointer-events: auto; }
@@ -268,7 +279,7 @@
 .ck-xqty:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(1,82,83,.14); }
 .ck-xqty button { width: 34px; height: 100%; flex: none; display: grid; place-items: center;
   color: var(--schwarz); cursor: pointer;
-  transition: background .14s ease, color .14s ease, transform .08s ease; }
+  transition: background .15s ease, color .15s ease, transform .08s ease; }
 .ck-xqty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
 .ck-xqty button:active:not(:disabled) { transform: scale(.85); }
 .ck-xqty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
@@ -286,21 +297,18 @@
    (darken to teal-600 + 1px lift + soft directional shadow), one elegant
    icon turn as the signature. Cohesive with the design-system primary. */
 .ck-xadd { position: relative;
-  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 44px; padding: 0 var(--sp-5); border: 0;
   border-radius: var(--r-m);
   background: var(--teal); color: #fff;
   font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .02em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background .2s ease,
-              box-shadow .28s cubic-bezier(.2,.8,.2,1),
-              transform .2s cubic-bezier(.2,.8,.2,1); }
+  transition: background .15s ease, box-shadow .15s ease, transform .15s ease; }
 .ck-xadd__icon { display: inline-flex; margin-left: -2px; }
 .ck-xadd__icon svg { width: 18px; height: 18px; display: block;
   transition: transform .32s cubic-bezier(.2,.8,.2,1); }
-.ck-xadd:hover { background: var(--teal-600); transform: translateY(-1px);
-  box-shadow: 0 10px 22px -8px rgba(1,82,83,.55); }
-.ck-xadd:hover .ck-xadd__icon svg { transform: scale(1.18); }
+/* DS: hover changes colour/shadow only — no lift, no scale ("no jumping") */
+.ck-xadd:hover { background: var(--teal-600); box-shadow: 0 6px 16px -8px rgba(1,82,83,.5); }
 .ck-xadd:active { transform: translateY(0) scale(.98);
   box-shadow: 0 4px 12px -6px rgba(1,82,83,.5); }
 .ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.6); }
@@ -339,9 +347,9 @@
 .ck-aside { position: relative; }
 @media (min-width: 900px) { .ck-aside { position: sticky; top: 96px; } }
 .ck-summary { background: var(--paper-white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
-  box-shadow: var(--shadow-sm); overflow: hidden; padding: var(--sp-6); }
+  box-shadow: var(--shadow-sm); overflow: hidden; --ck-pad: var(--sp-6); padding: var(--ck-pad); }
 .ck-summary__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz);
-  margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) var(--sp-4); padding: var(--sp-4) var(--sp-6);
+  margin: calc(-1 * var(--ck-pad)) calc(-1 * var(--ck-pad)) var(--sp-4); padding: var(--sp-4) var(--ck-pad);
   border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: 0; }
@@ -388,7 +396,7 @@
 .ck-save__ico { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: var(--r-m);
   background: rgba(0,153,81,.10); color: var(--green); }
 .ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
-.ck-save__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ck-save__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ck-save__main { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 .ck-save__main strong { color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-save__sub { font-size: var(--text-caption); color: var(--text-muted); }
@@ -397,13 +405,13 @@
 .ck-sum__free { color: var(--green); font-weight: 700; }
 
 /* full-bleed tinted total band */
-.ck-total { margin: var(--sp-4) calc(-1 * var(--sp-6)) 0; padding: var(--sp-4) var(--sp-6);
+.ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
   background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
 .ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 .ck-total__label { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); }
 .ck-total__amount { font-size: 1.625rem; font-weight: 800; color: var(--schwarz); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* shipping + VAT detail, grouped under the total as small print */
-.ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 6px; }
+.ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 8px; }
 .ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-total__line .ck-sum__free { color: var(--green); }
@@ -425,7 +433,7 @@
 .ck-paypal__logo .pp2 { color: #009cde; }
 .ck-paypal__txt { font-size: var(--text-body-sm); font-weight: 600; color: #4b5563; pointer-events: none; }
 
-.ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: var(--sp-4); }
+.ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--sp-4); }
 .ck-paylogos img { height: 22px; width: auto; border: 1px solid var(--graphite-100); border-radius: 3px; }
 
 /* ---- Mobile sticky checkout bar ------------------------------- */
@@ -446,7 +454,7 @@
 .ck-drawer.is-open .ck-drawer__panel { transform: translateX(0); }
 /* header: green "added" confirmation is the hero line; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
-.ck-drawer__added { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-body-sm); color: var(--green); font-weight: 700; }
+.ck-drawer__added { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-body-sm); color: var(--green); font-weight: 700; }
 .ck-drawer__added svg { width: 18px; height: 18px; }
 .ck-drawer__close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--schwarz); }
 .ck-drawer__close:hover { background: var(--paper-white); }
@@ -459,7 +467,7 @@
 /* name = primary (clamped to 2 lines), meta = secondary muted, price = value (right, nowrap) */
 .ck-mini__name { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); margin-top: 3px; }
+.ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); margin-top: 4px; }
 .ck-mini__price { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* footer: subtotal (label vs amount hierarchy) + fine print + actions */
 .ck-drawer__foot { border-top: 1px solid var(--graphite-300); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -519,15 +527,25 @@
   .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
   .ck-item__pricebox { text-align: left; }
   .ck-item__controls { margin-top: 0; }
-  /* configuration toggle becomes a full-width accordion header (instead of a lone right-floated link) */
-  .ck-cfg-toggle { margin-left: 0; width: 100%; justify-content: space-between; padding: 10px 0 2px; border-top: 1px solid var(--graphite-100); }
+  /* compact entry: tighter rhythm, 16px name, the configuration toggle stays on the controls row with a
+     short label ("Konfiguration"; full label kept as aria-label) — saves a full row per configured item */
+  .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
+  .ck-item__name { font-size: var(--text-body); }
+  .ck-item__total { font-size: var(--text-body); }
+  .ck-cfg-toggle__more { display: none; }
+  .ck-item__controls { column-gap: var(--sp-3); row-gap: var(--sp-1); }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
-  .ck-items__head { padding: var(--sp-4); }
-  .ck-main { padding-bottom: 88px; }
+  .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
+  .ck-summary { --ck-pad: var(--sp-4); }              /* summary inset = item inset on phones */
+  .ck-main { padding-bottom: 88px; }                  /* room for the sticky checkout bar */
   /* let the total label + amount stack instead of forcing a min-width overflow
      on very narrow screens (the full-bleed band otherwise can't shrink) */
   .ck-total__main { flex-wrap: wrap; row-gap: var(--sp-1); }
+}
+/* very small phones: the toggle can't share the row — wrap it under "Menge", left-aligned (not stranded right) */
+@media (max-width: 359px) {
+  .ck-cfg-toggle { margin-left: 0; }
 }
 
 /* Touch devices: grow the icon-only controls to a comfortable ~44px tap target
@@ -542,4 +560,8 @@
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
 .ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
 @keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .ck-item.is-adding { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ck-item.is-adding { animation: none; }
+  .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
+  .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty { transition: none !important; }
+}

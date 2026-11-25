@@ -21,6 +21,7 @@ Alle warenkorb-spezifischen Klassen beginnen mit `.ck-` – keine Kollision mit 
 - Gutschein-Testcode: `WILLKOMMEN10` (10 %)
 - Gratisversand-Schwelle: 50 € (Konstante `FREE_SHIP`)
 - MwSt.-Satz: 19 % (Konstante `VAT_RATE`)
+- **Priorisierung (Design-Review 2026-11-25):** „Zwischensumme“ = Summe der angezeigten Positionspreise (keine separate Sale-Rabatt-Zeile; Ersparnis nur im Hinweis „Sie sparen“). Hersteller nur, wenn ≠ Metzler; Stückpreis nur bei Menge > 1; Art.-Nr. konfigurierter Artikel steht in „Konfiguration ansehen“. Bestellübersicht: Summen → Ersparnis → Zur Kasse / PayPal → „Gutschein einlösen“ → Zahlarten. Die mobile Sticky-Leiste blendet sich aus, solange der „Zur Kasse“-Button der Übersicht sichtbar ist.
 - **Aufbau einer Position:** Name → Untertitel (`.ck-item__meta`) → gewählte Attribute als Chips (`.ck-specs`) → Info-Zeile `.ck-item__info` (Art.-Nr. · Hersteller · Lagerstatus) → Bedienzeile. Konfigurierte Artikel haben rechts in der Bedienzeile „Konfiguration ansehen“ (`.ck-cfg-toggle`, `aria-controls`) und darunter die Aufschlüsselung `.ck-cfg`: Grundgerät, kostenpflichtige Optionen (mit Menge und ggf. Streichpreis) und inklusive Auswahl; die Summe „Preis wie konfiguriert“ entspricht dem Stückpreis (`data-price`). Preise der Aufschlüsselung sind Platzhalter – im Shop kommen sie aus der Konfiguration.
 - **Sale & Ersparnis:** Positionen mit `data-was` > `data-price` erhalten automatisch das rote „−X %“-Badge am Bild und den Streichpreis (`decorateSale()`); die Ersparnis wird nicht pro Position, sondern nur gesamt angezeigt. Die Bestellübersicht zeigt „Sale-Rabatt“ und „Gutschein (CODE)“ als getrennte Zeilen sowie den grünen Ersparnis-Hinweis `#ckSave` über „Zur Kasse“ (Summe aus Sale + Gutschein; ausgeblendet ohne Ersparnis). Farben laut Design-System: `--color-metzler-rot` nur für das Sale-Badge, Beträge grün.
 
@@ -80,6 +81,7 @@ Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im 
 | | `data-multi="1"` | optional: Verbrauchsartikel |
 | | `data-attrs="Länge: 3 m; Farbe: Weiß"` | Varianten-Attribute → Chips an der Zubehör-Position |
 | | `data-maker` | Hersteller (z. B. „HiLook by HIKVISION“) → Info-Zeile der Position |
+| `.ck-item` (Position) | `data-ship="2026-11-27/2026-11-28"`, optional `data-ship-note="Gravur"` | Versandfenster je Position („Versand 27.–28.11. · Gravur“); die Bestellübersicht zeigt das späteste Fenster als „Versand voraussichtlich“. Ohne Angabe gilt das Lager-Standardfenster (`DEFAULT_SHIP`). |
 
 ### Phase 2 – Konkreter JTL-Plugin-Bauplan
 
