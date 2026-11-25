@@ -3314,7 +3314,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    exist (Home/styles-v2.css :root); defined here so the cart also renders
    correctly standalone. Values are the canonical Metzler tokens. */
 .ck-page, .ck-main, .ck-drawer, .ck-stickybar {
-  --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-75:#E3F2F0; --teal-mint:#5CDBD3;
+  --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-50:#F2F6F6; --teal-mint:#5CDBD3;
   --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --graphite-700:#54545C; --text-muted:#6A6A6A;
@@ -3905,17 +3905,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
 /* Added (or restored) line: slides in and HOLDS the exact DS tokens — background
-   --color-teal-75 (#E3F2F0, "active list row") + 3px --color-teal edge — for ~2.4 s,
-   then a short 0.4 s fade back. (No long fade: in-between shades are not tokens.)
+   --color-teal-50 (#F2F6F6, "subtle brand-tinted background, selected row") + 2px
+   --color-teal edge — for ~1.6 s, then a short 0.4 s fade back. (No long fade: in-between shades are not tokens.)
    The slide is transform-only, so the row is never semi-transparent. */
 .ck-item { scroll-margin-block: 112px 24px; }        /* clear the sticky header when revealed */
-.ck-item.is-adding { animation: ck-item-in .4s cubic-bezier(.2,.8,.2,1), ck-item-flash 2.8s linear; }
+.ck-item.is-adding { animation: ck-item-in .4s cubic-bezier(.2,.8,.2,1), ck-item-flash 2s linear; }
 @keyframes ck-item-in { from { transform: translateY(-8px); } to { transform: none; } }
 @keyframes ck-item-flash {
-  0%, 86% { background-color: var(--teal-75); box-shadow: inset 3px 0 0 var(--teal); }
-  100% { box-shadow: inset 3px 0 0 rgba(1,82,83,0); } }
+  0%, 80% { background-color: var(--teal-50); box-shadow: inset 2px 0 0 var(--teal); }
+  100% { box-shadow: inset 2px 0 0 rgba(1,82,83,0); } }
 @media (prefers-reduced-motion: reduce) {
-  .ck-item.is-adding { animation: ck-item-flash 2.8s steps(1, end); }   /* highlight without motion */
+  .ck-item.is-adding { animation: ck-item-flash 2s steps(1, end); }   /* highlight without motion */
   .ck-undo { animation: none; }
   .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
