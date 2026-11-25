@@ -3409,6 +3409,31 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item.is-removing { overflow: hidden; opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
   transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
 
+/* Undo notice in place of a removed line: one quiet row (name · "Rückgängig"),
+   a hairline countdown along the bottom edge that pauses on hover/focus. */
+.ck-undo { position: relative; display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6); background: var(--paper-white); border-top: 1px solid var(--graphite-100);
+  overflow: hidden; animation: ck-fade-up .2s ease both; }
+.ck-items__head + .ck-undo { border-top: 0; }
+.ck-undo + .ck-item { border-top: 1px solid var(--graphite-100); }
+.ck-undo__msg { flex: 1; min-width: 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-undo__msg b { font-weight: 600; color: var(--schwarz); }
+.ck-undo__btn { flex: none; min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--r-m);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 3px;
+  transition: background .15s ease; }
+.ck-undo__btn:hover { background: var(--teal-5); }
+.ck-undo__close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--graphite-700); margin-right: calc(-1 * var(--sp-2)); transition: background .15s ease; }
+.ck-undo__close:hover { background: var(--white); }
+.ck-undo__close svg { width: 16px; height: 16px; }
+.ck-undo__btn:focus-visible, .ck-undo__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ck-undo__timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--teal);
+  opacity: .35; transform-origin: left; animation: ck-undo-timer linear forwards; }
+.ck-undo:hover .ck-undo__timer, .ck-undo:focus-within .ck-undo__timer { animation-play-state: paused; }
+@keyframes ck-undo-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ck-undo.is-closing { opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
+  transition: opacity .15s ease, height .25s cubic-bezier(.4,0,.2,1) .05s, padding .25s cubic-bezier(.4,0,.2,1) .05s; }
+
 .ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
@@ -3807,13 +3832,27 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   /* stepper/CTA arrangement follows the card width — see @container pcard */
 }
 
+/* Tablet/desktop entry grid: the price column sits on the right ALONGSIDE the first rows
+   (name, subtitle, chips) instead of stretching the name row — a 3-line price box (sale:
+   price · old price · unit price) no longer leaves an empty gap under the product name.
+   .ck-item__head becomes display:contents so name + price box join this grid. */
+@media (min-width: 561px) {
+  .ck-item__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); row-gap: var(--sp-3); align-items: start; }
+  .ck-item__head { display: contents; }
+  .ck-item__main > * { grid-column: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 2; grid-row: 1 / span 3; }
+  .ck-item__main > .ck-item__controls, .ck-item__main > .ck-cfg { grid-column: 1 / -1; }
+}
+
 /* Narrow two-column range (900–1023): the item column is only ~470px next to
    the summary, so use an 80px image and stack the price under the name instead
    of squeezing the name into ~180px beside it. */
 @media (min-width: 900px) and (max-width: 1023px) {
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
-  .ck-item__head { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .ck-item__main { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .ck-item__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
   .ck-item__pricebox { text-align: left; }
 }
 
@@ -3841,6 +3880,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
+  .ck-undo { padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); }
   .ck-summary { --ck-pad: var(--sp-4); }              /* summary inset = item inset on phones */
   .ck-main { padding-bottom: 88px; }                  /* room for the sticky checkout bar */
   /* let the total label + amount stack instead of forcing a min-width overflow
@@ -3859,13 +3899,23 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-links button svg { width: 19px; height: 19px; }
   .ck-voucher__toggle { min-height: 44px; }
   .ck-drawer__close { width: 44px; height: 44px; }
+  .ck-undo__btn { min-height: 44px; }
+  .ck-undo__close { width: 44px; height: 44px; }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
-.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
+/* Added (or restored) line: slides in, then a soft mint wash + teal edge fade
+   out over ~2 s, so the eye finds it without a flyout covering the cart. */
+.ck-item { scroll-margin-block: 112px 24px; }        /* clear the sticky header when revealed */
+.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1), ck-item-flash 2.2s ease-out; }
 @keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ck-item-flash {
+  0%, 35% { background-color: rgba(92,219,211,.16); box-shadow: inset 3px 0 0 var(--teal); }
+  100% { box-shadow: inset 3px 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .ck-item.is-adding { animation: none; }
+  .ck-item.is-adding { animation: ck-item-flash 2.2s steps(1, end); }   /* highlight without motion */
+  .ck-undo { animation: none; }
+  .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
   .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty { transition: none !important; }
 }
@@ -4933,15 +4983,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     var rm = $('.ck-remove', it);
     if (rm) {
       rm.addEventListener('click', function () {
+        var hadFocus = it.contains(document.activeElement);
         it.style.height = it.offsetHeight + 'px';   // fixed start height → can animate to 0
         void it.offsetHeight;
         it.classList.add('is-removing');
-        setTimeout(function () {
-          it.remove(); recalc();
-          // keep the mini-cart flyout in sync — drop the row of a removed line
-          var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
-          if (mini) mini.remove();
-        }, 420);
+        setTimeout(function () { showUndo(it, hadFocus); }, 420);
       });
     }
     // Edit (pencil) on customizable items → the product / configurator page
@@ -4953,6 +4999,52 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       });
     }
   }
+  // Removed line → an inline "entfernt · Rückgängig" notice takes its place. The
+  // line is kept detached (listeners intact) and only discarded when the notice
+  // runs out (8 s, paused on hover/focus) or is closed.
+  var UNDO_MS = 8000;
+  function showUndo(it, hadFocus) {
+    var name = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
+    var note = document.createElement('div');
+    note.className = 'ck-undo';
+    note.innerHTML =
+      '<p class="ck-undo__msg"><b></b> wurde entfernt.</p>' +
+      '<button type="button" class="ck-undo__btn">Rückgängig</button>' +
+      '<button type="button" class="ck-undo__close" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<span class="ck-undo__timer" aria-hidden="true" style="animation-duration:' + UNDO_MS + 'ms"></span>';
+    $('b', note).textContent = name;
+    it.replaceWith(note);
+    recalc();
+    announce(name + ' wurde entfernt. Rückgängig möglich.');
+
+    var done = false;
+    var commit = function () {                     // final: collapse the notice, drop the line
+      if (done) return; done = true;
+      note.style.height = note.offsetHeight + 'px';
+      void note.offsetHeight;
+      note.classList.add('is-closing');
+      setTimeout(function () { note.remove(); }, 320);
+      // keep the mini-cart flyout in sync — drop the row of a removed line
+      var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
+      if (mini) mini.remove();
+    };
+    $('.ck-undo__timer', note).addEventListener('animationend', commit);
+    $('.ck-undo__close', note).addEventListener('click', commit);
+    $('.ck-undo__btn', note).addEventListener('click', function () {
+      if (done) return; done = true;
+      it.classList.remove('is-removing', 'is-adding');
+      it.style.height = '';
+      note.replaceWith(it);
+      void it.offsetWidth;
+      it.classList.add('is-adding');               // same arrival flash as a new line
+      recalc();
+      announce(name + ' ist wieder im Warenkorb.');
+      var link = $('.ck-item__name a', it);
+      if (link) link.focus({ preventScroll: true });
+    });
+    if (hadFocus) $('.ck-undo__btn', note).focus({ preventScroll: true });   // the trash button is gone
+  }
+
   // "Konfiguration ansehen" — one delegated handler for all configured items
   function bindConfigToggles() {
     var list = $('#ckItems'); if (!list) return;
@@ -5249,6 +5341,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     recalc(true);
   }
 
+  // Highlight the line just added (.is-adding flashes it) and bring it into
+  // view only if it is off screen — the customer stays where they are otherwise.
+  function revealLine(sku) {
+    var line = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
+    if (!line) return;
+    var r = line.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) return;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    line.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
   // ---- Cross-sell add → accessible success state + open drawer -----------
   var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>';
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
@@ -5309,23 +5412,35 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
-      openDrawer(sku, name, price, img);                // then mirror it in the flyout
+      // On the cart page the customer already sees the cart → no flyout over it;
+      // the new line is highlighted in place instead. (Drawer = PDP/PLP adds.)
+      if ($('#ckItems')) revealLine(sku); else openDrawer(sku, name, price, img);
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
       // re-enables the suggestion, so no separate "added" flag is kept.
       var acc = ACCESSORIES[key];
       var willLeave = !(acc && acc.multi);   // consumables stay recommendable
+      var slot = Array.prototype.indexOf.call(scroll.children, card);
+      var refresh = function () {
+        // the clicked button is re-rendered away → keep keyboard focus in the strip
+        var lost = !document.activeElement || document.activeElement === document.body || card.contains(document.activeElement);
+        refreshXsell(true);
+        if (!lost) return;
+        var btns = $$('.ck-xadd', scroll);
+        var next = btns[Math.min(slot, btns.length - 1)];
+        if (next) next.focus({ preventScroll: true });
+      };
 
       // Sequence: let the ✓ "Hinzugefügt" state read → the added card gracefully
       // leaves → the strip re-renders with the replacement fading in.
       setTimeout(function () {
         if (willLeave && card.isConnected) {
           card.classList.add('is-leaving');
-          setTimeout(function () { refreshXsell(true); }, 380);
+          setTimeout(refresh, 380);
         } else {
-          refreshXsell(true);                // consumable stays; just refresh
+          refresh();                         // consumable stays; just refresh
         }
-      }, 950);
+      }, 600);
     });
 
     // Once the stepper is engaged (focus/tab/type), keep it visible.

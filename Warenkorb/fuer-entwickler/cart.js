@@ -150,15 +150,11 @@
     var rm = $('.ck-remove', it);
     if (rm) {
       rm.addEventListener('click', function () {
+        var hadFocus = it.contains(document.activeElement);
         it.style.height = it.offsetHeight + 'px';   // fixed start height → can animate to 0
         void it.offsetHeight;
         it.classList.add('is-removing');
-        setTimeout(function () {
-          it.remove(); recalc();
-          // keep the mini-cart flyout in sync — drop the row of a removed line
-          var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
-          if (mini) mini.remove();
-        }, 420);
+        setTimeout(function () { showUndo(it, hadFocus); }, 420);
       });
     }
     // Edit (pencil) on customizable items → the product / configurator page
@@ -170,6 +166,52 @@
       });
     }
   }
+  // Removed line → an inline "entfernt · Rückgängig" notice takes its place. The
+  // line is kept detached (listeners intact) and only discarded when the notice
+  // runs out (8 s, paused on hover/focus) or is closed.
+  var UNDO_MS = 8000;
+  function showUndo(it, hadFocus) {
+    var name = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
+    var note = document.createElement('div');
+    note.className = 'ck-undo';
+    note.innerHTML =
+      '<p class="ck-undo__msg"><b></b> wurde entfernt.</p>' +
+      '<button type="button" class="ck-undo__btn">Rückgängig</button>' +
+      '<button type="button" class="ck-undo__close" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<span class="ck-undo__timer" aria-hidden="true" style="animation-duration:' + UNDO_MS + 'ms"></span>';
+    $('b', note).textContent = name;
+    it.replaceWith(note);
+    recalc();
+    announce(name + ' wurde entfernt. Rückgängig möglich.');
+
+    var done = false;
+    var commit = function () {                     // final: collapse the notice, drop the line
+      if (done) return; done = true;
+      note.style.height = note.offsetHeight + 'px';
+      void note.offsetHeight;
+      note.classList.add('is-closing');
+      setTimeout(function () { note.remove(); }, 320);
+      // keep the mini-cart flyout in sync — drop the row of a removed line
+      var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
+      if (mini) mini.remove();
+    };
+    $('.ck-undo__timer', note).addEventListener('animationend', commit);
+    $('.ck-undo__close', note).addEventListener('click', commit);
+    $('.ck-undo__btn', note).addEventListener('click', function () {
+      if (done) return; done = true;
+      it.classList.remove('is-removing', 'is-adding');
+      it.style.height = '';
+      note.replaceWith(it);
+      void it.offsetWidth;
+      it.classList.add('is-adding');               // same arrival flash as a new line
+      recalc();
+      announce(name + ' ist wieder im Warenkorb.');
+      var link = $('.ck-item__name a', it);
+      if (link) link.focus({ preventScroll: true });
+    });
+    if (hadFocus) $('.ck-undo__btn', note).focus({ preventScroll: true });   // the trash button is gone
+  }
+
   // "Konfiguration ansehen" — one delegated handler for all configured items
   function bindConfigToggles() {
     var list = $('#ckItems'); if (!list) return;
@@ -466,6 +508,17 @@
     recalc(true);
   }
 
+  // Highlight the line just added (.is-adding flashes it) and bring it into
+  // view only if it is off screen — the customer stays where they are otherwise.
+  function revealLine(sku) {
+    var line = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
+    if (!line) return;
+    var r = line.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) return;
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    line.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }
+
   // ---- Cross-sell add → accessible success state + open drawer -----------
   var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>';
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
@@ -526,23 +579,35 @@
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
-      openDrawer(sku, name, price, img);                // then mirror it in the flyout
+      // On the cart page the customer already sees the cart → no flyout over it;
+      // the new line is highlighted in place instead. (Drawer = PDP/PLP adds.)
+      if ($('#ckItems')) revealLine(sku); else openDrawer(sku, name, price, img);
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
       // re-enables the suggestion, so no separate "added" flag is kept.
       var acc = ACCESSORIES[key];
       var willLeave = !(acc && acc.multi);   // consumables stay recommendable
+      var slot = Array.prototype.indexOf.call(scroll.children, card);
+      var refresh = function () {
+        // the clicked button is re-rendered away → keep keyboard focus in the strip
+        var lost = !document.activeElement || document.activeElement === document.body || card.contains(document.activeElement);
+        refreshXsell(true);
+        if (!lost) return;
+        var btns = $$('.ck-xadd', scroll);
+        var next = btns[Math.min(slot, btns.length - 1)];
+        if (next) next.focus({ preventScroll: true });
+      };
 
       // Sequence: let the ✓ "Hinzugefügt" state read → the added card gracefully
       // leaves → the strip re-renders with the replacement fading in.
       setTimeout(function () {
         if (willLeave && card.isConnected) {
           card.classList.add('is-leaving');
-          setTimeout(function () { refreshXsell(true); }, 380);
+          setTimeout(refresh, 380);
         } else {
-          refreshXsell(true);                // consumable stays; just refresh
+          refresh();                         // consumable stays; just refresh
         }
-      }, 950);
+      }, 600);
     });
 
     // Once the stepper is engaged (focus/tab/type), keep it visible.

@@ -105,6 +105,31 @@
 .ck-item.is-removing { overflow: hidden; opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
   transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
 
+/* Undo notice in place of a removed line: one quiet row (name · "Rückgängig"),
+   a hairline countdown along the bottom edge that pauses on hover/focus. */
+.ck-undo { position: relative; display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6); background: var(--paper-white); border-top: 1px solid var(--graphite-100);
+  overflow: hidden; animation: ck-fade-up .2s ease both; }
+.ck-items__head + .ck-undo { border-top: 0; }
+.ck-undo + .ck-item { border-top: 1px solid var(--graphite-100); }
+.ck-undo__msg { flex: 1; min-width: 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-undo__msg b { font-weight: 600; color: var(--schwarz); }
+.ck-undo__btn { flex: none; min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--r-m);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 3px;
+  transition: background .15s ease; }
+.ck-undo__btn:hover { background: var(--teal-5); }
+.ck-undo__close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--graphite-700); margin-right: calc(-1 * var(--sp-2)); transition: background .15s ease; }
+.ck-undo__close:hover { background: var(--white); }
+.ck-undo__close svg { width: 16px; height: 16px; }
+.ck-undo__btn:focus-visible, .ck-undo__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ck-undo__timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--teal);
+  opacity: .35; transform-origin: left; animation: ck-undo-timer linear forwards; }
+.ck-undo:hover .ck-undo__timer, .ck-undo:focus-within .ck-undo__timer { animation-play-state: paused; }
+@keyframes ck-undo-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ck-undo.is-closing { opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
+  transition: opacity .15s ease, height .25s cubic-bezier(.4,0,.2,1) .05s, padding .25s cubic-bezier(.4,0,.2,1) .05s; }
+
 .ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
@@ -503,13 +528,27 @@
   /* stepper/CTA arrangement follows the card width — see @container pcard */
 }
 
+/* Tablet/desktop entry grid: the price column sits on the right ALONGSIDE the first rows
+   (name, subtitle, chips) instead of stretching the name row — a 3-line price box (sale:
+   price · old price · unit price) no longer leaves an empty gap under the product name.
+   .ck-item__head becomes display:contents so name + price box join this grid. */
+@media (min-width: 561px) {
+  .ck-item__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); row-gap: var(--sp-3); align-items: start; }
+  .ck-item__head { display: contents; }
+  .ck-item__main > * { grid-column: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 2; grid-row: 1 / span 3; }
+  .ck-item__main > .ck-item__controls, .ck-item__main > .ck-cfg { grid-column: 1 / -1; }
+}
+
 /* Narrow two-column range (900–1023): the item column is only ~470px next to
    the summary, so use an 80px image and stack the price under the name instead
    of squeezing the name into ~180px beside it. */
 @media (min-width: 900px) and (max-width: 1023px) {
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
-  .ck-item__head { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .ck-item__main { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .ck-item__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
   .ck-item__pricebox { text-align: left; }
 }
 
@@ -537,6 +576,7 @@
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
+  .ck-undo { padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); }
   .ck-summary { --ck-pad: var(--sp-4); }              /* summary inset = item inset on phones */
   .ck-main { padding-bottom: 88px; }                  /* room for the sticky checkout bar */
   /* let the total label + amount stack instead of forcing a min-width overflow
@@ -555,13 +595,23 @@
   .ck-links button svg { width: 19px; height: 19px; }
   .ck-voucher__toggle { min-height: 44px; }
   .ck-drawer__close { width: 44px; height: 44px; }
+  .ck-undo__btn { min-height: 44px; }
+  .ck-undo__close { width: 44px; height: 44px; }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
-.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1); }
+/* Added (or restored) line: slides in, then a soft mint wash + teal edge fade
+   out over ~2 s, so the eye finds it without a flyout covering the cart. */
+.ck-item { scroll-margin-block: 112px 24px; }        /* clear the sticky header when revealed */
+.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1), ck-item-flash 2.2s ease-out; }
 @keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ck-item-flash {
+  0%, 35% { background-color: rgba(92,219,211,.16); box-shadow: inset 3px 0 0 var(--teal); }
+  100% { box-shadow: inset 3px 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) {
-  .ck-item.is-adding { animation: none; }
+  .ck-item.is-adding { animation: ck-item-flash 2.2s steps(1, end); }   /* highlight without motion */
+  .ck-undo { animation: none; }
+  .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
   .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty { transition: none !important; }
 }

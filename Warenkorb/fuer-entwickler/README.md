@@ -12,7 +12,11 @@ Für den Warenkorb werden nur diese drei Teile benötigt:
 |-------|--------|
 | `cart.css` | In den `<head>` einbinden (nach `styles-v2.css`). Nutzt ausschließlich vorhandene Design-System-Tokens (`--teal`, `--graphite-*`, `--sp-*`, `--r-*`, `--schwarz` …). |
 | `cart-main.partial.html` | Der Inhalt der Warenkorb-Seite: `<main class="ck-main">` (Positionen, Cross-Sell, Bestellübersicht) + der Mini-Warenkorb `#ckDrawer`. In das Warenkorb-Template einsetzen. Bild-/Preis-/Artikeldaten sind Platzhalter und kommen später aus dem Shop-System. **Hinweis Bildpfade:** die relativen `src`/`data-img`-Pfade (`Product Image/…`, `Paymentshipping logos/…`) zeigen auf die Asset-Ordner der PDP-/PLP-Prototypen und liegen **nicht** in diesem Repo – in `../warenkorb.html` sind dieselben Bilder als Base64 eingebettet. Im Shop durch die echten Artikelbild-URLs ersetzen. |
-| `cart.js` | Vor `</body>` einbinden. Menge, Live-Summen, Gutschein, Cross-Sell-Hinzufügen, Mini-Warenkorb, mobile Sticky-Leiste. |
+| `cart.js` | Vor `</body>` einbinden. Menge, Live-Summen, Gutschein, Cross-Sell-Hinzufügen, Entfernen mit Rückgängig, Mini-Warenkorb, mobile Sticky-Leiste. |
+
+**Verhalten auf der Warenkorb-Seite:**
+- **Zubehör hinzufügen** öffnet hier **keinen** Mini-Warenkorb (der Kunde sieht den Warenkorb ja schon). Die neue bzw. erhöhte Position wird stattdessen hervorgehoben (`.is-adding`: kurzes Einblenden + Mint-Fläche mit Teal-Kante, ~2 s) und nur dann ins Bild gescrollt, wenn sie außerhalb des Sichtbereichs liegt (`revealLine()`). `#ckDrawer`/`openDrawer()` bleiben für „In den Warenkorb“ auf PDP/PLP. Die Bestätigung „Hinzugefügt“ steht 600 ms, danach tauscht die Empfehlungsleiste die Karte aus; der Tastaturfokus bleibt in der Leiste.
+- **Entfernen** ersetzt die Position durch einen Hinweis „*Name* wurde entfernt. **Rückgängig** ×“ (`.ck-undo`, `showUndo()`). Summen und Empfehlungen aktualisieren sofort; „Rückgängig“ setzt die Position an derselben Stelle wieder ein. Der Hinweis schließt nach 8 s (`UNDO_MS`, Fortschrittslinie unten, pausiert bei Hover/Fokus) oder per ×. Im Shop: die Position erst beim Schließen des Hinweises serverseitig löschen – oder sofort löschen und bei „Rückgängig“ neu anlegen.
 
 ### Klassen-Präfix
 Alle warenkorb-spezifischen Klassen beginnen mit `.ck-` – keine Kollision mit dem bestehenden Design-System.
