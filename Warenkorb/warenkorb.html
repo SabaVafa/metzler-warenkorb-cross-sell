@@ -3475,8 +3475,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-cfg__ref { padding: 8px 0; font-size: var(--text-caption); color: var(--text-muted); border-bottom: 1px solid var(--graphite-300); }
 .ck-cfg__ref strong { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-cfg__ref + .ck-cfg__row { border-top: 0; }
-/* voucher now sits below the payment buttons */
-.ck-summary .ck-voucher { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }
 .ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
@@ -3682,8 +3680,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: 0; }
-/* full-width toggle: label left, chevron pushed to the right edge */
-.ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
+/* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
+   the same content edges as "Zur Kasse", PayPal and the payment logos (browser default was 6px in) */
+.ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
 .ck-voucher__toggle svg { width: 15px; height: 15px; transition: transform .2s; }
 .ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(180deg); }
 .ck-voucher__row { display: none; gap: var(--sp-2); margin-top: var(--sp-3); }
@@ -4316,6 +4315,21 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
           <div class="ck-summary">
             <h2 class="ck-summary__title">Bestellübersicht</h2>
 
+            <!-- Voucher -->
+            <div class="ck-voucher" id="ckVoucher">
+              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle">
+                Gutschein einlösen
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="ck-voucher__row">
+                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
+                <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
+              </div>
+              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
+            </div>
+
+            <hr class="ck-divider">
+
             <div class="ck-sum">
               <div class="ck-sum__row"><span>Zwischensumme</span><span id="ckSub">3.615,00 €</span></div>
               <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
@@ -4344,18 +4358,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
               <div class="ck-or"><span>oder</span></div>
               <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
 
-            <!-- Voucher — below the payment buttons, so it doesn't invite code-hunting before the numbers -->
-            <div class="ck-voucher" id="ckVoucher">
-              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle">
-                Gutschein einlösen
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
-                <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
-              </div>
-              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
-            </div>
 
                                     <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
               <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABG5JREFUeAHtWF1MU2cYfgotAYv8XbRmW9VisuiAyRLdqD/7EadcbBoSIfNiCwlcbVmoJEvIbsaNy3aDmrnFC5a5qyVinBvJNhgqJiag4h8CGqOAFn/gQooBMbZQv/dr39PvO7ZYjBe28Uma852333nP+7w/zzmtBQSvdzmC1t9gsZSKszwkI0I4imBgFw7sHbFIQrO2C99VbM7zfrgReYuykGzwP5zBwTO92HWkzY9A4J10rN1wcE/lttLGLZuQabMhGUFxly1fBgtCmV1DN0vTAMv2mrI1SAXUi04TIFJiiLKSr+ViIcIjLw0piFekkgXWWMbg7WOYHTkKZOToX9gWI6PoK1jEUUXL31cxOHxfrt9wZKNh59s4dOwGevrHNBvjwXRAXHMF3f334Bubkrbc7AwUuQvQVLcGOfaMuP4JtZ+uQlFhPhZEyvp6OdId7yI42onAwM8IPbxjfJe26DXY3vzCOPeNTaOp5axxXl1eKI+tx2+g+3KYlKfYCURIka32+y5B7LF2z9HxaQwMTYiAV4qACww7JUf1T3jLnT8vqbjtR9WwuSsR/Ogf7O/bYNjnJq9q+yjbKhp2rpZHCpDBAVACzIRy7Db5ie4t0PxRcswYHJ7AfLDiGaBW6J3bgc//X4ZfPjiM3Amd1K+ijRhUEWo1CloNnGxyb9ugZm/d/TE8JUvkmtrQHCwlgautIpZNRUJCQZk+M7YUX57cgTl/lBRVY0AJpLp8RdhuCq7IHa7UpKnlXM7FyjobW8tc2vfNf1wy1p5ih7H2jU891b4qEiK19b2l8kjEfhKtyMRalCq5HHZUMamh+9r13FKuSMUYZXVHROB9cp7MoKDbT/uM86a6tZqAqO39XKSoUuxwf99G+G7flevu/mgbeEqcxnp0fMpY03V8bd22VaIV7ZpvqkbVtx1o7/Fp9v/EOVeDEkaJ4YpLUsN64hZMioJSHR4+Z5VBqMGzQIRvqIiEch35ad29BVWbCjX/1E4kIOqsUAUZtSIZ0peiePPNVcIPX7XfO85PykwyWCAYsZSPQbOzx7teioS5atzO1AFqwioi9/YULzFsapeY8Uz1M4JzR6WWVEkNnAWCEE/5zCDV69j3iZirP439fDzUqcs47TGD9hLxWP4TrhTNDM+GGrQqEIR4ykftpA4+79V8Oe0yYbGeTbEwEOd5lXClCNRm5sC43xkPpnSpZeVr77llSDS3nVn1aC5VReV7qqD54+u6L98Tyqw/BggLI1XyNKkK07NFVSVV+dSsmsnQG0XDZ6tlK6mzSq9czfXrtb1EuqmlN+xz6AVUisSifR6BkAhFs8tVohZrrl+HVvEe51MEIFcQpkxXb14h/ZCiUTu7IpWkF1czaLbZv/nFN4qvvwmlEojPqx+JyYKUJeX3z8wgFcA8iNTFfV2nkAr4/TRJfeivdKx7/2TXtes1+VlZmSudDvFv54JU/qWAf+YRfuw8gca2f8XfztZKi7R6G8X/6bN7xWo7khN+8bmEQHoNDvww8gS4q6M/QFIwygAAAABJRU5ErkJggg==" alt="Visa">

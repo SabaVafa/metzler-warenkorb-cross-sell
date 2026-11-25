@@ -150,6 +150,21 @@
           <div class="ck-summary">
             <h2 class="ck-summary__title">Bestellübersicht</h2>
 
+            <!-- Voucher -->
+            <div class="ck-voucher" id="ckVoucher">
+              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle">
+                Gutschein einlösen
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="ck-voucher__row">
+                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
+                <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
+              </div>
+              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
+            </div>
+
+            <hr class="ck-divider">
+
             <div class="ck-sum">
               <div class="ck-sum__row"><span>Zwischensumme</span><span id="ckSub">3.615,00 €</span></div>
               <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
@@ -178,18 +193,6 @@
               <div class="ck-or"><span>oder</span></div>
               <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
 
-            <!-- Voucher — below the payment buttons, so it doesn't invite code-hunting before the numbers -->
-            <div class="ck-voucher" id="ckVoucher">
-              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle">
-                Gutschein einlösen
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-              <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
-                <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
-              </div>
-              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
-            </div>
 
                                     <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
               <img src="Paymentshipping%20logos/payment/VISA.png" alt="Visa">

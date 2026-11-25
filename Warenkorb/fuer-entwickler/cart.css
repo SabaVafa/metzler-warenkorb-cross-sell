@@ -171,8 +171,6 @@
 .ck-cfg__ref { padding: 8px 0; font-size: var(--text-caption); color: var(--text-muted); border-bottom: 1px solid var(--graphite-300); }
 .ck-cfg__ref strong { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-cfg__ref + .ck-cfg__row { border-top: 0; }
-/* voucher now sits below the payment buttons */
-.ck-summary .ck-voucher { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }
 .ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
@@ -378,8 +376,9 @@
   border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: 0; }
-/* full-width toggle: label left, chevron pushed to the right edge */
-.ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
+/* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
+   the same content edges as "Zur Kasse", PayPal and the payment logos (browser default was 6px in) */
+.ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
 .ck-voucher__toggle svg { width: 15px; height: 15px; transition: transform .2s; }
 .ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(180deg); }
 .ck-voucher__row { display: none; gap: var(--sp-2); margin-top: var(--sp-3); }
