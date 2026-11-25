@@ -3904,16 +3904,18 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
-/* Added (or restored) line: slides in, then a DS teal-75 wash ("active list row") + teal edge fade
-   out over ~2 s, so the eye finds it without a flyout covering the cart. */
+/* Added (or restored) line: slides in and HOLDS the exact DS tokens — background
+   --color-teal-75 (#E3F2F0, "active list row") + 3px --color-teal edge — for ~2.4 s,
+   then a short 0.4 s fade back. (No long fade: in-between shades are not tokens.)
+   The slide is transform-only, so the row is never semi-transparent. */
 .ck-item { scroll-margin-block: 112px 24px; }        /* clear the sticky header when revealed */
-.ck-item.is-adding { animation: ck-item-in .5s cubic-bezier(.2,.8,.2,1), ck-item-flash 2.2s ease-out; }
-@keyframes ck-item-in { from { opacity: .25; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.ck-item.is-adding { animation: ck-item-in .4s cubic-bezier(.2,.8,.2,1), ck-item-flash 2.8s linear; }
+@keyframes ck-item-in { from { transform: translateY(-8px); } to { transform: none; } }
 @keyframes ck-item-flash {
-  0%, 35% { background-color: var(--teal-75); box-shadow: inset 3px 0 0 var(--teal); }
-  100% { box-shadow: inset 3px 0 0 transparent; } }
+  0%, 86% { background-color: var(--teal-75); box-shadow: inset 3px 0 0 var(--teal); }
+  100% { box-shadow: inset 3px 0 0 rgba(1,82,83,0); } }
 @media (prefers-reduced-motion: reduce) {
-  .ck-item.is-adding { animation: ck-item-flash 2.2s steps(1, end); }   /* highlight without motion */
+  .ck-item.is-adding { animation: ck-item-flash 2.8s steps(1, end); }   /* highlight without motion */
   .ck-undo { animation: none; }
   .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
