@@ -125,11 +125,45 @@
 .ck-chip--engrave .ck-engrave-label { font-weight: 700; letter-spacing: .02em; }
 .ck-engrave-text { font-family: "Cormorant Garamond","Playfair Display",Georgia,serif; font-size: 1.05rem; line-height: 1; color: var(--schwarz); }
 
+/* Entry anatomy: name → subtitle (descriptors) → chosen attributes (chips) →
+   info row (Art.-Nr. · Hersteller · stock) → controls (+ configuration). */
+.ck-item__meta { font-size: var(--text-body-sm); color: var(--graphite-700); line-height: 1.45; }
+.ck-item__info { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-5); row-gap: var(--sp-1); }
+.ck-facts { display: flex; flex-wrap: wrap; column-gap: var(--sp-5); row-gap: var(--sp-1); margin: 0; font-size: var(--text-caption); }
+.ck-facts__i { display: inline-flex; align-items: baseline; gap: 5px; }
+.ck-facts dt { color: var(--text-muted); }
+.ck-facts dd { margin: 0; color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-facts dd a { color: var(--teal); text-decoration: none; }
+.ck-facts dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ck-chip__k { color: var(--text-muted); }
+.ck-item__info .ck-item__avail { font-size: var(--text-caption); }   /* same size as Art.-Nr. / Hersteller */
 .ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 7px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
 .ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-6); margin-top: var(--sp-1); flex-wrap: wrap; }
+
+/* "Konfiguration ansehen" — right end of the controls row; the breakdown adds up
+   to the line price (base unit + paid add-ons + included choices). */
+.ck-cfg-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); cursor: pointer; }
+.ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.ck-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ck-cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
+.ck-cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.ck-cfg { padding: var(--sp-1) var(--sp-4) var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
+.ck-cfg[hidden] { display: none; }
+.ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
+  padding: 9px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
+.ck-cfg__row + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
+.ck-cfg__row--base .ck-cfg__n { font-weight: 600; }
+.ck-cfg__q { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-cfg__p del { margin-left: 6px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
+.ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green); }
+.ck-cfg__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-top: 2px; padding-top: 10px;
+  border-top: 1px solid var(--graphite-500); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
+.ck-cfg__foot small { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-item__menge { font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-links { display: flex; align-items: center; gap: var(--sp-1); }
 .ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .14s, color .14s; }
@@ -485,6 +519,10 @@
   .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
   .ck-item__pricebox { text-align: left; }
   .ck-item__controls { margin-top: 0; }
+  /* configuration toggle becomes a full-width accordion header (instead of a lone right-floated link) */
+  .ck-cfg-toggle { margin-left: 0; width: 100%; justify-content: space-between; padding: 10px 0 2px; border-top: 1px solid var(--graphite-100); }
+  .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
+  .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }
   .ck-main { padding-bottom: 88px; }
   /* let the total label + amount stack instead of forcing a min-width overflow

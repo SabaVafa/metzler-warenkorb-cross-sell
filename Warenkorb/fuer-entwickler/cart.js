@@ -150,6 +150,17 @@
       });
     }
   }
+  // "Konfiguration ansehen" — one delegated handler for all configured items
+  function bindConfigToggles() {
+    var list = $('#ckItems'); if (!list) return;
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.ck-cfg-toggle'); if (!btn) return;
+      var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+    });
+  }
   function bindItems() {
     $$('#ckItems .ck-item').forEach(wireItem);
   }
@@ -366,7 +377,12 @@
   }
 
   // Inner markup for a real cart line item created from an accessory.
-  function itemMarkup(name, price, img, qty) {
+  function itemMarkup(name, price, img, qty, sku, attrs, maker) {
+    // variant attributes "Länge: 3 m; Farbe: Weiß" → labelled chips
+    var chips = (attrs || '').split(';').map(function (a) {
+      var i = a.indexOf(':'); if (i < 0) return '';
+      return '<span class="ck-chip"><span class="ck-chip__k">' + a.slice(0, i).trim() + '</span> ' + a.slice(i + 1).trim() + '</span>';
+    }).join('');
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
     var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
     return '' +
@@ -379,8 +395,12 @@
             '<span class="ck-item__unit">' + euro(price) + ' / Stück</span>' +
           '</div>' +
         '</div>' +
-        '<p class="ck-item__meta">Metzler · Zubehör</p>' +
-        '<p class="ck-item__avail">Auf Lager</p>' +
+        '<p class="ck-item__meta">Zubehör</p>' +
+        (chips ? '<div class="ck-specs">' + chips + '</div>' : '') +
+        '<div class="ck-item__info"><dl class="ck-facts">' +
+          '<div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>' + (sku || '–') + '</dd></div>' +
+          '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +
+        '</dl><p class="ck-item__avail">Auf Lager</p></div>' +
         '<div class="ck-item__controls">' +
           '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
             '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
@@ -396,7 +416,7 @@
 
   // Add an accessory to the cart as a real position (or bump qty if already there).
   // Updates totals immediately; the strip is refreshed by the caller's choreography.
-  function addAccessoryToCart(sku, name, price, img, qty) {
+  function addAccessoryToCart(sku, name, price, img, qty, attrs, maker) {
     var list = $('#ckItems');
     if (!list) return;
     var existing = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
@@ -415,7 +435,7 @@
     el.dataset.price = price.toFixed(2);
     el.dataset.qty = String(qty);
     if (sku) el.dataset.sku = sku;               // enables the "already in cart" exclusion
-    el.innerHTML = itemMarkup(name, price, img, qty);
+    el.innerHTML = itemMarkup(name, price, img, qty, sku, attrs, maker);
     list.appendChild(el);
     wireItem(el);
     recalc(true);
@@ -480,7 +500,7 @@
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
-      addAccessoryToCart(sku, name, price, img, qty);   // real line item + live totals
+      addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
       openDrawer(sku, name, price, img);                // then mirror it in the flyout
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
@@ -587,6 +607,6 @@
 
   // ---- init ---------------------------------------------------------------
   loadCatalog();                 // must run before the first recalc()/refreshXsell()
-  bindItems(); bindVoucher(); bindXsell(); bindSticky();
+  bindItems(); bindConfigToggles(); bindVoucher(); bindXsell(); bindSticky();
   recalc();                      // computes totals AND renders the first suggestions
 })();

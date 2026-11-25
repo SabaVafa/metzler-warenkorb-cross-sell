@@ -21,6 +21,7 @@ Alle warenkorb-spezifischen Klassen beginnen mit `.ck-` – keine Kollision mit 
 - Gutschein-Testcode: `WILLKOMMEN10` (10 %)
 - Gratisversand-Schwelle: 50 € (Konstante `FREE_SHIP`)
 - MwSt.-Satz: 19 % (Konstante `VAT_RATE`)
+- **Aufbau einer Position:** Name → Untertitel (`.ck-item__meta`) → gewählte Attribute als Chips (`.ck-specs`) → Info-Zeile `.ck-item__info` (Art.-Nr. · Hersteller · Lagerstatus) → Bedienzeile. Konfigurierte Artikel haben rechts in der Bedienzeile „Konfiguration ansehen“ (`.ck-cfg-toggle`, `aria-controls`) und darunter die Aufschlüsselung `.ck-cfg`: Grundgerät, kostenpflichtige Optionen (mit Menge und ggf. Streichpreis) und inklusive Auswahl; die Summe „Preis wie konfiguriert“ entspricht dem Stückpreis (`data-price`). Preise der Aufschlüsselung sind Platzhalter – im Shop kommen sie aus der Konfiguration.
 - **Sale & Ersparnis:** Positionen mit `data-was` > `data-price` erhalten automatisch das rote „−X %“-Badge am Bild und den Streichpreis (`decorateSale()`); die Ersparnis wird nicht pro Position, sondern nur gesamt angezeigt. Die Bestellübersicht zeigt „Sale-Rabatt“ und „Gutschein (CODE)“ als getrennte Zeilen sowie den grünen Ersparnis-Hinweis `#ckSave` über „Zur Kasse“ (Summe aus Sale + Gutschein; ausgeblendet ohne Ersparnis). Farben laut Design-System: `--color-metzler-rot` nur für das Sale-Badge, Beträge grün.
 
 > Referenz: `Desktop/PDP METZLER` (PDP-Projekt + Design-System) wird nur gelesen und bleibt unverändert.
@@ -77,6 +78,8 @@ Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im 
 | `#ckXcatalog .ck-xcard` (Zubehör) | `data-key` | kanonischer Schlüssel (verknüpft Regel ↔ Karte ↔ Ausschluss) |
 | | `data-sku`, `data-price`, `data-name`, `data-img` | Stammdaten |
 | | `data-multi="1"` | optional: Verbrauchsartikel |
+| | `data-attrs="Länge: 3 m; Farbe: Weiß"` | Varianten-Attribute → Chips an der Zubehör-Position |
+| | `data-maker` | Hersteller (z. B. „HiLook by HIKVISION“) → Info-Zeile der Position |
 
 ### Phase 2 – Konkreter JTL-Plugin-Bauplan
 
