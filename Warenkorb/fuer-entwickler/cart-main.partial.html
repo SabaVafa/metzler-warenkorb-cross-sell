@@ -158,9 +158,12 @@
                 Gutschein einlösen
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
               <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" autocomplete="off" spellcheck="false">
+                <!-- DS floating label: sits in the field like a placeholder, floats onto the border on focus / with a value -->
+                <div class="ck-voucher__field">
+                  <input type="text" id="ckVoucherInput" placeholder=" " autocomplete="off" spellcheck="false">
+                  <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
+                </div>
                 <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
               </div>
               <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>

@@ -3321,7 +3321,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --graphite-700:#54545C; --text-muted:#6A6A6A;
-  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
+  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-600:#6A6A6A; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
   --text-h1:1.875rem; --text-h3:1.25rem; --text-h4:1.125rem; --text-body:1rem; --text-body-sm:.875rem; --text-caption:.75rem;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px;
   --r-m:4px; --r-l:8px; --r-xl:12px; --r-pill:9999px;
@@ -3695,10 +3695,24 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border: 1px solid transparent; background-clip: padding-box; border-radius: var(--r-m); background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
 .ck-voucher__msg:empty { display: none; }                 /* status region stays in the DOM, invisible until filled */
-/* visible label for the code field (WCAG 3.3.2) — appears with the field */
-.ck-voucher__label { display: none; margin-top: var(--sp-3); font-size: var(--text-caption); font-weight: 600; color: var(--graphite-700); }
-.ck-voucher.is-open .ck-voucher__label { display: block; }
-.ck-voucher.is-open .ck-voucher__label + .ck-voucher__row { margin-top: 6px; }
+/* DS floating label (components/form-inputs): the label is the visible field name (WCAG 3.3.2), shown inside
+   the field like a placeholder and floated onto the top border on focus or once a value is present.
+   Two deviations: resting colour graphite-600 (graphite-500 is 2.6:1, too faint for a label) and a
+   half-height white backing so the notch also works on the tinted summary panel. */
+.ck-voucher__field { position: relative; flex: 1; min-width: 0; }
+.ck-voucher__field input { width: 100%; }
+.ck-voucher__label { position: absolute; left: var(--sp-4); top: 50%; transform: translateY(-50%); padding: 0;
+  font-size: var(--text-body); line-height: 1.4; color: var(--color-graphite-600); white-space: nowrap; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 50%, var(--white) 50%);
+  transition: top .2s cubic-bezier(.4,0,.2,1), left .2s cubic-bezier(.4,0,.2,1), font-size .2s cubic-bezier(.4,0,.2,1),
+    padding .2s cubic-bezier(.4,0,.2,1), color .2s; }
+.ck-voucher__field input:focus + .ck-voucher__label,
+.ck-voucher__field input:not(:placeholder-shown) + .ck-voucher__label {
+  top: -0.5625rem; left: 0.6875rem; transform: none; padding: 0 0.3125rem; font-size: 0.75rem; color: var(--schwarz); }
+.ck-voucher__field input:focus + .ck-voucher__label { color: var(--teal); }
+.ck-voucher__field input[aria-invalid="true"] { border-color: var(--red-default); }
+.ck-voucher__field input[aria-invalid="true"] + .ck-voucher__label { color: var(--red-default); }
+@media (prefers-reduced-motion: reduce) { .ck-voucher__label { transition: none; } }
 .ck-voucher__msg.is-ok { color: var(--green); }
 .ck-voucher__msg.is-err { color: var(--red-default); }
 
@@ -4380,9 +4394,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 Gutschein einlösen
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
-              <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
               <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" autocomplete="off" spellcheck="false">
+                <!-- DS floating label: sits in the field like a placeholder, floats onto the border on focus / with a value -->
+                <div class="ck-voucher__field">
+                  <input type="text" id="ckVoucherInput" placeholder=" " autocomplete="off" spellcheck="false">
+                  <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
+                </div>
                 <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
               </div>
               <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
