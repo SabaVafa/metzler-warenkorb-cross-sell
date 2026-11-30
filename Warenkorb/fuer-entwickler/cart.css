@@ -375,10 +375,19 @@
 /* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
    the same content edges as "Zur Kasse", PayPal and the payment logos (browser default was 6px in) */
 .ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
-.ck-voucher__toggle svg { width: 15px; height: 15px; transition: transform .2s; }
+.ck-voucher__toggle svg { width: 15px; height: 15px; transition: transform .28s cubic-bezier(.4,0,.2,1); }   /* same timing as the panel */
 .ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(180deg); }
-.ck-voucher__row { display: none; gap: var(--sp-2); margin-top: var(--sp-3); }
-.ck-voucher.is-open .ck-voucher__row { display: flex; }
+/* Smooth expand/collapse: the panel animates its real height via grid rows (0fr → 1fr) with a fade and a slight
+   slide; closed it is visibility:hidden (after the animation) so the field cannot be tabbed into. */
+.ck-voucher__panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .2s ease, visibility 0s linear .28s; }
+.ck-voucher.is-open .ck-voucher__panel { grid-template-rows: 1fr; opacity: 1; visibility: visible;
+  transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .24s ease .04s, visibility 0s; }
+.ck-voucher__inner { min-height: 0; overflow: hidden; padding-top: 0; transition: padding-top .28s cubic-bezier(.4,0,.2,1); }
+.ck-voucher.is-open .ck-voucher__inner { padding-top: var(--sp-3); }   /* gap under the toggle + room for the floated label; 0 when closed */
+.ck-voucher__inner > * { transform: translateY(-4px); transition: transform .28s cubic-bezier(.4,0,.2,1); }
+.ck-voucher.is-open .ck-voucher__inner > * { transform: none; }
+.ck-voucher__row { display: flex; gap: var(--sp-2); }
 .ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
 .ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
@@ -678,7 +687,7 @@
   .ck-undo { animation: none; }
   .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
-  .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty { transition: none !important; }
+  .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty, .ck-voucher__panel, .ck-voucher__inner, .ck-voucher__inner > * { transition: none !important; }
 }
 
 /* screen-reader-only text (spoken "statt" before struck prices, "Fehler:" prefixes, live region) */

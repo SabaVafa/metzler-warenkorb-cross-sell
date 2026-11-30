@@ -250,6 +250,7 @@
     toggle.addEventListener('click', function () {
       var open = wrap.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) setTimeout(function () { $('#ckVoucherInput').focus({ preventScroll: true }); }, 60);   // ready to type
     });
     $('#ckVoucherInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
