@@ -121,7 +121,6 @@
     ship.classList.toggle('is-reached', reached);
     $('#ckShipFill').style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
     set('#ckShipTitle', reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand');
-    set('#ckShipTxt', reached ? 'Ihre Bestellung wird kostenlos geliefert.' : 'Ab ' + euro(FREE_SHIP) + ' liefern wir kostenlos.');
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --

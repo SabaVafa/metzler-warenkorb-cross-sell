@@ -499,7 +499,10 @@
 .alert--compact .alert__title { font-size: 0.9375rem; font-weight: 400; }
 /* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
-.ck-shipalert__track { height: 5px; margin-top: 8px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
+/* compact like the "hinzugefügt" alert (one line, same icon box); the bar shows progress only — once free
+   shipping is reached it would just repeat the title, so it is hidden */
+.ck-shipalert.is-reached .ck-shipalert__track { display: none; }
+.ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
 .ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount */
@@ -518,9 +521,6 @@
 .ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); font-size: var(--text-caption); }
 .ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; padding-block: 6px; }
-.ck-mini .ck-engrave-note { padding: 4px 10px 4px 4px; gap: 8px; }
-.ck-mini .ck-engrave-note__icon { width: 24px; height: 24px; }
-.ck-mini .ck-engrave-note__icon svg { width: 15px; height: 15px; }
 .ck-mini .ck-engrave-note p { font-size: var(--text-caption); }
 .ck-mini__price { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-top: 4px; }
 .ck-mini__price > span:first-child { font-size: var(--text-caption); color: var(--text-muted); }
