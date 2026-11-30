@@ -499,9 +499,8 @@
 .alert--compact .alert__title { font-size: 0.9375rem; font-weight: 400; }
 /* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
-/* compact like the "hinzugefügt" alert (one line, same icon box); the bar shows progress only — once free
-   shipping is reached it would just repeat the title, so it is hidden */
-.ck-shipalert.is-reached .ck-shipalert__track { display: none; }
+/* compact like the "hinzugefügt" alert (same icon box); the progress bar always shows — teal while it fills,
+   full and green once free shipping is reached, so customers can follow the threshold */
 .ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
 .ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
 .ck-drawer__list { display: flex; flex-direction: column; }
