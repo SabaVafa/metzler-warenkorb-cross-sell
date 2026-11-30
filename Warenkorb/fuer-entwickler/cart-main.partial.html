@@ -158,11 +158,12 @@
                 Gutschein einlösen
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
               </button>
+              <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
               <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
+                <input type="text" id="ckVoucherInput" autocomplete="off" spellcheck="false">
                 <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
               </div>
-              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
+              <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
             </div>
 
             <hr class="ck-divider">
@@ -178,7 +179,7 @@
                 <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
               </div>
               <div class="ck-total__lines">
-                <div class="ck-total__line"><span>Versandkosten</span><span class="ck-sum__free">0,00 €</span></div>
+                <div class="ck-total__line"><span>Versandkosten</span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
                 <div class="ck-total__line"><span>Versand voraussichtlich</span><span id="ckShipWin">1.–3.12.</span></div>
                 <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
               </div>
@@ -383,7 +384,7 @@
                     <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(31)</span></span>
                   </div>
                   <h3 class="pcard__title"><a href="#">HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__uvp">599,00 €</span> <span class="pcard__ab">ab</span> <span class="pcard__price pcard__price--sale">549,00 €</span></div>
+                  <div class="pcard__pricerow"><span class="pcard__uvp"><span class="ck-sr">statt </span>599,00 €</span><span class="ck-sr">, jetzt</span> <span class="pcard__ab">ab</span> <span class="pcard__price pcard__price--sale">549,00 €</span></div>
                   <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
@@ -412,9 +413,9 @@
       <h2 class="ck-drawer__title" id="ckDrawerTitle">Bestellübersicht<span class="ck-drawer__count" id="ckDrawerCount"></span></h2>
       <button type="button" class="ck-drawer__close" data-drawer-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <!-- same data, same order as the live drawer: added → free shipping → all lines (newest first) → totals → actions -->
+    <!-- same data, same order as the live drawer: added → free shipping → all lines (cart-list order) → totals → actions -->
     <div class="ck-drawer__body">
-      <div class="alert alert-success alert--flat alert--compact" role="status"><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="alert__body"><p class="alert__title">Zum Warenkorb hinzugefügt!</p></div></div>
+      <div class="alert alert-success alert--flat alert--compact" id="ckDrawerAdded"><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="alert__body"><p class="alert__title">Zum Warenkorb hinzugefügt!</p></div></div>
       <div class="alert alert--flat alert--compact ck-shipalert" id="ckShip"><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><div class="alert__body"><p class="alert__title" id="ckShipTitle"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill" id="ckShipFill"></div></div></div></div>
       <div class="ck-drawer__list" id="ckDrawerList"><!-- rows are rebuilt from the cart by openDrawer() in cart.js --></div>
     </div>

@@ -4,7 +4,8 @@
 (function () {
   'use strict';
 
-  var FREE_SHIP = 50;          // Gratisversand ab 50 €
+  var FREE_SHIP = 99;          // Gratisversand ab 99 € (DE + AT, wie im Shop)
+  var SHIP_COST = 4.95;        // Versand darunter
   var VAT_RATE  = 0.19;
   var voucher   = null;        // { code, pct } once applied
 
@@ -34,7 +35,7 @@
       var lineEl = $('[data-line]', it);
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
-      if (wasEl) wasEl.textContent = euro(was * qty);
+      if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
       decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
       if (unitEl) unitEl.hidden = qty < 2;               // unit price only when it differs from the line price
@@ -47,15 +48,19 @@
     var voucherDisc = voucher ? sub * voucher.pct : 0;      // voucher on the discounted subtotal
     var payable = sub - voucherDisc;
     var saved   = saleDisc + voucherDisc;
-    var vat = payable - payable / (1 + VAT_RATE);
+    var ship    = payable >= FREE_SHIP ? 0 : SHIP_COST;   // full cost up front: shipping is part of the total
+    var total   = payable + ship;
+    var vat = total - total / (1 + VAT_RATE);
 
     // summary — sale and voucher as separate rows
     set('#ckSub', euro(sub));               // = sum of the line prices shown in the list
     set('#ckShipWin', latest ? fmtRange(latest[0], latest[1]) : '–');
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
-    set('#ckTotal', euro(payable));
-    set('#ckStickyTotal', euro(payable));
+    set('#ckTotal', euro(total));
+    set('#ckStickyTotal', euro(total));
+    var shipEl = $('#ckShipCost');
+    if (shipEl) { shipEl.textContent = euro(ship); shipEl.classList.toggle('ck-sum__free', ship === 0); }   // green only when free
 
     // savings callout (total band) + mobile sticky bar
     var saveBox = $('#ckSave');
@@ -130,20 +135,36 @@
   function wireItem(it) {
     var input = $('.ck-qty input', it);
     var dec = $('[data-dec]', it), inc = $('[data-inc]', it);
+    var itemName = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
     if (input && dec && inc) {
+      // "−" at 1 removes the line (with undo) instead of being disabled; its name says so
+      var label = function (q) { dec.setAttribute('aria-label', q <= 1 ? itemName + ' entfernen' : 'Menge verringern'); };
       var sync = function () {
         var q = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
         input.value = q; it.dataset.qty = q;
-        dec.disabled = q <= 1;
+        label(q);
         recalc();
       };
-      dec.addEventListener('click', function () { input.value = (parseInt(input.value, 10) || 1) - 1; sync(); });
+      dec.addEventListener('click', function () {
+        var q = parseInt(input.value, 10) || 1;
+        if (q <= 1) { var r = $('.ck-remove', it); if (r) r.click(); return; }
+        input.value = q - 1; sync();
+      });
       inc.addEventListener('click', function () { input.value = (parseInt(input.value, 10) || 1) + 1; sync(); });
-      input.addEventListener('input', sync);
+      input.addEventListener('input', function () { if (input.value.trim() !== '0') sync(); });
+      input.addEventListener('change', function () {            // "0" confirmed → remove
+        if (input.value.trim() === '0') { input.value = 1; var r = $('.ck-remove', it); if (r) r.click(); }
+      });
       // initial normalize WITHOUT recalc (init + dynamic add call recalc themselves)
       var q0 = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
-      input.value = q0; it.dataset.qty = q0; dec.disabled = q0 <= 1;
+      input.value = q0; it.dataset.qty = q0; label(q0);
     }
+    // icon-only buttons: a unique name per line ("VDM10 … entfernen"), not five identical "Entfernen"
+    var nm = function (sel, verb) { var b = $(sel, it); if (b) b.setAttribute('aria-label', itemName + ' ' + verb); };
+    nm('.ck-remove', 'entfernen');
+    nm('.ck-edit', 'ändern');
+    var cfgBtn = $('.ck-cfg-toggle', it);
+    if (cfgBtn) cfgBtn.setAttribute('aria-label', 'Konfiguration ansehen: ' + itemName);
     var rm = $('.ck-remove', it);
     if (rm) {
       rm.addEventListener('click', function () {
@@ -234,18 +255,25 @@
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
     });
     $('#ckVoucherApply').addEventListener('click', function () {
-      var code = ($('#ckVoucherInput').value || '').trim().toUpperCase();
-      var msg = $('#ckVoucherMsg');
-      msg.hidden = false;
+      var field = $('#ckVoucherInput');
+      var code = (field.value || '').trim().toUpperCase();
+      var msg = $('#ckVoucherMsg');                           // role="status", always in the DOM
+      var err = function (t) {
+        msg.className = 'ck-voucher__msg is-err';
+        msg.innerHTML = '<span class="ck-sr">Fehler: </span>' + t;
+        field.setAttribute('aria-invalid', 'true');
+      };
+      field.setAttribute('aria-describedby', 'ckVoucherMsg');
       if (code === 'WILLKOMMEN10') {
         voucher = { code: code, pct: 0.10 };
         msg.className = 'ck-voucher__msg is-ok';
         msg.textContent = '✓ Gutschein „' + code + '" angewendet – 10 % Rabatt.';
+        field.removeAttribute('aria-invalid');
       } else if (!code) {
-        msg.className = 'ck-voucher__msg is-err'; msg.textContent = 'Bitte einen Code eingeben.';
+        err('Bitte einen Code eingeben.');
       } else {
         voucher = null;
-        msg.className = 'ck-voucher__msg is-err'; msg.textContent = 'Code ungültig. Tipp: WILLKOMMEN10';
+        err('Code ungültig. Bitte prüfen Sie die Schreibweise. Tipp: WILLKOMMEN10');
       }
       recalc();
     });
@@ -570,7 +598,6 @@
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
-      announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
       // As on the live shop, the "Bestellübersicht" drawer slides in; the new
       // line is highlighted in the cart once the drawer closes.
@@ -625,15 +652,12 @@
   }
 
   // visually-hidden polite live region (screen-reader feedback)
-  var liveEl;
+  // created at load (an empty region present before it is filled is announced reliably)
+  var liveEl = document.createElement('div');
+  liveEl.setAttribute('role', 'status');
+  liveEl.className = 'ck-sr';
+  document.body.appendChild(liveEl);
   function announce(msg) {
-    if (!liveEl) {
-      liveEl = document.createElement('div');
-      liveEl.setAttribute('aria-live', 'polite');
-      liveEl.setAttribute('role', 'status');
-      liveEl.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;';
-      document.body.appendChild(liveEl);
-    }
     liveEl.textContent = '';
     setTimeout(function () { liveEl.textContent = msg; }, 30);
   }
@@ -641,7 +665,7 @@
   // ---- Mini-cart drawer ("Bestellübersicht") -----------------------------
   // Same data, same order as the live shop's drawer: added confirmation →
   // free-shipping bar (#ckShip, kept current by recalc) → every cart line,
-  // newest first → Gesamtsumme / USt. / Versandkosten → Zur Kasse / Zum Warenkorb.
+  // in cart-list order → Gesamtsumme / USt. / Versandkosten → Zur Kasse / Zum Warenkorb.
   // The list is rebuilt from the cart lines on every open, so it can't drift.
   var drawer = $('#ckDrawer');
   var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -663,7 +687,7 @@
       var c = cfg.cloneNode(true), id = 'ckMiniCfg-' + (++miniSeq);
       c.id = id; c.hidden = true;
       $$('.ck-cfg__ref, .ck-cfg__foot', c).forEach(function (el) { el.remove(); });   // Art.-Nr. / sum shown elsewhere
-      extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
+      extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + (nameEl ? nameEl.textContent.trim().replace(/"/g, '&quot;') : '') + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
     }
     return '<div class="ck-mini"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
       '<div class="ck-mini__media"><img src="' + (img ? img.getAttribute('src') : '') + '" alt=""></div>' +
@@ -671,20 +695,20 @@
         '<p class="ck-mini__name">' + (nameEl ? nameEl.innerHTML : '') + '</p>' +
         '<p class="ck-mini__meta">Menge: ' + qty + '</p>' + extra +
         '<p class="ck-mini__price"><span>' + (cfg ? 'Preis wie konfiguriert' : 'Zwischensumme') + '</span>' +
-          '<span><b>' + euro(price * qty) + '</b>' + (was > price + 0.001 ? '<del>' + euro(was * qty) + '</del>' : '') + '</span></p>' +
+          '<span><b>' + euro(price * qty) + '</b>' + (was > price + 0.001 ? '<del><span class="ck-sr">statt </span>' + euro(was * qty) + '</del>' : '') + '</span></p>' +
       '</div></div>';
   }
 
   function openDrawer(sku) {
     if (!drawer) return;
-    var items = $$('#ckItems .ck-item').reverse();          // cart appends new lines → newest first here
-    var hit = sku ? items.filter(function (it) { return it.dataset.sku === sku; })[0] : null;
-    if (hit) items = [hit].concat(items.filter(function (it) { return it !== hit; }));   // a bumped line jumps to the top too
+    var items = $$('#ckItems .ck-item');                    // same order as the cart list on the page
     $('#ckDrawerList').innerHTML = items.map(miniRow).join('');
-    var addedMsg = $('.alert-success', drawer); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
+    var addedMsg = $('#ckDrawerAdded'); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
+    var panel = $('.ck-drawer__panel', drawer);                 // read out once with the dialog name — no separate live announcement
+    if (sku) panel.setAttribute('aria-describedby', 'ckDrawerAdded'); else panel.removeAttribute('aria-describedby');
     set('#ckDrawerSub', $('#ckTotal').textContent);
     set('#ckDrawerVat', $('#ckVat').textContent);
-    var free = $('.ck-sum__free');
+    var free = $('#ckShipCost');
     set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
     set('#ckDrawerCount', $('#ckCount').textContent);        // "7 Artikel" — same count as the cart head
     $('.ck-drawer__body', drawer).scrollTop = 0;
@@ -694,6 +718,7 @@
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    setInert(true);
     var closeBtn = $('.ck-drawer__close', drawer);
     if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
   }
@@ -703,11 +728,25 @@
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
   }
   var lastFocus = null;
+  // aria-modal is only true if the page behind is really unreachable → make it inert while open
+  var inerted = [];
+  function setInert(on) {
+    if (on) {
+      $$('body > *').forEach(function (el) {
+        if (el === drawer || el.contains(drawer) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName) || el.inert) return;
+        el.inert = true; inerted.push(el);
+      });
+    } else {
+      inerted.forEach(function (el) { el.inert = false; });
+      inerted = [];
+    }
+  }
   function closeDrawer() {
     if (!drawer.classList.contains('is-open')) return;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    setInert(false);                                         // before focus moves back to the page
     // the added line: replay its highlight now that it can be seen, and land focus on it
     var line = pendingReveal ? $('#ckItems .ck-item[data-sku="' + pendingReveal + '"]') : null;
     pendingReveal = null;
