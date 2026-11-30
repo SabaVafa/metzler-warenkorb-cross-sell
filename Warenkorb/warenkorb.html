@@ -3779,10 +3779,15 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
 .ck-drawer__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
+.ck-drawer__count { margin-left: 8px; font-size: var(--text-body-sm); font-weight: 400; letter-spacing: 0; color: var(--text-muted); }   /* tells how many items the list holds */
 .ck-drawer__close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--schwarz); }
 .ck-drawer__close:hover { background: var(--paper-white); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (newest first) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+/* scroll cue: a soft white fade over the bottom edge while more items sit below (.has-more set by cart.js) */
+.ck-drawer__body::after { content: ""; flex: none; position: sticky; bottom: 0; height: 40px; margin-top: -52px;   /* −(40 + gap) → overlays, no extra space */
+  background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ck-drawer__body.has-more::after { opacity: 1; }
 /* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
    coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
 .alert { --a: var(--color-teal); --a-title: var(--color-teal);
@@ -4600,7 +4605,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   <div class="ck-drawer__backdrop" data-drawer-close></div>
   <aside class="ck-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="ckDrawerTitle">
     <div class="ck-drawer__head">
-      <h2 class="ck-drawer__title" id="ckDrawerTitle">Bestellübersicht</h2>
+      <h2 class="ck-drawer__title" id="ckDrawerTitle">Bestellübersicht<span class="ck-drawer__count" id="ckDrawerCount"></span></h2>
       <button type="button" class="ck-drawer__close" data-drawer-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <!-- same data, same order as the live drawer: added → free shipping → all lines (newest first) → totals → actions -->
@@ -5563,7 +5568,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     set('#ckDrawerVat', $('#ckVat').textContent);
     var free = $('.ck-sum__free');
     set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
+    set('#ckDrawerCount', $('#ckCount').textContent);        // "7 Artikel" — same count as the cart head
     $('.ck-drawer__body', drawer).scrollTop = 0;
+    setTimeout(updateMore, 0);
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     drawer.classList.add('is-open');
@@ -5571,6 +5578,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     document.body.style.overflow = 'hidden';
     var closeBtn = $('.ck-drawer__close', drawer);
     if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
+  }
+  // Scroll cue: fade the list's bottom edge while more items sit below it.
+  function updateMore() {
+    var b = $('.ck-drawer__body', drawer); if (!b) return;
+    b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
   }
   var lastFocus = null;
   function closeDrawer() {
@@ -5601,7 +5613,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.hidden = !open;
+      updateMore();                                          // the list just grew or shrank
     });
+    $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
+    window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 
   // ---- Mobile sticky bar (reveal on scroll) ------------------------------

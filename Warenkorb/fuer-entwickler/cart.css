@@ -475,10 +475,15 @@
 /* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
 .ck-drawer__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
+.ck-drawer__count { margin-left: 8px; font-size: var(--text-body-sm); font-weight: 400; letter-spacing: 0; color: var(--text-muted); }   /* tells how many items the list holds */
 .ck-drawer__close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--schwarz); }
 .ck-drawer__close:hover { background: var(--paper-white); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (newest first) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+/* scroll cue: a soft white fade over the bottom edge while more items sit below (.has-more set by cart.js) */
+.ck-drawer__body::after { content: ""; flex: none; position: sticky; bottom: 0; height: 40px; margin-top: -52px;   /* −(40 + gap) → overlays, no extra space */
+  background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ck-drawer__body.has-more::after { opacity: 1; }
 /* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
    coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
 .alert { --a: var(--color-teal); --a-title: var(--color-teal);

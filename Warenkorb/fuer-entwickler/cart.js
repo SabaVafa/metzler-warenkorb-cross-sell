@@ -682,7 +682,9 @@
     set('#ckDrawerVat', $('#ckVat').textContent);
     var free = $('.ck-sum__free');
     set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
+    set('#ckDrawerCount', $('#ckCount').textContent);        // "7 Artikel" — same count as the cart head
     $('.ck-drawer__body', drawer).scrollTop = 0;
+    setTimeout(updateMore, 0);
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     drawer.classList.add('is-open');
@@ -690,6 +692,11 @@
     document.body.style.overflow = 'hidden';
     var closeBtn = $('.ck-drawer__close', drawer);
     if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
+  }
+  // Scroll cue: fade the list's bottom edge while more items sit below it.
+  function updateMore() {
+    var b = $('.ck-drawer__body', drawer); if (!b) return;
+    b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
   }
   var lastFocus = null;
   function closeDrawer() {
@@ -720,7 +727,10 @@
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.hidden = !open;
+      updateMore();                                          // the list just grew or shrank
     });
+    $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
+    window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 
   // ---- Mobile sticky bar (reveal on scroll) ------------------------------
