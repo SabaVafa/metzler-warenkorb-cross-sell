@@ -117,16 +117,11 @@
 
   function updateShip(total) {
     var ship = $('#ckShip'); if (!ship) return;
-    var fill = $('#ckShipFill'), txt = $('#ckShipTxt');
-    if (total >= FREE_SHIP) {
-      ship.classList.add('is-reached');
-      fill.style.width = '100%';
-      txt.innerHTML = '<b>Gratisversand freigeschaltet</b> – Ihre Bestellung wird kostenlos geliefert.';
-    } else {
-      ship.classList.remove('is-reached');
-      fill.style.width = Math.max(6, (total / FREE_SHIP) * 100) + '%';
-      txt.innerHTML = 'Nur noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand.';
-    }
+    var reached = total >= FREE_SHIP;
+    ship.classList.toggle('is-reached', reached);
+    $('#ckShipFill').style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
+    set('#ckShipTitle', reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand');
+    set('#ckShipTxt', reached ? 'Ihre Bestellung wird kostenlos geliefert.' : 'Ab ' + euro(FREE_SHIP) + ' liefern wir kostenlos.');
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --

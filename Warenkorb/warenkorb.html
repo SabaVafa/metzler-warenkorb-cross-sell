@@ -3318,7 +3318,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --graphite-700:#54545C; --text-muted:#6A6A6A;
-  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
+  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-green:#009951; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
   --text-h1:1.875rem; --text-h3:1.25rem; --text-h4:1.125rem; --text-body:1rem; --text-body-sm:.875rem; --text-caption:.75rem;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px;
   --r-m:4px; --r-l:8px; --r-xl:12px; --r-pill:9999px;
@@ -3369,24 +3369,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    labels and amounts ~700px apart. Cap it and right-align it like a receipt,
    so it scans easily and sits where the desktop summary column sits. */
 @media (min-width: 640px) and (max-width: 899px) { .ck-aside { width: 100%; max-width: 26rem; margin-left: auto; } }
-
-/* ---- Free-shipping banner (premium success) ------------------- */
-.ck-ship { display: flex; align-items: center; gap: var(--sp-4);
-  background: rgba(0,153,81,.06); border: 1px solid rgba(0,153,81,.20); border-radius: var(--r-l);
-  padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-6); }
-.ck-ship__icon { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; }
-.ck-ship__icon svg { width: 21px; height: 21px; }
-.ck-ship__body { flex: 1; min-width: 0; }
-.ck-ship__txt { font-size: var(--text-body-sm); color: var(--schwarz); }
-.ck-ship__txt b { color: var(--green); font-weight: 700; }
-.ck-ship__track { height: 5px; border-radius: var(--r-pill); background: rgba(0,153,81,.14); overflow: hidden; margin-top: 8px; }
-.ck-ship__fill { height: 100%; border-radius: var(--r-pill); background: var(--green); transition: width .5s cubic-bezier(.4,0,.2,1); }
-/* not-yet-reached state (teal) */
-.ck-ship:not(.is-reached) { background: var(--teal-5); border-color: rgba(1,82,83,.18); }
-.ck-ship:not(.is-reached) .ck-ship__icon { background: var(--teal); }
-.ck-ship:not(.is-reached) .ck-ship__txt b { color: var(--teal); }
-.ck-ship:not(.is-reached) .ck-ship__track { background: var(--teal-10); }
-.ck-ship:not(.is-reached) .ck-ship__fill { background: var(--teal); }
 
 /* ---- Item list: titled panel, hairline rows ------------------- */
 .ck-items { background: var(--white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
@@ -3801,12 +3783,28 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-drawer__close:hover { background: var(--paper-white); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (newest first) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
-.ck-drawer__added { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-l);
-  background: rgba(0,153,81,.06); border: 1px solid rgba(0,153,81,.20); font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); }
-.ck-drawer__added svg { width: 18px; height: 18px; flex: none; color: var(--green); }
-.ck-drawer .ck-ship { margin: 0; padding: var(--sp-3); gap: var(--sp-3); }
-.ck-drawer .ck-ship__icon { width: 32px; height: 32px; }
-.ck-drawer .ck-ship__icon svg { width: 17px; height: 17px; }
+/* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
+   coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
+.alert { --a: var(--color-teal); --a-title: var(--color-teal);
+  --a-bg: color-mix(in srgb, var(--a) 7%, var(--color-white)); --a-line: color-mix(in srgb, var(--a) 28%, var(--color-white));
+  --a-chip: color-mix(in srgb, var(--a) 14%, var(--color-white));
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.875rem 0.75rem 0.75rem;
+  border: 0.0625rem solid var(--a-line); border-radius: var(--r-l); background: var(--a-bg); }
+.alert-success { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
+.alert__icon { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: var(--r-l); background: var(--a-chip); color: var(--a); }
+.alert__icon svg { width: 1.375rem; height: 1.375rem; }
+.alert__body { flex: 1 1 auto; min-width: 0; }
+.alert__title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--a-title); }
+.alert__text { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--color-graphite-800); }
+.alert--flat { box-shadow: none; }
+.alert--compact { padding: 0.5rem 0.875rem 0.5rem 0.5rem; gap: 0.625rem; }
+.alert--compact .alert__icon { width: 1.875rem; height: 1.875rem; border-radius: var(--r-m); }
+.alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
+.alert--compact .alert__title { font-size: 0.9375rem; font-weight: 400; }
+/* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
+.ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
+.ck-shipalert__track { height: 5px; margin-top: 8px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
+.ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
@@ -4608,8 +4606,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     </div>
     <!-- same data, same order as the live drawer: added → free shipping → all lines (newest first) → totals → actions -->
     <div class="ck-drawer__body">
-      <p class="ck-drawer__added"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Zum Warenkorb hinzugefügt!</p>
-      <div class="ck-ship" id="ckShip"><span class="ck-ship__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><div class="ck-ship__body"><p class="ck-ship__txt" id="ckShipTxt"></p><div class="ck-ship__track"><div class="ck-ship__fill" id="ckShipFill"></div></div></div></div>
+      <div class="alert alert-success alert--flat alert--compact" role="status"><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="alert__body"><p class="alert__title">Zum Warenkorb hinzugefügt!</p></div></div>
+      <div class="alert alert--flat ck-shipalert" id="ckShip"><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span><div class="alert__body"><p class="alert__title" id="ckShipTitle"></p><p class="alert__text" id="ckShipTxt"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill" id="ckShipFill"></div></div></div></div>
       <div class="ck-drawer__list" id="ckDrawerList"><!-- rows are rebuilt from the cart by openDrawer() in cart.js --></div>
     </div>
     <div class="ck-drawer__foot">
@@ -5001,16 +4999,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
   function updateShip(total) {
     var ship = $('#ckShip'); if (!ship) return;
-    var fill = $('#ckShipFill'), txt = $('#ckShipTxt');
-    if (total >= FREE_SHIP) {
-      ship.classList.add('is-reached');
-      fill.style.width = '100%';
-      txt.innerHTML = '<b>Gratisversand freigeschaltet</b> – Ihre Bestellung wird kostenlos geliefert.';
-    } else {
-      ship.classList.remove('is-reached');
-      fill.style.width = Math.max(6, (total / FREE_SHIP) * 100) + '%';
-      txt.innerHTML = 'Nur noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand.';
-    }
+    var reached = total >= FREE_SHIP;
+    ship.classList.toggle('is-reached', reached);
+    $('#ckShipFill').style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
+    set('#ckShipTitle', reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand');
+    set('#ckShipTxt', reached ? 'Ihre Bestellung wird kostenlos geliefert.' : 'Ab ' + euro(FREE_SHIP) + ' liefern wir kostenlos.');
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --
