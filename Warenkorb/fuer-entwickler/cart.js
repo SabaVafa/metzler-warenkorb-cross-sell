@@ -191,9 +191,6 @@
       void note.offsetHeight;
       note.classList.add('is-closing');
       setTimeout(function () { note.remove(); }, 320);
-      // keep the mini-cart flyout in sync — drop the row of a removed line
-      var mini = it.dataset.sku ? $('.ck-drawer__body .ck-mini[data-sku="' + it.dataset.sku + '"]') : null;
-      if (mini) mini.remove();
     };
     $('.ck-undo__timer', note).addEventListener('animationend', commit);
     $('.ck-undo__close', note).addEventListener('click', commit);
@@ -465,8 +462,7 @@
         (chips ? '<div class="ck-specs">' + chips + '</div>' : '') +
         '<div class="ck-item__info"><dl class="ck-facts">' +
           '<div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>' + (sku || '–') + '</dd></div>' +
-          (maker && maker !== 'Metzler'                   // brand only when it adds information
-            ? '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + maker + '</a></dd></div>' : '') +
+          '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +   // always, as on the live cart
         '</dl><p class="ck-item__ship">' + ICON_TRUCK + '<span></span></p></div>' +
         '<div class="ck-item__controls">' +
           '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
@@ -579,9 +575,9 @@
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       announce(qty + '× ' + name + ' zum Warenkorb hinzugefügt.');
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
-      // On the cart page the customer already sees the cart → no flyout over it;
-      // the new line is highlighted in place instead. (Drawer = PDP/PLP adds.)
-      if ($('#ckItems')) revealLine(sku); else openDrawer(sku, name, price, img);
+      // As on the live shop, the "Bestellübersicht" drawer slides in; the new
+      // line is highlighted in the cart once the drawer closes.
+      openDrawer(sku);
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
       // re-enables the suggestion, so no separate "added" flag is kept.
@@ -645,30 +641,55 @@
     setTimeout(function () { liveEl.textContent = msg; }, 30);
   }
 
-  // ---- Mini-cart drawer ---------------------------------------------------
+  // ---- Mini-cart drawer ("Bestellübersicht") -----------------------------
+  // Same data, same order as the live shop's drawer: added confirmation →
+  // free-shipping bar (#ckShip, kept current by recalc) → every cart line,
+  // newest first → Gesamtsumme / USt. / Versandkosten → Zur Kasse / Zum Warenkorb.
+  // The list is rebuilt from the cart lines on every open, so it can't drift.
   var drawer = $('#ckDrawer');
-  // Shows the accessory just added — merged by SKU, so a repeat add bumps the
-  // row's Menge instead of duplicating it — and mirrors the live cart total.
-  // Called AFTER addAccessoryToCart(), so the cart line and #ckTotal are current.
-  function openDrawer(sku, name, price, img) {
-    if (name) {
-      var body = $('.ck-drawer__body');
-      var line = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
-      var qty  = line ? (parseInt(line.dataset.qty, 10) || 1) : 1;
-      var row  = sku ? $('.ck-mini[data-sku="' + sku + '"]', body) : null;
-      if (row) {
-        $('.ck-mini__meta', row).textContent = 'Menge: ' + qty;
-        $('.ck-mini__price', row).textContent = euro(price * qty);
-        body.insertBefore(row, body.firstChild);          // surface the touched row
-      } else {
-        body.insertAdjacentHTML('afterbegin',
-          '<div class="ck-mini"' + (sku ? ' data-sku="' + sku + '"' : '') + '>' +
-          '<div class="ck-mini__media"><img src="' + img + '" alt=""></div>' +
-          '<div><p class="ck-mini__name">' + name + '</p><p class="ck-mini__meta">Menge: ' + qty + '</p></div>' +
-          '<span class="ck-mini__price">' + euro(price * qty) + '</span></div>');
-      }
-      $('#ckDrawerSub').textContent = $('#ckTotal').textContent;   // live cart total
+  var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  var pendingReveal = null, miniSeq = 0;
+
+  function miniRow(it) {
+    var nameEl = $('.ck-item__name a', it) || $('.ck-item__name', it);
+    var img   = $('.ck-item__media img', it);
+    var qty   = parseInt(it.dataset.qty, 10) || 1;
+    var price = parseFloat(it.dataset.price);
+    var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
+    var cfg   = $('.ck-cfg', it), note = $('.ck-engrave-note', it);
+    var extra = '';
+    if (note) {                                      // empty engraving: same hint as on the cart line, above the dropdown
+      var n = note.cloneNode(true); n.removeAttribute('role');
+      extra += n.outerHTML;
     }
+    if (cfg) {                                       // configured: collapsed breakdown, like the cart line
+      var c = cfg.cloneNode(true), id = 'ckMiniCfg-' + (++miniSeq);
+      c.id = id; c.hidden = true;
+      $$('.ck-cfg__ref, .ck-cfg__foot', c).forEach(function (el) { el.remove(); });   // Art.-Nr. / sum shown elsewhere
+      extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
+    }
+    return '<div class="ck-mini"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
+      '<div class="ck-mini__media"><img src="' + (img ? img.getAttribute('src') : '') + '" alt=""></div>' +
+      '<div class="ck-mini__main">' +
+        '<p class="ck-mini__name">' + (nameEl ? nameEl.innerHTML : '') + '</p>' +
+        '<p class="ck-mini__meta">Menge: ' + qty + '</p>' + extra +
+        '<p class="ck-mini__price"><span>' + (cfg ? 'Preis wie konfiguriert' : 'Zwischensumme') + '</span>' +
+          '<span><b>' + euro(price * qty) + '</b>' + (was > price + 0.001 ? '<del>' + euro(was * qty) + '</del>' : '') + '</span></p>' +
+      '</div></div>';
+  }
+
+  function openDrawer(sku) {
+    if (!drawer) return;
+    var items = $$('#ckItems .ck-item').reverse();          // cart appends new lines → newest first here
+    var hit = sku ? items.filter(function (it) { return it.dataset.sku === sku; })[0] : null;
+    if (hit) items = [hit].concat(items.filter(function (it) { return it !== hit; }));   // a bumped line jumps to the top too
+    $('#ckDrawerList').innerHTML = items.map(miniRow).join('');
+    set('#ckDrawerSub', $('#ckTotal').textContent);
+    set('#ckDrawerVat', $('#ckVat').textContent);
+    var free = $('.ck-sum__free');
+    set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
+    $('.ck-drawer__body', drawer).scrollTop = 0;
+    pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
@@ -682,13 +703,30 @@
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    // the triggering card may have been re-rendered meanwhile → fall back to the newest cart line
-    var target = lastFocus && lastFocus.isConnected ? lastFocus : $('#ckItems .ck-item:last-of-type .ck-item__name a');
-    if (target && target.focus) target.focus();
+    // the added line: replay its highlight now that it can be seen, and land focus on it
+    var line = pendingReveal ? $('#ckItems .ck-item[data-sku="' + pendingReveal + '"]') : null;
+    pendingReveal = null;
+    if (line) {
+      line.classList.remove('is-adding');
+      void line.offsetWidth;
+      line.classList.add('is-adding');
+      revealLine(line.dataset.sku);
+    }
+    // the triggering card may have been re-rendered meanwhile → fall back to the added line
+    var target = lastFocus && lastFocus.isConnected && lastFocus !== document.body ? lastFocus
+               : $('.ck-item__name a', line || $('#ckItems .ck-item:last-of-type'));
+    if (target && target.focus) target.focus({ preventScroll: true });
   }
   if (drawer) {
     $$('[data-drawer-close]', drawer).forEach(function (el) { el.addEventListener('click', closeDrawer); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+    drawer.addEventListener('click', function (e) {          // "Konfiguration ansehen" inside the drawer
+      var btn = e.target.closest && e.target.closest('.ck-mini__cfg-toggle'); if (!btn) return;
+      var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+    });
   }
 
   // ---- Mobile sticky bar (reveal on scroll) ------------------------------
