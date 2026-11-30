@@ -3802,6 +3802,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .alert__title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--a-title); }
 .alert__text { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--color-graphite-800); }
 .alert--flat { box-shadow: none; }
+.alert[hidden] { display: none; }
 .alert--compact { padding: 0.5rem 0.875rem 0.5rem 0.5rem; gap: 0.625rem; }
 .alert--compact .alert__icon { width: 1.875rem; height: 1.875rem; border-radius: var(--r-m); }
 .alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
@@ -4027,7 +4028,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       </div>
       <div class="header__icons">
         <a class="icon-btn" href="#" aria-label="Mein Konto"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjciIGhlaWdodD0iMjYiIHZpZXdCb3g9IjAgMCAyNyAyNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE2LjgwMjggMTguNzE4M0MxOS43ODk4IDE4LjcxODMgMjIuNjEzNSAyMC4wODA2IDI0LjQ3MjcgMjIuNDE4NUwyNi4xMyAyNC41MDI0QzI2LjQwNDggMjQuODQ4MiAyNi4zNDc4IDI1LjM1MTUgMjYuMDAyIDI1LjYyNjVDMjUuNjU2MiAyNS45MDE0IDI1LjE1MyAyNS44NDMzIDI0Ljg3OCAyNS40OTc2TDIzLjIyMDggMjMuNDE0NkMyMS42NjUxIDIxLjQ1ODQgMTkuMzAyMSAyMC4zMTc5IDE2LjgwMjggMjAuMzE3OUg5LjUwMTA1QzcuMDAxNzEgMjAuMzE3OSA0LjYzODc1IDIxLjQ1ODQgMy4wODMwOCAyMy40MTQ2TDEuNDI1ODYgMjUuNDk3NkMxLjE1MDg4IDI1Ljg0MzMgMC42NDc2MzkgMjUuOTAxNCAwLjMwMTgzNSAyNS42MjY1Qy0wLjA0MzkxMTIgMjUuMzUxNSAtMC4xMDA5MzYgMjQuODQ4MiAwLjE3MzkwNSAyNC41MDI0TDEuODMxMTMgMjIuNDE4NUMzLjY5MDM1IDIwLjA4MDYgNi41MTQwNCAxOC43MTgzIDkuNTAxMDUgMTguNzE4M0gxNi44MDI4WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggZD0iTTE5LjkzMzcgOC4zMDU2NkMxOS45MzM2IDQuNjE2MjkgMTYuOTExMSAxLjU5OTY0IDEzLjE1MDUgMS41OTk2MUM5LjM4OTg1IDEuNTk5NjEgNi4zNjYzNiA0LjYxNjI3IDYuMzY2MjkgOC4zMDU2NkM2LjM2NjI5IDExLjk5NTEgOS4zODk4IDE1LjAxMTcgMTMuMTUwNSAxNS4wMTE3VjE2LjYxMTNMMTIuNzE4OCAxNi42MDA2QzguMjg5MiAxNi4zNzgxIDQuNzY2NjggMTIuNzQ5NCA0Ljc2NjY4IDguMzA1NjZDNC43NjY3NSAzLjcxODU2IDguNTIwMzEgMCAxMy4xNTA1IDBMMTMuNTgyMSAwLjAxMDc0MjJDMTguMDExNiAwLjIzMzMzMiAyMS41MzQyIDMuODYyIDIxLjUzNDMgOC4zMDU2NkwyMS41MjM1IDguNzMzNEMyMS4yOTg5IDEzLjEyMTggMTcuNjM1OSAxNi42MTEzIDEzLjE1MDUgMTYuNjExM1YxNS4wMTE3QzE2LjkxMTEgMTUuMDExNyAxOS45MzM3IDExLjk5NTEgMTkuOTMzNyA4LjMwNTY2WiIgZmlsbD0iYmxhY2siLz4KPC9zdmc+Cg==" alt="" /></a>
-        <a class="icon-btn" href="#" aria-label="Warenkorb"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjciIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCAyNyAyNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTguMTMzMjEgNi45NDk5OVY4LjYzNzQ5QzguMTMzMjEgMTAuMjk0MyA5LjQ3NjM2IDExLjYzNzUgMTEuMTMzMiAxMS42Mzc1SDE1LjYzMzJDMTcuMjkwMSAxMS42Mzc1IDE4LjYzMzIgMTAuMjk0MyAxOC42MzMyIDguNjM3NDlWNi45NDk5OU0yLjA3MzMgMS42MzYzM0wwLjcwMTMwMiAyMy4wNzM4QzAuNjY0NDIzIDIzLjY1MDEgMS4xMjE4NSAyNC4xMzc3IDEuNjk5MjYgMjQuMTM3N0gyNS4wNjcyQzI1LjY0NDYgMjQuMTM3NyAyNi4xMDIgMjMuNjUwMSAyNi4wNjUxIDIzLjA3MzhMMjQuNjkzMSAxLjYzNjMzQzI0LjY1OTQgMS4xMDk5MiAyNC4yMjI3IDAuNzAwMTk1IDIzLjY5NTIgMC43MDAxOTVIMy4wNzEyNkMyLjU0Mzc3IDAuNzAwMTk1IDIuMTA2OTkgMS4xMDk5MiAyLjA3MzMgMS42MzYzM1oiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" /><span class="badge">0</span></a>
+        <a class="icon-btn" href="#" id="ckHeadCart" aria-label="Warenkorb" aria-haspopup="dialog" aria-controls="ckDrawer"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjciIGhlaWdodD0iMjUiIHZpZXdCb3g9IjAgMCAyNyAyNSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTguMTMzMjEgNi45NDk5OVY4LjYzNzQ5QzguMTMzMjEgMTAuMjk0MyA5LjQ3NjM2IDExLjYzNzUgMTEuMTMzMiAxMS42Mzc1SDE1LjYzMzJDMTcuMjkwMSAxMS42Mzc1IDE4LjYzMzIgMTAuMjk0MyAxOC42MzMyIDguNjM3NDlWNi45NDk5OU0yLjA3MzMgMS42MzYzM0wwLjcwMTMwMiAyMy4wNzM4QzAuNjY0NDIzIDIzLjY1MDEgMS4xMjE4NSAyNC4xMzc3IDEuNjk5MjYgMjQuMTM3N0gyNS4wNjcyQzI1LjY0NDYgMjQuMTM3NyAyNi4xMDIgMjMuNjUwMSAyNi4wNjUxIDIzLjA3MzhMMjQuNjkzMSAxLjYzNjMzQzI0LjY1OTQgMS4xMDk5MiAyNC4yMjI3IDAuNzAwMTk1IDIzLjY5NTIgMC43MDAxOTVIMy4wNzEyNkMyLjU0Mzc3IDAuNzAwMTk1IDIuMTA2OTkgMS4xMDk5MiAyLjA3MzMgMS42MzYzM1oiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" alt="" /><span class="badge" id="ckHeadBadge">0</span></a>
       </div>
     </div>
   </div>
@@ -4958,6 +4959,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     set('#ckCount', label);
     set('#ckPos', items.length + (items.length === 1 ? ' Position' : ' Positionen'));
     var sInfo = $('.ck-stickybar__label'); if (sInfo) sInfo.textContent = 'Gesamt · ' + label;
+    // header basket: badge = item count (shop header, outside this partial — skipped if absent)
+    set('#ckHeadBadge', String(units));
+    var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-label', 'Warenkorb, ' + label);
 
     // free-shipping bar
     updateShip(payable);
@@ -5564,6 +5568,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     var hit = sku ? items.filter(function (it) { return it.dataset.sku === sku; })[0] : null;
     if (hit) items = [hit].concat(items.filter(function (it) { return it !== hit; }));   // a bumped line jumps to the top too
     $('#ckDrawerList').innerHTML = items.map(miniRow).join('');
+    var addedMsg = $('.alert-success', drawer); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
     set('#ckDrawerSub', $('#ckTotal').textContent);
     set('#ckDrawerVat', $('#ckVat').textContent);
     var free = $('.ck-sum__free');
@@ -5616,6 +5621,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       updateMore();                                          // the list just grew or shrank
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
+    var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
+    if (headCart) headCart.addEventListener('click', function (e) { e.preventDefault(); openDrawer(null); lastFocus = headCart; });   // focus returns to the basket on close
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 

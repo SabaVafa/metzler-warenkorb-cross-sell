@@ -72,6 +72,9 @@
     set('#ckCount', label);
     set('#ckPos', items.length + (items.length === 1 ? ' Position' : ' Positionen'));
     var sInfo = $('.ck-stickybar__label'); if (sInfo) sInfo.textContent = 'Gesamt · ' + label;
+    // header basket: badge = item count (shop header, outside this partial — skipped if absent)
+    set('#ckHeadBadge', String(units));
+    var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-label', 'Warenkorb, ' + label);
 
     // free-shipping bar
     updateShip(payable);
@@ -678,6 +681,7 @@
     var hit = sku ? items.filter(function (it) { return it.dataset.sku === sku; })[0] : null;
     if (hit) items = [hit].concat(items.filter(function (it) { return it !== hit; }));   // a bumped line jumps to the top too
     $('#ckDrawerList').innerHTML = items.map(miniRow).join('');
+    var addedMsg = $('.alert-success', drawer); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
     set('#ckDrawerSub', $('#ckTotal').textContent);
     set('#ckDrawerVat', $('#ckVat').textContent);
     var free = $('.ck-sum__free');
@@ -730,6 +734,8 @@
       updateMore();                                          // the list just grew or shrank
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
+    var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
+    if (headCart) headCart.addEventListener('click', function (e) { e.preventDefault(); openDrawer(null); lastFocus = headCart; });   // focus returns to the basket on close
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 
