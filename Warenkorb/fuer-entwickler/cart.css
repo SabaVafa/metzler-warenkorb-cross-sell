@@ -152,6 +152,19 @@
 .ck-chip--engrave .ck-engrave-label { font-weight: 700; letter-spacing: .02em; }
 .ck-engrave-text { font-family: "Cormorant Garamond","Playfair Display",Georgia,serif; font-size: 1.05rem; line-height: 1; color: var(--schwarz); }
 
+/* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
+   sits under the chips it belongs to; hugs its text instead of spanning the column. */
+.ck-engrave-note { --a: #0070E3; --a-text: color-mix(in srgb, var(--a) 80%, black); /* info blue alone is 4.3:1 on the tint → AA needs darker text */
+  display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
+  padding: 6px 14px 6px 6px; border: 1px solid color-mix(in srgb, var(--a) 28%, #fff); border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--a) 7%, #fff); }
+.ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); }
+.ck-engrave-note__icon svg { width: 18px; height: 18px; }
+.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--a-text); }
+.ck-engrave-note a { font-weight: 600; color: var(--a-text); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
+.ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+
 /* Entry anatomy: name → subtitle (descriptors) → chosen attributes (chips) →
    info row (Art.-Nr. · Hersteller · stock) → controls (+ configuration). */
 .ck-item__meta { font-size: var(--text-body-sm); color: var(--graphite-700); line-height: 1.45; }
@@ -177,9 +190,10 @@
 
 .ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-6); margin-top: var(--sp-1); flex-wrap: wrap; }
 
-/* "Konfiguration ansehen" — right end of the controls row; the breakdown adds up
-   to the line price (base unit + paid add-ons + included choices). */
-.ck-cfg-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none;
+/* "Konfiguration ansehen" — left end of the controls row; Menge + edit/remove sit at the right end.
+   The breakdown adds up to the line price (base unit + paid add-ons + included choices). */
+.ck-cfg-toggle + .ck-item__menge { margin-left: auto; }
+.ck-cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none;
   font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }   /* grey: teal stays reserved for the CTA */
 .ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
 .ck-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -582,9 +596,10 @@
      on very narrow screens (the full-bleed band otherwise can't shrink) */
   .ck-total__main { flex-wrap: wrap; row-gap: var(--sp-1); }
 }
-/* very small phones: the toggle can't share the row — wrap it under "Menge", left-aligned (not stranded right) */
+/* very small phones: Menge can't share the row — wrap it under the toggle, left-aligned (not stranded right) */
 @media (max-width: 359px) {
-  .ck-cfg-toggle { margin-left: 0; }
+  .ck-cfg-toggle { flex-basis: 100%; }                /* toggle takes row 1 so Menge + its icons stay together on row 2 */
+  .ck-cfg-toggle + .ck-item__menge { margin-left: 0; }
 }
 
 /* Touch devices: grow the icon-only controls to a comfortable ~44px tap target
