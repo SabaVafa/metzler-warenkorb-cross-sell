@@ -81,9 +81,41 @@
 
     // dynamic accessory recommendations react to every cart change
     if (!skipXsell) refreshXsell();
+
+    updateFontHint(items);
+    updateEmpty(items);
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+
+  // Empty cart: once no line (and no pending undo) is left, the empty state replaces the layout.
+  function updateEmpty(items) {
+    var empty = $('#ckEmpty'); if (!empty) return;
+    var isEmpty = !items.length && !$('#ckItems .ck-undo');
+    var wasEmpty = !empty.hidden;
+    empty.hidden = !isEmpty;
+    [$('.ck-layout'), $('#ckStickyBar')].forEach(function (el) { if (el) el.hidden = isEmpty; });
+    var xs = $('#ckXsell'); if (xs && isEmpty) xs.hidden = true;
+    if (isEmpty && !wasEmpty) {
+      announce('Ihr Warenkorb ist leer.');
+      var a = document.activeElement;                 // the undo notice that had focus is gone → land on the heading
+      if (!a || a === document.body || !a.isConnected) $('#ckEmptyTitle').focus({ preventScroll: true });
+    }
+  }
+
+  // Engraved products with different fonts → one hint above the list. Reads every "Schriftart" row in the cart.
+  function updateFontHint(items) {
+    var hint = $('#ckFontHint'); if (!hint) return;
+    var fonts = [];
+    items.forEach(function (it) {
+      $$('.ck-attrs__row', it).forEach(function (r) {
+        var dt = $('dt', r), dd = $('dd', r);
+        if (dt && dd && dt.textContent.trim() === 'Schriftart' && fonts.indexOf(dd.textContent.trim()) < 0) fonts.push(dd.textContent.trim());
+      });
+    });
+    hint.hidden = fonts.length < 2;
+    if (fonts.length > 1) $('.ck-fonthint__fonts', hint).textContent = fonts.join(', ');
+  }
 
   // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
   function discountRow(sel, amount, label) {
@@ -193,7 +225,7 @@
       note.style.height = note.offsetHeight + 'px';
       void note.offsetHeight;
       note.classList.add('is-closing');
-      setTimeout(function () { note.remove(); }, 320);
+      setTimeout(function () { note.remove(); recalc(); }, 320);   // recalc → empty state if this was the last line
     };
     $('.ck-undo__timer', note).addEventListener('animationend', commit);
     $('.ck-undo__close', note).addEventListener('click', commit);
@@ -729,7 +761,9 @@
   function openDrawer(sku) {
     if (!drawer) return;
     var items = $$('#ckItems .ck-item');                    // same order as the cart list on the page
-    $('#ckDrawerList').innerHTML = items.map(miniRow).join('');
+    $('#ckDrawerList').innerHTML = items.length ? items.map(miniRow).join('')
+      : '<p class="ck-drawer__empty">Ihr Warenkorb ist leer.</p>';
+    drawer.classList.toggle('is-empty', !items.length);     // no totals / checkout for an empty cart
     var addedMsg = $('#ckDrawerAdded'); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
     var panel = $('.ck-drawer__panel', drawer);                 // read out once with the dialog name — no separate live announcement
     if (sku) panel.setAttribute('aria-describedby', 'ckDrawerAdded'); else panel.removeAttribute('aria-describedby');

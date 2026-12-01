@@ -26,6 +26,19 @@
         </a>
       </div>
 
+      <!-- Empty cart (as on the live shop): message, continue shopping, categories, help. Shown by cart.js once the
+           last line is gone and its undo has run out; the item layout and the sticky bar are hidden then. -->
+      <section class="ck-empty" id="ckEmpty" aria-labelledby="ckEmptyTitle" hidden>
+        <div class="ck-empty__card">
+          <span class="ck-empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+          <h2 class="ck-empty__title" id="ckEmptyTitle" tabindex="-1">Ihr Warenkorb ist leer</h2>
+          <p class="ck-empty__text">Stöbern Sie in unseren Kategorien und finden Sie das passende Produkt für Ihr Zuhause.</p>
+          <a class="btn btn--primary ck-empty__cta" href="index.html">Weiter einkaufen</a>
+          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="#">Briefkästen</a><a href="#">Sprechanlagen</a><a href="#">Mülltonnenboxen</a><a href="#">Paketboxen</a><a href="#">Türklingeln</a><a href="#">Hausnummern &amp; Schriftzüge</a><a href="#">Außenleuchten</a><a href="#">Garten &amp; Aufbewahrung</a><a href="#">Zubehör</a></nav>
+          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="#">Kontakt aufnehmen</a></p>
+        </div>
+      </section>
+
       <div class="ck-layout">
 
         <!-- ---------- LEFT: items + cross-sell ---------- -->
@@ -34,6 +47,9 @@
           <!-- Items -->
           <div class="ck-items" id="ckItems">
             <div class="ck-items__head"><h2 class="ck-items__title">Artikel</h2><span class="ck-items__count"><strong id="ckCount">6 Artikel</strong><span aria-hidden="true"> · </span><span id="ckPos">5 Positionen</span></span></div>
+            <!-- Engraved products with different fonts (cart.js shows it): the live configurator warns "Bereits in Ihrem
+                 Warenkorb: Produkt mit Schriftart …"; the cart repeats it where all lines are visible. DS Alert "Hinweis". -->
+            <div class="alert alert-info alert--flat alert--compact ck-fonthint" id="ckFontHint" role="status" hidden><span class="alert__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><div class="alert__body"><p class="alert__title"><strong>Unterschiedliche Schriftarten</strong> in Ihren Gravuren (<span class="ck-fonthint__fonts"></span>). Für ein einheitliches Bild am Eingang passen Sie die Schriftart über „Ändern“ an.</p></div></div>
 
             <!-- Item 5 — Briefkasten-Anlage mit Video & Paketbox (Kombiprodukt: 2 Kategorien) -->
             <article class="ck-item" data-price="1290.00" data-qty="1" data-cat="briefkasten sprechanlage" data-sku="22990-AN" data-ship="2026-11-30/2026-12-02" data-ship-note="Anfertigung">
@@ -328,7 +344,7 @@
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-key="namensschild" data-attrs="Material: Edelstahl" data-maker="Metzler" data-sku="ZUB-NS1" data-price="24.90" data-name="Namensschild mit Lasergravur (Edelstahl)" data-img="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp">
+              <article class="pcard ck-xcard" data-key="namensschild" data-attrs="Material: Edelstahl; Schriftart: Schriftart 60" data-maker="Metzler" data-sku="ZUB-NS1" data-price="24.90" data-name="Namensschild mit Lasergravur (Edelstahl)" data-img="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp">
                 <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Zubehoer/metzler-namensschild-lasergravur-edelstahl.webp" alt="Namensschild mit Lasergravur (Edelstahl)" loading="lazy"></div>
                 <div class="pcard__body">
                   <div class="pcard__top">

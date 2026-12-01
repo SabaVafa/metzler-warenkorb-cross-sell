@@ -124,7 +124,9 @@
 /* Price column — the calculation reads top to bottom, every number labelled: Stückpreis (one unit as configured,
    changes with every option) × Menge = Gesamtpreis. Both prices always shown. Labels muted, values black and
    tabular; the Gesamtpreis is the strongest number (18px bold) under a hairline, old price struck below it. */
-.ck-item__pricebox { flex: none; white-space: nowrap; }
+.ck-item__pricebox { flex: none; }
+/* amounts and labels never break; the small "inkl. Zubehör …" hint may wrap on very narrow screens */
+.ck-price dt, .ck-item__unit, .ck-item__total, .ck-item__was { white-space: nowrap; }
 .ck-price { display: flex; flex-direction: column; gap: 4px; min-width: 12.5rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
 .ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
 .ck-price dt { color: var(--text-muted); }
@@ -133,7 +135,9 @@
    the device alone; the item-by-item breakdown stays in "Konfiguration ansehen" (progressive disclosure). */
 .ck-price__row:has(.ck-price__note) { align-items: flex-start; }
 .ck-price__row dd:has(.ck-price__note) { display: flex; flex-direction: column; align-items: flex-end; }
-.ck-price__note { font-size: var(--text-caption); line-height: 1.4; color: var(--text-muted); }
+.ck-price__note { font-size: var(--text-caption); line-height: 1.4; color: var(--text-muted); text-align: right; white-space: nowrap; }
+@media (max-width: 319px) { .ck-price__note { white-space: normal; } }   /* below the 320px reflow minimum it may wrap */
+.ck-price__row dd:has(.ck-price__note) { min-width: 0; }
 .ck-price__row--total { align-items: baseline; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--graphite-300); }
 .ck-price__row--total dt { color: var(--schwarz); font-weight: 600; }
 .ck-price__row--total dd { display: flex; flex-direction: column; align-items: flex-end; }
@@ -734,3 +738,38 @@
    outline:none with no replacement — they now get an inset ring. */
 :where(.ck-main, .ck-drawer, .ck-stickybar) :where(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .ck-qty input:focus-visible, .ck-xqty input:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+/* ---- Empty cart -------------------------------------------------------------------------------------------------
+   Centered card: icon, heading, one sentence, primary "Weiter einkaufen", category links (DS secondary style, square
+   4px corners), help line. Mirrors the live shop's empty state. */
+.ck-layout[hidden], .ck-stickybar[hidden], .ck-empty[hidden] { display: none !important; }
+.ck-empty { margin-top: var(--sp-2); }
+.ck-empty__card { max-width: 40rem; margin: 0 auto; padding: var(--sp-10) var(--sp-6); text-align: center; background: var(--white);
+  border: 1px solid var(--graphite-300); border-radius: var(--r-xl); }
+.ck-empty__icon { display: inline-grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: var(--sp-4); border-radius: 50%;
+  background: var(--teal-50); color: var(--teal); }
+.ck-empty__icon svg { width: 1.75rem; height: 1.75rem; }
+.ck-empty__title { margin: 0; font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); }
+.ck-empty__title:focus { outline: none; }
+.ck-empty__text { max-width: 28rem; margin: var(--sp-2) auto var(--sp-6); font-size: var(--text-body); line-height: 1.5; color: var(--graphite-700); }
+.ck-empty__cta { display: inline-flex; justify-content: center; box-sizing: border-box; min-width: min(14rem, 100%); max-width: 100%; }
+.ck-empty__cats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-8); padding-top: var(--sp-6);
+  border-top: 1px solid var(--graphite-300); }
+.ck-empty__cats a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--graphite-300);
+  border-radius: var(--r-m); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); text-decoration: none; transition: background-color .15s, border-color .15s; }
+.ck-empty__cats a:hover { background: var(--teal-5); border-color: var(--teal); }
+.ck-empty__help { margin: var(--sp-6) 0 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-empty__help a { font-weight: 600; color: var(--teal); }
+@media (max-width: 560px) { .ck-empty__card { padding: var(--sp-8) var(--sp-4); } .ck-empty__cta { width: 100%; } }
+
+/* drawer opened on an empty cart: message only, no totals / checkout */
+.ck-drawer__empty { margin: var(--sp-4) 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-drawer.is-empty #ckShip, .ck-drawer.is-empty .ck-drawer__totals, .ck-drawer.is-empty .ck-drawer__actions .btn--primary { display: none; }
+
+/* ---- Font hint (engraved products with different Schriftarten) — DS Alert "Hinweis", compact, flat ---------------- */
+.alert-info { --a: #0070E3; --a-title: color-mix(in srgb, #0070E3 80%, black); }   /* darker title for AA on the tint (6.1:1) */
+.alert[hidden] { display: none; }
+.ck-fonthint { margin: var(--sp-4) var(--sp-6) 0; }
+.ck-fonthint .alert__title { font-size: var(--text-body-sm); line-height: 1.45; }
+.ck-fonthint .alert__title strong { font-weight: 700; }
+@media (max-width: 560px) { .ck-fonthint { margin-inline: var(--sp-4); } }
