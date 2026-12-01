@@ -3318,7 +3318,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    correctly standalone. Values are the canonical Metzler tokens. */
 .ck-page, .ck-main, .ck-drawer, .ck-stickybar {
   --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-50:#F2F6F6; --teal-mint:#5CDBD3;
-  --schwarz:#1A171B; --green:#009951; --red-default:#C90000; --color-metzler-rot:#D42924;
+  --schwarz:#1A171B; --green:#009951; --green-text:color-mix(in srgb, #009951 72%, black); /* DS success-title shade, 6.3:1 — green TEXT */ --red-default:#C90000; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --graphite-700:#54545C; --text-muted:#6A6A6A;
   --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-600:#6A6A6A; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
@@ -3378,7 +3378,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   box-shadow: var(--shadow-sm); overflow: hidden; }
 .ck-items__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
-.ck-items__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
+.ck-items__title { margin: 0; font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
 /* Quantity lives with the list it describes: "6 Artikel · 5 Positionen" — units
    emphasised, positions secondary. (A count beside the 30px H1 never aligned
    optically: cap-height vs. line-box centre.) */
@@ -3428,18 +3428,59 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   margin: 0; padding: 0; border: 0; }
 .ck-item__name { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-item__name a:hover { color: var(--teal); }
-.ck-item__pricebox { text-align: right; flex: none; white-space: nowrap; }
+/* Price column — the calculation reads top to bottom, every number labelled: Stückpreis (one unit as configured,
+   changes with every option) × Menge = Gesamtpreis. Both prices always shown. Labels muted, values black and
+   tabular; the Gesamtpreis is the strongest number (18px bold) under a hairline, old price struck below it. */
+.ck-item__pricebox { flex: none; white-space: nowrap; }
+.ck-price { display: flex; flex-direction: column; gap: 4px; min-width: 12.5rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
+.ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
+.ck-price dt { color: var(--text-muted); }
+.ck-price dd { margin: 0; color: var(--schwarz); font-variant-numeric: tabular-nums; text-align: right; }
+/* Stückpreis of a configured product: one small hint under the value — "inkl. Zubehör 100,00 €" — so it is not read as
+   the device alone; the item-by-item breakdown stays in "Konfiguration ansehen" (progressive disclosure). */
+.ck-price__row:has(.ck-price__note) { align-items: flex-start; }
+.ck-price__row dd:has(.ck-price__note) { display: flex; flex-direction: column; align-items: flex-end; }
+.ck-price__note { font-size: var(--text-caption); line-height: 1.4; color: var(--text-muted); }
+.ck-price__row--total { align-items: baseline; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--graphite-300); }
+.ck-price__row--total dt { color: var(--schwarz); font-weight: 600; }
+.ck-price__row--total dd { display: flex; flex-direction: column; align-items: flex-end; }
 .ck-item__total { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-item__was { display: block; font-size: var(--text-caption); color: var(--text-muted); text-decoration: line-through; }  /* graphite-500 is for placeholders only (2.6:1) */
-.ck-item__unit { display: block; font-size: var(--text-caption); color: var(--text-muted); }
+.ck-price .ck-qty { height: 34px; }
+.ck-price .ck-qty button { width: 32px; }
+.ck-price .ck-qty input { width: 34px; }
 
-.ck-specs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.ck-chip { display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: var(--r-pill);
-  background: var(--paper-white); border: 1px solid var(--graphite-300); font-size: var(--text-caption); color: var(--schwarz); white-space: nowrap; }
-.ck-chip__sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
-.ck-chip--engrave { background: var(--teal-5); border-color: rgba(1,82,83,.22); color: var(--teal); }
-.ck-chip--engrave .ck-engrave-label { font-weight: 700; letter-spacing: .02em; }
-.ck-engrave-text { font-family: "Cormorant Garamond","Playfair Display",Georgia,serif; font-size: 1.05rem; line-height: 1; color: var(--schwarz); }
+/* Entry data — information architecture: named sections instead of separator lines.
+   Primary  = Ausführung (Farbe / variant details) and Gravur (each engraved field + its Schriftgröße, Schriftart once);
+   Supporting = Artikeldaten (Artikelnummer, Hersteller) — last, smaller and quieter.
+   Section titles = DS overline (12px caps, tracked, graphite-700); whitespace separates sections (no lines).
+   One data size (14px), labels muted, values black, the engraved text semibold; one fixed label column so values
+   line up in every section and every entry. Scales to any number of rows; empty sections are omitted. */
+.ck-data { display: flex; flex-direction: column; gap: var(--sp-4); }
+.ck-sec { min-width: 0; }
+.ck-sec__title { margin: 0 0 6px; font-size: var(--text-caption); font-weight: 700; line-height: 1.3; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--graphite-700); }
+.ck-attrs { max-width: 30rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
+.ck-attrs__row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--sp-4); padding-block: 2px; }
+.ck-attrs dt { color: var(--text-muted); overflow-wrap: break-word; hyphens: auto; }
+.ck-attrs dd { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--schwarz); overflow-wrap: break-word; }
+.ck-attrs__engraved { font-weight: 600; }
+.ck-attrs__id { font-variant-numeric: tabular-nums; }
+.ck-attrs dd a { color: var(--teal); font-weight: 600; text-decoration: none; }
+.ck-attrs dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* supporting data: smaller and quieter */
+.ck-sec--ref .ck-attrs { font-size: var(--text-caption); }
+.ck-sec--ref dd { color: var(--graphite-700); }
+@media (min-width: 561px) { .ck-item__main { container: ckmain / inline-size; } }
+/* very wide entries: Artikeldaten moves into a slim right column next to the configuration */
+@container ckmain (min-width: 50rem) {
+  .ck-data { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; column-gap: var(--sp-8); row-gap: var(--sp-4); align-items: start; }
+  .ck-data > .ck-sec { grid-column: 1; }
+  .ck-data > .ck-sec--ref { grid-column: 2; grid-row: 1 / span 2; }
+  .ck-data > .ck-sec--ref:only-child { grid-column: 1 / -1; }
+  .ck-sec--ref .ck-attrs__row { grid-template-columns: 6.25rem minmax(0, 1fr); }
+}
+@media (max-width: 560px) { .ck-attrs__row { grid-template-columns: 6.75rem minmax(0, 1fr); column-gap: var(--sp-3); } }
 
 /* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
    sits under the chips it belongs to; hugs its text instead of spanning the column. */
@@ -3454,22 +3495,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-engrave-note a { font-weight: 600; color: var(--a-text); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
 .ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 
-/* Entry anatomy: name → subtitle (descriptors) → chosen attributes (chips) →
-   info row (Art.-Nr. · Hersteller · stock) → controls (+ configuration). */
-.ck-item__meta { font-size: var(--text-body-sm); color: var(--graphite-700); line-height: 1.45; }
-.ck-item__info { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-5); row-gap: var(--sp-1); }
-.ck-facts { display: flex; flex-wrap: wrap; column-gap: var(--sp-5); row-gap: var(--sp-1); margin: 0; font-size: var(--text-caption); }
-.ck-facts__i { display: inline-flex; align-items: baseline; gap: 4px; }
-.ck-facts dt { color: var(--text-muted); }
-.ck-facts dd { margin: 0; color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ck-facts dd a { color: var(--teal); text-decoration: none; }
-.ck-facts dd a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ck-chip__k { color: var(--text-muted); }
-.ck-item__info .ck-item__avail { font-size: var(--text-caption); }   /* same size as Art.-Nr. / Hersteller */
-.ck-item__unit[hidden] { display: none; }
-/* ship window replaces the identical "Auf Lager" on every line — decision-relevant, with the reason when later */
-.ck-item__ship { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-caption); color: var(--graphite-700); }
-.ck-item__ship svg { width: 15px; height: 15px; flex: none; color: var(--teal); }
+/* Entry anatomy: name → one aligned data list (Artikelnummer, Hersteller, attributes)
+   → empty-engraving note → controls (+ configuration). */
 .ck-cfg__ref { padding: 8px 0; font-size: var(--text-caption); color: var(--text-muted); border-bottom: 1px solid var(--graphite-300); }
 .ck-cfg__ref strong { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-cfg__ref + .ck-cfg__row { border-top: 0; }
@@ -3479,14 +3506,18 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 .ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-6); margin-top: var(--sp-1); flex-wrap: wrap; }
 
-/* "Konfiguration ansehen" — left end of the controls row; Menge + edit/remove sit at the right end.
-   The breakdown adds up to the line price (base unit + paid add-ons + included choices). */
-.ck-cfg-toggle + .ck-item__menge { margin-left: auto; }
+/* "Konfiguration ansehen" — the controls row (edit/remove and Menge live in the price column).
+   The breakdown adds up to the Stückpreis (base unit + paid add-ons + included choices). */
+/* edit / remove: top of the price column, right-aligned, level with the product name (DS cart page);
+   the negative margin puts the icon glyphs on the same right edge as the prices */
+.ck-item__pricebox .ck-links { justify-content: flex-end; margin: -6px -8px 6px 0; }
 .ck-cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none;
   font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }   /* grey: teal stays reserved for the CTA */
-.ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .28s cubic-bezier(.4,0,.2,1); }   /* same timing as the panel */
 .ck-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.ck-cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
+.ck-cfg-toggle:hover { color: var(--teal-600); }
+/* one label element → one continuous underline (the flex gap between "Konfiguration" and " ansehen" broke it); chevron not underlined */
+.ck-cfg-toggle:hover .ck-cfg-toggle__label { text-decoration: underline; text-underline-offset: 3px; }
 .ck-cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-cfg { padding: var(--sp-1) var(--sp-4) var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
 .ck-cfg[hidden] { display: none; }
@@ -3497,11 +3528,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-cfg__q { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-cfg__p del { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
-.ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green); }
+.ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green-text); }
 .ck-cfg__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-top: 0; padding-top: 12px;
   border-top: 1px solid var(--graphite-500); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-cfg__foot small { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
-.ck-item__menge { font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-links { display: flex; align-items: center; gap: var(--sp-1); }
 .ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .15s, color .15s; }
 .ck-links button svg { width: 17px; height: 17px; }
@@ -3722,7 +3752,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-voucher__field input[aria-invalid="true"] { border-color: var(--red-default); }
 .ck-voucher__field input[aria-invalid="true"] + .ck-voucher__label { color: var(--red-default); }
 @media (prefers-reduced-motion: reduce) { .ck-voucher__label { transition: none; } }
-.ck-voucher__msg.is-ok { color: var(--green); }
+.ck-voucher__msg.is-ok { color: var(--green-text); }
 .ck-voucher__msg.is-err { color: var(--red-default); }
 
 .ck-divider { height: 1px; background: var(--graphite-300); margin-block: var(--sp-3); border: 0; }
@@ -3734,7 +3764,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
 .ck-sum__row[hidden] { display: none; }   /* display:flex would otherwise override [hidden] */
 /* DS cart pattern: saving label black, amount green */
-.ck-sum__row.is-discount span:last-child { color: var(--green); font-weight: 700; }
+.ck-sum__row.is-discount span:last-child { color: var(--green-text); font-weight: 700; }
 
 /* ---- Sale & savings ------------------------------------------------------
    DS language: metzler-rot badge marks the sale (red is reserved for sale
@@ -3753,11 +3783,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
 .ck-save__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ck-save__main { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
-.ck-save__main strong { color: var(--green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-save__main strong { color: var(--green-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-save__sub { font-size: var(--text-caption); color: var(--text-muted); }
-.ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green); }
+.ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green-text); }
 .ck-stickybar__save:empty { display: none; }
-.ck-sum__free { color: var(--green); font-weight: 700; }
+.ck-sum__free { color: var(--green-text); font-weight: 700; }
 
 /* full-bleed tinted total band */
 .ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
@@ -3769,7 +3799,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 8px; }
 .ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ck-total__line .ck-sum__free { color: var(--green); }
+.ck-total__line .ck-sum__free { color: var(--green-text); }
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 /* "oder" separator between the two checkout CTAs */
@@ -3860,7 +3890,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-mini__cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none;
   font-size: var(--text-caption); font-weight: 600; color: var(--graphite-700); cursor: pointer; }
-.ck-mini__cfg-toggle svg { width: 14px; height: 14px; transition: transform .2s ease; }
+.ck-mini__cfg-toggle svg { width: 14px; height: 14px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
 .ck-mini__cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .ck-mini__cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
 .ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
@@ -3926,7 +3956,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
   .ck-item__main { display: flex; flex-direction: column; gap: var(--sp-3); }
-  .ck-item__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .ck-item__head { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
 }
 
@@ -3941,8 +3971,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-item__media { width: 64px; height: 64px; grid-column: 1; grid-row: 1; }
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
-  .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
+  .ck-price { min-width: 0; }
   .ck-item__controls { margin-top: 0; }
   /* compact entry: tighter rhythm, 16px name, the configuration toggle stays on the controls row with a
      short label ("Konfiguration"; full label kept as aria-label) — saves a full row per configured item */
@@ -3960,11 +3991,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   /* let the total label + amount stack instead of forcing a min-width overflow
      on very narrow screens (the full-bleed band otherwise can't shrink) */
   .ck-total__main { flex-wrap: wrap; row-gap: var(--sp-1); }
-}
-/* very small phones: Menge can't share the row — wrap it under the toggle, left-aligned (not stranded right) */
-@media (max-width: 359px) {
-  .ck-cfg-toggle { flex-basis: 100%; }                /* toggle takes row 1 so Menge + its icons stay together on row 2 */
-  .ck-cfg-toggle + .ck-item__menge { margin-left: 0; }
 }
 
 /* Touch devices: grow the icon-only controls to a comfortable ~44px tap target
@@ -3994,12 +4020,27 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-undo { animation: none; }
   .ck-undo.is-closing { transition: none; }
   .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
-  .ck-cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty, .ck-voucher__panel, .ck-voucher__inner, .ck-voucher__inner > * { transition: none !important; }
+  .ck-cfg-toggle svg, .ck-mini__cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty, .ck-voucher__panel, .ck-voucher__inner, .ck-voucher__inner > * { transition: none !important; }
 }
 
 /* screen-reader-only text (spoken "statt" before struck prices, "Fehler:" prefixes, live region) */
 .ck-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* (kept last so it overrides the ≥561px entry grid placement above) */
+/* Entry too narrow for name + price side by side (e.g. 1024px laptop next to the summary): the price column moves
+   under the name and everything spans the full width, instead of squeezing the details into a strip. */
+@container ckmain (max-width: 33rem) {
+  .ck-item__main > *, .ck-item__main > .ck-item__head > .ck-item__name,
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 1 / -1; grid-row: auto; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; max-width: 20rem; }   /* icons + prices share one right edge */
+}
+
+/* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
+   drawer (zero specificity via :where, so component-specific focus styles still win). The quantity fields used
+   outline:none with no replacement — they now get an inset ring. */
+:where(.ck-main, .ck-drawer, .ck-stickybar) :where(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ck-qty input:focus-visible, .ck-xqty input:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
 </style>
 <!-- Prototype variant switch – append ?flow=b (v2) or ?flow=c (v3) to load an alternative
      color-selection flow. Default (no param) renders v1 exactly as-is. Runs in <head> so the
@@ -4280,7 +4321,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
           <!-- Items -->
           <div class="ck-items" id="ckItems">
-            <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count"><strong id="ckCount">6 Artikel</strong><span aria-hidden="true"> · </span><span id="ckPos">5 Positionen</span></span></div>
+            <div class="ck-items__head"><h2 class="ck-items__title">Artikel</h2><span class="ck-items__count"><strong id="ckCount">6 Artikel</strong><span aria-hidden="true"> · </span><span id="ckPos">5 Positionen</span></span></div>
 
             <!-- Item 5 — Briefkasten-Anlage mit Video & Paketbox (Kombiprodukt: 2 Kategorien) -->
             <article class="ck-item" data-price="1290.00" data-qty="1" data-cat="briefkasten sprechanlage" data-sku="22990-AN" data-ship="2026-11-30/2026-12-02" data-ship-note="Anfertigung">
@@ -4289,18 +4330,19 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <div class="ck-item__head">
                   <h3 class="ck-item__name"><a href="index.html">Briefkastenanlage mit Paketbox &amp; Video</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>1.290,00 €</span>
-                    <span class="ck-item__unit">1.290,00 € / Stück</span>
+                    <!-- actions on this product: top of the right column, level with the name (DS cart page) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis</dt><dd><span class="ck-item__unit">1.290,00 €</span><span class="ck-price__note">inkl. Zubehör 100,00 €</span></dd></div><div class="ck-price__row"><dt>Menge</dt><dd class="ck-item__menge">1</dd></div><div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>1.290,00 €</span></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Aufputz</p>
-                <div class="ck-specs">
-                  <span class="ck-chip"><span class="ck-chip__sw" style="background:#383e42"></span>Anthrazit RAL 7016</span>
+                <!-- data in named sections: Ausführung → Gravur → Artikeldaten (sections without data are left out) -->
+                <div class="ck-data">
+                  <section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Farbe</dt><dd>Anthrazit RAL 7016</dd></div></dl></section>
+                  <section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">22990-AN</dd></div><div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl></section>
                 </div>
                 <!-- engraving left empty in the configurator (optional step) → say what arrives, offer the fix -->
-                <div class="ck-engrave-note" role="status"><span class="ck-engrave-note__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><p>Ohne Gravur – Ihr Namensschild wird leer geliefert. <a href="index.html">Gravur hinzufügen</a></p></div>
-                <div class="ck-item__info"><dl class="ck-facts"><div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>22990-AN</dd></div><div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl><p class="ck-item__ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Versand 30.11.–2.12. · Anfertigung</span></p></div>
-                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22990-AN" aria-label="Konfiguration ansehen">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
+                <div class="ck-engrave-note"><span class="ck-engrave-note__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M12 16v-4M12 8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span><p>Ohne Gravur – Ihr Namensschild wird leer geliefert. <a href="index.html">Gravur hinzufügen</a></p></div>
+                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22990-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                 <div class="ck-cfg" id="ckCfg-22990-AN" hidden><div class="ck-cfg__ref">Art.-Nr. <strong>22990-AN</strong></div><div class="ck-cfg__row ck-cfg__row--base"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkastenanlage mit Paketbox &amp; Video (Grundgerät)</span><span class="ck-cfg__p">1.190,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Standfuß Edelstahl</span><span class="ck-cfg__p">100,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Farbe: Anthrazit RAL 7016</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__foot"><span>Preis wie konfiguriert</span><span>1.290,00 €</span></div></div>
               </div>
             </article>
@@ -4312,17 +4354,18 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <div class="ck-item__head">
                   <h3 class="ck-item__name"><a href="index.html">VDM10 2.0 Video-Türsprechanlage | Colson</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>699,00 €</span>
-                    <span class="ck-item__unit">699,00 € / Stück</span>
+                    <!-- actions on this product: top of the right column, level with the name (DS cart page) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis</dt><dd><span class="ck-item__unit">699,00 €</span><span class="ck-price__note">inkl. Zubehör 50,00 €</span></dd></div><div class="ck-price__row"><dt>Menge</dt><dd class="ck-item__menge">1</dd></div><div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>699,00 €</span></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">2-Draht-BUS · 1 Klingeltaster</p>
-                <div class="ck-specs">
-                  <span class="ck-chip"><span class="ck-chip__sw" style="background:#383e42"></span>Anthrazit RAL 7016</span>
-                  <span class="ck-chip ck-chip--engrave"><span class="ck-engrave-label">Gravur</span><span class="ck-engrave-text">Familie Weber</span></span>
+                <!-- data in named sections: Ausführung → Gravur → Artikeldaten (sections without data are left out) -->
+                <div class="ck-data">
+                  <section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Farbe</dt><dd>Anthrazit RAL 7016</dd></div></dl></section>
+                  <section class="ck-sec"><h4 class="ck-sec__title">Gravur</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Namensschild</dt><dd><span class="ck-attrs__engraved">„Familie Weber“</span></dd></div><div class="ck-attrs__row"><dt>Schriftgröße</dt><dd>14,6</dd></div><div class="ck-attrs__row"><dt>Schriftart</dt><dd>Schriftart 7</dd></div></dl></section>
+                  <section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">31101-AN</dd></div><div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl></section>
                 </div>
-                <div class="ck-item__info"><dl class="ck-facts"><div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>31101-AN</dd></div><div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl><p class="ck-item__ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Versand 1.–3.12. · Gravur</span></p></div>
-                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31101-AN" aria-label="Konfiguration ansehen">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
+                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31101-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                 <div class="ck-cfg" id="ckCfg-31101-AN" hidden><div class="ck-cfg__ref">Art.-Nr. <strong>31101-AN</strong></div><div class="ck-cfg__row ck-cfg__row--base"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">VDM10 2.0 Video-Türsprechanlage (Grundgerät)</span><span class="ck-cfg__p">649,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Aufputz-Montagerahmen</span><span class="ck-cfg__p">25,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Netzteil 24 V</span><span class="ck-cfg__p">25,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Farbe: Anthrazit RAL 7016</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Gravur: „Familie Weber“</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__foot"><span>Preis wie konfiguriert</span><span>699,00 €</span></div></div>
               </div>
             </article>
@@ -4334,14 +4377,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <div class="ck-item__head">
                   <h3 class="ck-item__name"><a href="index.html">Innenstation Ultra | 10″ Touchscreen | LAN PoE</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>349,00 €</span>
-                    <span class="ck-item__unit">349,00 € / Stück</span>
+                    <!-- actions on this product: top of the right column, level with the name (DS cart page) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis</dt><dd><span class="ck-item__unit">349,00 €</span><span class="ck-price__note">inkl. Zubehör 20,00 €</span></dd></div><div class="ck-price__row"><dt>Menge</dt><dd class="ck-item__menge">1</dd></div><div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>349,00 €</span></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Wandmontage</p>
-                <div class="ck-specs"><span class="ck-chip"><span class="ck-chip__sw" style="background:#1a1a1a"></span>Schwarz</span></div>
-                <div class="ck-item__info"><dl class="ck-facts"><div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>39510-SW</dd></div><div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl><p class="ck-item__ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Versand 27.–28.11.</span></p></div>
-                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-39510-SW" aria-label="Konfiguration ansehen">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
+                <!-- data in named sections: Ausführung → Gravur → Artikeldaten (sections without data are left out) -->
+                <div class="ck-data">
+                  <section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Farbe</dt><dd>Schwarz</dd></div></dl></section>
+                  <section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">39510-SW</dd></div><div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl></section>
+                </div>
+                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-39510-SW" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                 <div class="ck-cfg" id="ckCfg-39510-SW" hidden><div class="ck-cfg__ref">Art.-Nr. <strong>39510-SW</strong></div><div class="ck-cfg__row ck-cfg__row--base"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Innenstation Ultra 10″ (Grundgerät)</span><span class="ck-cfg__p">329,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Wandhalterung</span><span class="ck-cfg__p">20,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Farbe: Schwarz</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__foot"><span>Preis wie konfiguriert</span><span>349,00 €</span></div></div>
               </div>
             </article>
@@ -4353,15 +4399,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <div class="ck-item__head">
                   <h3 class="ck-item__name"><a href="index.html">Briefkasten Lepo | ohne Gravur</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>378,00 €</span>
-                    <span class="ck-item__was">418,00 €</span>
-                    <span class="ck-item__unit">189,00 € / Stück</span>
+                    <!-- actions on this product: top of the right column, level with the name (DS cart page) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis</dt><dd class="ck-item__unit">189,00 €</dd></div><div class="ck-price__row"><dt>Menge</dt><dd class="ck-item__menge">2</dd></div><div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>378,00 €</span><span class="ck-item__was">418,00 €</span></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Aufputz</p>
-                <div class="ck-specs"><span class="ck-chip"><span class="ck-chip__sw" style="background:#383e42"></span>Anthrazit RAL 7016</span></div>
-                <div class="ck-item__info"><dl class="ck-facts"><div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>22140-AN</dd></div><div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl><p class="ck-item__ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Versand 27.–28.11.</span></p></div>
-                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22140-AN" aria-label="Konfiguration ansehen">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__menge">Menge: 2</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
+                <!-- data in named sections: Ausführung → Gravur → Artikeldaten (sections without data are left out) -->
+                <div class="ck-data">
+                  <section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Farbe</dt><dd>Anthrazit RAL 7016</dd></div></dl></section>
+                  <section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">22140-AN</dd></div><div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl></section>
+                </div>
+                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22140-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                 <div class="ck-cfg" id="ckCfg-22140-AN" hidden><div class="ck-cfg__ref">Art.-Nr. <strong>22140-AN</strong></div><div class="ck-cfg__row ck-cfg__row--base"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkasten Lepo</span><span class="ck-cfg__p">189,00 € <del>209,00 €</del></span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Montage: Aufputz</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Ohne Gravur</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__foot"><span>Preis wie konfiguriert <small>pro Stück</small></span><span>189,00 €</span></div></div>
               </div>
             </article>
@@ -4374,13 +4422,16 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <div class="ck-item__head">
                   <h3 class="ck-item__name"><a href="index.html">Video-Türstation | Gesichtserkennung | Mehrfamilien</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>899,00 €</span>
-                    <span class="ck-item__unit">899,00 € / Stück</span>
+                    <!-- actions on this product: top of the right column, level with the name (DS cart page) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis</dt><dd><span class="ck-item__unit">899,00 €</span><span class="ck-price__note">inkl. Zubehör 50,00 €</span></dd></div><div class="ck-price__row"><dt>Menge</dt><dd class="ck-item__menge">1</dd></div><div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>899,00 €</span></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">IP-System · Gesichtserkennung</p>
-                <div class="ck-item__info"><dl class="ck-facts"><div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>31180-FR</dd></div><div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl><p class="ck-item__ship"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Versand 27.–28.11.</span></p></div>
-                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31180-FR" aria-label="Konfiguration ansehen">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__menge">Menge: 1</span><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern" title="Ändern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button></div></div>
+                <!-- data in named sections: Ausführung → Gravur → Artikeldaten (sections without data are left out) -->
+                <div class="ck-data">
+                  <section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs"><div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">31180-FR</dd></div><div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">Metzler</a></dd></div></dl></section>
+                </div>
+                <div class="ck-item__controls"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31180-FR" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
                 <div class="ck-cfg" id="ckCfg-31180-FR" hidden><div class="ck-cfg__ref">Art.-Nr. <strong>31180-FR</strong></div><div class="ck-cfg__row ck-cfg__row--base"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Video-Türstation Mehrfamilien (Grundgerät)</span><span class="ck-cfg__p">849,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">RFID-Kartenleser</span><span class="ck-cfg__p">50,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">System: IP</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__foot"><span>Preis wie konfiguriert</span><span>899,00 €</span></div></div>
               </div>
             </article>
@@ -4433,7 +4484,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
               </div>
               <div class="ck-total__lines">
                 <div class="ck-total__line"><span>Versandkosten</span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
-                <div class="ck-total__line"><span>Versand voraussichtlich</span><span id="ckShipWin">1.–3.12.</span></div>
                 <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
               </div>
               <!-- Savings callout — filled/hidden by recalc() in cart.js -->
@@ -4952,7 +5002,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // Icon buttons for the item controls (edit / delete)
-  var ICON_TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
   var ICON_EDIT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 
@@ -4961,7 +5010,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   // so the strip's leave/enter choreography can run instead of an instant swap).
   function recalc(skipXsell) {
     var items = $$('#ckItems .ck-item');
-    var sub = 0, wasSub = 0, units = 0, latest = null;
+    var sub = 0, wasSub = 0, units = 0;
     items.forEach(function (it) {
       var price = parseFloat(it.dataset.price);
       var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
@@ -4974,10 +5023,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
       decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
-      if (unitEl) unitEl.hidden = qty < 2;               // unit price only when it differs from the line price
-      var win = shipRange(it.dataset.ship), shipEl = $('.ck-item__ship span', it);
-      if (shipEl) shipEl.textContent = 'Versand ' + fmtRange(win[0], win[1]) + (it.dataset.shipNote ? ' · ' + it.dataset.shipNote : '');
-      if (!latest || win[1] > latest[1]) latest = win;   // the order ships when its last item is ready
+      if (unitEl) unitEl.textContent = euro(price);      // Stückpreis = one unit as configured — always shown next to the total
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -4990,7 +5036,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
     // summary — sale and voucher as separate rows
     set('#ckSub', euro(sub));               // = sum of the line prices shown in the list
-    set('#ckShipWin', latest ? fmtRange(latest[0], latest[1]) : '–');
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(total));
@@ -5025,18 +5070,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
-
-  // Ship window "YYYY-MM-DD/YYYY-MM-DD" (data-ship) → "27.–28.11." / "30.11.–2.12."
-  var DEFAULT_SHIP = '2026-11-27/2026-11-28';         // demo: in-stock items
-  function shipRange(s) {
-    var p = (s || DEFAULT_SHIP).split('/');
-    return [new Date(p[0] + 'T00:00:00'), new Date((p[1] || p[0]) + 'T00:00:00')];
-  }
-  function fmtRange(a, b) {
-    var d = function (x, withMonth) { return x.getDate() + '.' + (withMonth ? (x.getMonth() + 1) + '.' : ''); };
-    if (a.getTime() === b.getTime()) return d(a, true);
-    return d(a, a.getMonth() !== b.getMonth()) + '–' + d(b, true);
-  }
 
   // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
   function discountRow(sel, amount, label) {
@@ -5074,7 +5107,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     var itemName = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
     if (input && dec && inc) {
       // "−" at 1 removes the line (with undo) instead of being disabled; its name says so
-      var label = function (q) { dec.setAttribute('aria-label', q <= 1 ? itemName + ' entfernen' : 'Menge verringern'); };
+      var label = function (q) { dec.setAttribute('aria-label', q <= 1 ? itemName + ' entfernen' : 'Menge verringern: ' + itemName); };
+      inc.setAttribute('aria-label', 'Menge erhöhen: ' + itemName);   // unique names (WCAG 2.4.6) — several steppers per page
+      input.setAttribute('aria-label', 'Menge: ' + itemName);
       var sync = function () {
         var q = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
         input.value = q; it.dataset.qty = q;
@@ -5164,6 +5199,42 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   }
 
   // "Konfiguration ansehen" — one delegated handler for all configured items
+  // Smooth disclosure for "Konfiguration ansehen" (cart lines + drawer rows). Animates the panel's real height,
+  // its padding and the parent's row gap, so the content below glides instead of jumping. [hidden] stays the
+  // closed state (not tabbable, correct for screen readers); a click mid-animation reverses from where it is.
+  var DISCLOSE_MS = 280, DISCLOSE_EASE = 'cubic-bezier(.4,0,.2,1)';
+  function disclose(panel, open, done) {
+    var running = panel._anim;
+    var from = running ? { height: panel.offsetHeight + 'px', opacity: getComputedStyle(panel).opacity } : null;
+    if (running) { running.onfinish = null; running.cancel(); clearTimeout(panel._animT); panel._anim = null; }
+    var calm = !panel.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    panel.hidden = false;
+    if (calm) { panel.hidden = !open; if (done) done(); return; }
+    var gapHost = panel.parentElement;
+    if (getComputedStyle(gapHost).display === 'contents') gapHost = gapHost.parentElement;   // phone layout
+    var gap = parseFloat(getComputedStyle(gapHost).rowGap) || 0;
+    var cs = getComputedStyle(panel);
+    var shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px',
+                 marginTop: -gap + 'px', opacity: 0 };
+    var full = { height: panel.offsetHeight + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom,
+                 borderTopWidth: cs.borderTopWidth, borderBottomWidth: cs.borderBottomWidth, marginTop: '0px', opacity: 1 };
+    var start = open ? shut : full, end = open ? full : shut;
+    if (from) { start = Object.assign({}, start, from); }
+    panel.style.overflow = 'hidden';
+    panel.style.boxSizing = 'border-box';
+    var a = panel.animate([start, end], { duration: DISCLOSE_MS, easing: DISCLOSE_EASE });
+    var finished = false;
+    var finish = function () {                       // idempotent: onfinish, or the safety timer if the browser throttles animations
+      if (finished) return; finished = true;
+      clearTimeout(panel._animT); a.onfinish = null; a.cancel(); panel._anim = null;
+      panel.style.overflow = ''; panel.style.boxSizing = '';
+      if (!open) panel.hidden = true;
+      if (done) done();
+    };
+    panel._anim = a;
+    a.onfinish = finish;
+    panel._animT = setTimeout(finish, DISCLOSE_MS + 120);
+  }
   function bindConfigToggles() {
     var list = $('#ckItems'); if (!list) return;
     list.addEventListener('click', function (e) {
@@ -5171,7 +5242,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.hidden = !open;
+      disclose(panel, open);
     });
   }
   function bindItems() {
@@ -5403,10 +5474,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
   // Inner markup for a real cart line item created from an accessory.
   function itemMarkup(name, price, img, qty, sku, attrs, maker) {
-    // variant attributes "Länge: 3 m; Farbe: Weiß" → labelled chips
-    var chips = (attrs || '').split(';').map(function (a) {
-      var i = a.indexOf(':'); if (i < 0) return '';
-      return '<span class="ck-chip"><span class="ck-chip__k">' + a.slice(0, i).trim() + '</span> ' + a.slice(i + 1).trim() + '</span>';
+    // variant attributes "Länge: 3 m; Farbe: Weiß" → one row each (field | value), same list as configured lines
+    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a, n) {
+      var i = a.indexOf(':');
+      return '<div class="ck-attrs__row"><dt>' + a.slice(0, i).trim() + '</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
     }).join('');
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
     var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -5416,25 +5487,26 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
           '<div class="ck-item__pricebox">' +
-            '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span>' +
-            '<span class="ck-item__unit">' + euro(price) + ' / Stück</span>' +
-          '</div>' +
+            '<div class="ck-links">' +                       // actions on this product: top of the right column
+              '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
+            '</div>' +
+            '<dl class="ck-price">' +                        // Stückpreis × Menge = Gesamtpreis, top to bottom
+            '<div class="ck-price__row"><dt>Stückpreis</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
+            '<div class="ck-price__row"><dt>Menge</dt><dd>' +
+              '<div class="ck-qty" data-qty>' +             // accessories are non-configurable → keep the stepper
+                '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
+                '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
+                '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
+              '</div></dd></div>' +
+            '<div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>' + euro(price * qty) + '</span></dd></div>' +
+          '</dl></div>' +
         '</div>' +
-        '<p class="ck-item__meta">Zubehör</p>' +
-        (chips ? '<div class="ck-specs">' + chips + '</div>' : '') +
-        '<div class="ck-item__info"><dl class="ck-facts">' +
-          '<div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>' + (sku || '–') + '</dd></div>' +
-          '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +   // always, as on the live cart
-        '</dl><p class="ck-item__ship">' + ICON_TRUCK + '<span></span></p></div>' +
-        '<div class="ck-item__controls">' +
-          '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
-            '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
-            '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
-            '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
-          '</div>' +
-          '<div class="ck-links">' +
-            '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
-          '</div>' +
+        '<div class="ck-data">' +                          // named sections, same as configured lines
+          (rows ? '<section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs">' + rows + '</dl></section>' : '') +
+          '<section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs">' +
+            '<div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">' + (sku || '–') + '</dd></div>' +
+            '<div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +
+          '</dl></section>' +
         '</div>' +
       '</div>';
   }
@@ -5491,8 +5563,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     });
     // initialise each quantity stepper (group label + −/+ disabled state)
     $$('.ck-xqty', scope).forEach(function (wrap) {
+      var cardName = ((wrap.closest('.ck-xcard') || {}).dataset || {}).name || '';
       wrap.setAttribute('role', 'group');
-      wrap.setAttribute('aria-label', 'Menge');
+      wrap.setAttribute('aria-label', cardName ? 'Menge: ' + cardName : 'Menge');   // the group names the product …
+      $$('[data-dec]', wrap).forEach(function (b) { b.setAttribute('aria-label', 'Menge verringern' + (cardName ? ': ' + cardName : '')); });
+      $$('[data-inc]', wrap).forEach(function (b) { b.setAttribute('aria-label', 'Menge erhöhen' + (cardName ? ': ' + cardName : '')); });   // … and so does each control
+      $$('input', wrap).forEach(function (i) { i.setAttribute('aria-label', 'Menge' + (cardName ? ': ' + cardName : '')); });
       clampXqty(wrap.closest('.ck-xcard'), false);
     });
   }
@@ -5706,8 +5782,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.hidden = !open;
-      updateMore();                                          // the list just grew or shrank
+      disclose(panel, open, updateMore);                     // scroll cue re-checked once the list has resized
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
     var headCart = $('#ckHeadCart');                         // header basket opens the same drawer

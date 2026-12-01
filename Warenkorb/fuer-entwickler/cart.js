@@ -16,7 +16,6 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // Icon buttons for the item controls (edit / delete)
-  var ICON_TRUCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 3h5l2 5v6h-7V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
   var ICON_EDIT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 
@@ -25,7 +24,7 @@
   // so the strip's leave/enter choreography can run instead of an instant swap).
   function recalc(skipXsell) {
     var items = $$('#ckItems .ck-item');
-    var sub = 0, wasSub = 0, units = 0, latest = null;
+    var sub = 0, wasSub = 0, units = 0;
     items.forEach(function (it) {
       var price = parseFloat(it.dataset.price);
       var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
@@ -38,10 +37,7 @@
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
       decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
-      if (unitEl) unitEl.hidden = qty < 2;               // unit price only when it differs from the line price
-      var win = shipRange(it.dataset.ship), shipEl = $('.ck-item__ship span', it);
-      if (shipEl) shipEl.textContent = 'Versand ' + fmtRange(win[0], win[1]) + (it.dataset.shipNote ? ' · ' + it.dataset.shipNote : '');
-      if (!latest || win[1] > latest[1]) latest = win;   // the order ships when its last item is ready
+      if (unitEl) unitEl.textContent = euro(price);      // Stückpreis = one unit as configured — always shown next to the total
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -54,7 +50,6 @@
 
     // summary — sale and voucher as separate rows
     set('#ckSub', euro(sub));               // = sum of the line prices shown in the list
-    set('#ckShipWin', latest ? fmtRange(latest[0], latest[1]) : '–');
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(total));
@@ -89,18 +84,6 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
-
-  // Ship window "YYYY-MM-DD/YYYY-MM-DD" (data-ship) → "27.–28.11." / "30.11.–2.12."
-  var DEFAULT_SHIP = '2026-11-27/2026-11-28';         // demo: in-stock items
-  function shipRange(s) {
-    var p = (s || DEFAULT_SHIP).split('/');
-    return [new Date(p[0] + 'T00:00:00'), new Date((p[1] || p[0]) + 'T00:00:00')];
-  }
-  function fmtRange(a, b) {
-    var d = function (x, withMonth) { return x.getDate() + '.' + (withMonth ? (x.getMonth() + 1) + '.' : ''); };
-    if (a.getTime() === b.getTime()) return d(a, true);
-    return d(a, a.getMonth() !== b.getMonth()) + '–' + d(b, true);
-  }
 
   // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
   function discountRow(sel, amount, label) {
@@ -138,7 +121,9 @@
     var itemName = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
     if (input && dec && inc) {
       // "−" at 1 removes the line (with undo) instead of being disabled; its name says so
-      var label = function (q) { dec.setAttribute('aria-label', q <= 1 ? itemName + ' entfernen' : 'Menge verringern'); };
+      var label = function (q) { dec.setAttribute('aria-label', q <= 1 ? itemName + ' entfernen' : 'Menge verringern: ' + itemName); };
+      inc.setAttribute('aria-label', 'Menge erhöhen: ' + itemName);   // unique names (WCAG 2.4.6) — several steppers per page
+      input.setAttribute('aria-label', 'Menge: ' + itemName);
       var sync = function () {
         var q = Math.max(1, Math.min(99, parseInt(input.value, 10) || 1));
         input.value = q; it.dataset.qty = q;
@@ -228,6 +213,42 @@
   }
 
   // "Konfiguration ansehen" — one delegated handler for all configured items
+  // Smooth disclosure for "Konfiguration ansehen" (cart lines + drawer rows). Animates the panel's real height,
+  // its padding and the parent's row gap, so the content below glides instead of jumping. [hidden] stays the
+  // closed state (not tabbable, correct for screen readers); a click mid-animation reverses from where it is.
+  var DISCLOSE_MS = 280, DISCLOSE_EASE = 'cubic-bezier(.4,0,.2,1)';
+  function disclose(panel, open, done) {
+    var running = panel._anim;
+    var from = running ? { height: panel.offsetHeight + 'px', opacity: getComputedStyle(panel).opacity } : null;
+    if (running) { running.onfinish = null; running.cancel(); clearTimeout(panel._animT); panel._anim = null; }
+    var calm = !panel.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    panel.hidden = false;
+    if (calm) { panel.hidden = !open; if (done) done(); return; }
+    var gapHost = panel.parentElement;
+    if (getComputedStyle(gapHost).display === 'contents') gapHost = gapHost.parentElement;   // phone layout
+    var gap = parseFloat(getComputedStyle(gapHost).rowGap) || 0;
+    var cs = getComputedStyle(panel);
+    var shut = { height: '0px', paddingTop: '0px', paddingBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px',
+                 marginTop: -gap + 'px', opacity: 0 };
+    var full = { height: panel.offsetHeight + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom,
+                 borderTopWidth: cs.borderTopWidth, borderBottomWidth: cs.borderBottomWidth, marginTop: '0px', opacity: 1 };
+    var start = open ? shut : full, end = open ? full : shut;
+    if (from) { start = Object.assign({}, start, from); }
+    panel.style.overflow = 'hidden';
+    panel.style.boxSizing = 'border-box';
+    var a = panel.animate([start, end], { duration: DISCLOSE_MS, easing: DISCLOSE_EASE });
+    var finished = false;
+    var finish = function () {                       // idempotent: onfinish, or the safety timer if the browser throttles animations
+      if (finished) return; finished = true;
+      clearTimeout(panel._animT); a.onfinish = null; a.cancel(); panel._anim = null;
+      panel.style.overflow = ''; panel.style.boxSizing = '';
+      if (!open) panel.hidden = true;
+      if (done) done();
+    };
+    panel._anim = a;
+    a.onfinish = finish;
+    panel._animT = setTimeout(finish, DISCLOSE_MS + 120);
+  }
   function bindConfigToggles() {
     var list = $('#ckItems'); if (!list) return;
     list.addEventListener('click', function (e) {
@@ -235,7 +256,7 @@
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.hidden = !open;
+      disclose(panel, open);
     });
   }
   function bindItems() {
@@ -467,10 +488,10 @@
 
   // Inner markup for a real cart line item created from an accessory.
   function itemMarkup(name, price, img, qty, sku, attrs, maker) {
-    // variant attributes "Länge: 3 m; Farbe: Weiß" → labelled chips
-    var chips = (attrs || '').split(';').map(function (a) {
-      var i = a.indexOf(':'); if (i < 0) return '';
-      return '<span class="ck-chip"><span class="ck-chip__k">' + a.slice(0, i).trim() + '</span> ' + a.slice(i + 1).trim() + '</span>';
+    // variant attributes "Länge: 3 m; Farbe: Weiß" → one row each (field | value), same list as configured lines
+    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a, n) {
+      var i = a.indexOf(':');
+      return '<div class="ck-attrs__row"><dt>' + a.slice(0, i).trim() + '</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
     }).join('');
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
     var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -480,25 +501,26 @@
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
           '<div class="ck-item__pricebox">' +
-            '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span>' +
-            '<span class="ck-item__unit">' + euro(price) + ' / Stück</span>' +
-          '</div>' +
+            '<div class="ck-links">' +                       // actions on this product: top of the right column
+              '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
+            '</div>' +
+            '<dl class="ck-price">' +                        // Stückpreis × Menge = Gesamtpreis, top to bottom
+            '<div class="ck-price__row"><dt>Stückpreis</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
+            '<div class="ck-price__row"><dt>Menge</dt><dd>' +
+              '<div class="ck-qty" data-qty>' +             // accessories are non-configurable → keep the stepper
+                '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
+                '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
+                '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
+              '</div></dd></div>' +
+            '<div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>' + euro(price * qty) + '</span></dd></div>' +
+          '</dl></div>' +
         '</div>' +
-        '<p class="ck-item__meta">Zubehör</p>' +
-        (chips ? '<div class="ck-specs">' + chips + '</div>' : '') +
-        '<div class="ck-item__info"><dl class="ck-facts">' +
-          '<div class="ck-facts__i"><dt>Art.-Nr.</dt><dd>' + (sku || '–') + '</dd></div>' +
-          '<div class="ck-facts__i"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +   // always, as on the live cart
-        '</dl><p class="ck-item__ship">' + ICON_TRUCK + '<span></span></p></div>' +
-        '<div class="ck-item__controls">' +
-          '<div class="ck-qty" data-qty>' +               // accessories are non-configurable → keep the stepper
-            '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
-            '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
-            '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
-          '</div>' +
-          '<div class="ck-links">' +
-            '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
-          '</div>' +
+        '<div class="ck-data">' +                          // named sections, same as configured lines
+          (rows ? '<section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs">' + rows + '</dl></section>' : '') +
+          '<section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs">' +
+            '<div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">' + (sku || '–') + '</dd></div>' +
+            '<div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +
+          '</dl></section>' +
         '</div>' +
       '</div>';
   }
@@ -555,8 +577,12 @@
     });
     // initialise each quantity stepper (group label + −/+ disabled state)
     $$('.ck-xqty', scope).forEach(function (wrap) {
+      var cardName = ((wrap.closest('.ck-xcard') || {}).dataset || {}).name || '';
       wrap.setAttribute('role', 'group');
-      wrap.setAttribute('aria-label', 'Menge');
+      wrap.setAttribute('aria-label', cardName ? 'Menge: ' + cardName : 'Menge');   // the group names the product …
+      $$('[data-dec]', wrap).forEach(function (b) { b.setAttribute('aria-label', 'Menge verringern' + (cardName ? ': ' + cardName : '')); });
+      $$('[data-inc]', wrap).forEach(function (b) { b.setAttribute('aria-label', 'Menge erhöhen' + (cardName ? ': ' + cardName : '')); });   // … and so does each control
+      $$('input', wrap).forEach(function (i) { i.setAttribute('aria-label', 'Menge' + (cardName ? ': ' + cardName : '')); });
       clampXqty(wrap.closest('.ck-xcard'), false);
     });
   }
@@ -770,8 +796,7 @@
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
       var open = btn.getAttribute('aria-expanded') !== 'true';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      panel.hidden = !open;
-      updateMore();                                          // the list just grew or shrank
+      disclose(panel, open, updateMore);                     // scroll cue re-checked once the list has resized
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
     var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
