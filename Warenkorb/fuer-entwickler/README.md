@@ -262,3 +262,15 @@ live; die komfortable Regelpflege (§5) folgt als zweiter Schritt.
 > Produktiv-Plugin – er definiert Logik, Datenverträge und UI, die dieses Plugin nachbildet.
 > Hook-/Klassennamen oben sind idiomatisch für JTL-Shop 5 und beim Bau gegen die
 > installierte Shop-Version zu verifizieren.
+
+## Kasse – Schritt 3 „Prüfen“ (Prototyp `Warenkorb/pruefen.html`)
+
+Eigenständige Prototyp-Seite (keine echte Bestellung; „Zur Kasse“ im Warenkorb verlinkt dorthin). Grundlage: Audit der Live-Seite vom 01.12.2026.
+
+- **Reduzierter Kassen-Header/-Footer:** „Zurück zum Warenkorb“, Logo, „Sichere SSL-Verbindung“; unten nur Rechtslinks – keine Shop-Navigation.
+- **DS-Stepper** (Adresse ✓ · Zahlungsart ✓ · Prüfen aktuell); erledigte Schritte sind Buttons und öffnen den jeweiligen Abschnitt zum Bearbeiten. Mobil nur das Label des aktuellen Schritts.
+- **Reihenfolge = Denkreihenfolge:** 1 Ihre Artikel (Bild, Konfiguration kurz, Art.-Nr., Menge × Stückpreis, Gesamtpreis, Streichpreis; Hinweis „Ohne Gravur“) → 2 Lieferung (Adresse, Versand, voraussichtliches Lieferdatum, Rechnungsadresse „Wie Lieferadresse“) → 3 Zahlung (Zahlart + „So geht es weiter“) → Bestellübersicht rechts (sticky): Zwischensumme, Versand, **Gesamtsumme**, USt., Ersparnis, Rechtstext (AGB, Widerruf, Datenschutz, Gewährleistung als aufklappbarer Hinweis), Button, Vertrauen.
+- **Bearbeiten ohne Seitenwechsel:** Lieferung und Zahlung werden inline bearbeitet (DS-Floating-Labels), Fehler direkt am Feld (`aria-invalid`, „Fehler:“ nur für Screenreader), Eingaben bleiben erhalten, Fokus auf das erste fehlerhafte Feld; „Gespeichert“-Rückmeldung. Artikel: „Im Warenkorb ändern“.
+- **Bestell-Button** „Jetzt zahlungspflichtig bestellen“ (§ 312j BGB): volle Breite, Text bricht um statt abgeschnitten zu werden; nach dem Klick gesperrt (`aria-disabled`, `aria-busy`, Spinner „Bestellung wird übermittelt …“) → keine Doppelbestellung; Erfolg = Bestätigungsseite (Bestellnummer, Zahlart, 3 nächste Schritte je Zahlart); Fehler (Demo: `pruefen.html?fehler=1`) = DS-Fehlerhinweis über dem Button, Fokus darauf, erneut versuchbar.
+- **Mobil:** eine Spalte in derselben Reihenfolge; Sticky-Leiste (Gesamtsumme + Button) erst, wenn die Artikel gesehen wurden und der Haupt-Button nicht im Bild ist.
+- **Rechtliches prüfen lassen:** Wortlaut Rechtstext, Gewährleistungs-Hinweis (EU-Pflichthinweis – ggf. prominenter nötig), Lieferzeiten je Zahlart.
