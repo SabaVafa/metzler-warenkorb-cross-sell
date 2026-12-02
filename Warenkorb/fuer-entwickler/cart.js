@@ -200,7 +200,7 @@
     note.innerHTML =
       '<p class="ck-undo__msg"><b></b> wurde entfernt.</p>' +
       '<button type="button" class="ck-undo__btn">Rückgängig</button>' +
-      '<button type="button" class="ck-undo__close" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<button type="button" class="ck-undo__close" aria-label="Hinweis schließen"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
       '<span class="ck-undo__timer" aria-hidden="true" style="animation-duration:' + UNDO_MS + 'ms"></span>';
     $('b', note).textContent = name;
     it.replaceWith(note);
@@ -513,8 +513,8 @@
       var i = a.indexOf(':');
       return '<div class="ck-live__row' + (n ? '' : ' ck-live__row--group') + '"><dt>' + a.slice(0, i).trim() + ':</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
     }).join('');
-    var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
-    var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    var stepSvgMinus = '<svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg>';
+    var stepSvgPlus  = '<svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg>';
     return '' +
       '<div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' +
       '<div class="ck-item__main">' +
@@ -582,8 +582,8 @@
   }
 
   // ---- Cross-sell add → accessible success state + open drawer -----------
-  var ICON_PLUS  = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>';
-  var ICON_CHECK = '<span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>';
+  var ICON_PLUS  = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span>';
+  var ICON_CHECK = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
 
   // Set button label/aria on freshly rendered cards (markup already carries the + icon).
   function decorateXadd(scope) {
