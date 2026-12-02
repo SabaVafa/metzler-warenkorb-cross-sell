@@ -108,9 +108,9 @@
     var hint = $('#ckFontHint'); if (!hint) return;
     var fonts = [];
     items.forEach(function (it) {
-      $$('.ck-attrs__row', it).forEach(function (r) {
+      $$('.ck-live__row', it).forEach(function (r) {
         var dt = $('dt', r), dd = $('dd', r);
-        if (dt && dd && dt.textContent.trim() === 'Schriftart' && fonts.indexOf(dd.textContent.trim()) < 0) fonts.push(dd.textContent.trim());
+        if (dt && dd && dt.textContent.replace(':', '').trim() === 'Schriftart' && fonts.indexOf(dd.textContent.trim()) < 0) fonts.push(dd.textContent.trim());
       });
     });
     hint.hidden = fonts.length < 2;
@@ -521,9 +521,9 @@
   // Inner markup for a real cart line item created from an accessory.
   function itemMarkup(name, price, img, qty, sku, attrs, maker) {
     // variant attributes "Länge: 3 m; Farbe: Weiß" → one row each (field | value), same list as configured lines
-    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a, n) {
+    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a) {
       var i = a.indexOf(':');
-      return '<div class="ck-attrs__row"><dt>' + a.slice(0, i).trim() + '</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
+      return '<div class="ck-live__row"><dt>' + a.slice(0, i).trim() + ':</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
     }).join('');
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
     var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -533,27 +533,25 @@
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
           '<div class="ck-item__pricebox">' +
-            '<div class="ck-links">' +                       // actions on this product: top of the right column
-              '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
-            '</div>' +
-            '<dl class="ck-price">' +                        // Stückpreis × Menge = Gesamtpreis, top to bottom
-            '<div class="ck-price__row"><dt>Stückpreis</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
-            '<div class="ck-price__row"><dt>Menge</dt><dd>' +
+            '<dl class="ck-price">' +                        // as on the live cart: Stückpreis + Anzahl
+            '<div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
+            '<div class="ck-price__row"><dt>Anzahl:</dt><dd>' +
               '<div class="ck-qty" data-qty>' +             // accessories are non-configurable → keep the stepper
                 '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
                 '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
                 '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
               '</div></dd></div>' +
-            '<div class="ck-price__row ck-price__row--total"><dt>Gesamtpreis</dt><dd><span class="ck-item__total" data-line>' + euro(price * qty) + '</span></dd></div>' +
           '</dl></div>' +
         '</div>' +
-        '<div class="ck-data">' +                          // named sections, same as configured lines
-          (rows ? '<section class="ck-sec"><h4 class="ck-sec__title">Ausführung</h4><dl class="ck-attrs">' + rows + '</dl></section>' : '') +
-          '<section class="ck-sec ck-sec--ref"><h4 class="ck-sec__title">Artikeldaten</h4><dl class="ck-attrs">' +
-            '<div class="ck-attrs__row"><dt>Artikelnummer</dt><dd class="ck-attrs__id">' + (sku || '–') + '</dd></div>' +
-            '<div class="ck-attrs__row"><dt>Hersteller</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div>' +
-          '</dl></section>' +
-        '</div>' +
+        '<dl class="ck-live">' +                           // entry data as on the live cart
+          '<div class="ck-live__ids"><div><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
+          '<div><dt>Hersteller:</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div></div>' + rows +
+        '</dl>' +
+        '<div class="ck-item__controls"><div class="ck-links">' +   // action row: remove only (nothing to configure)
+          '<button type="button" class="ck-remove" aria-label="Entfernen" title="Entfernen">' + ICON_TRASH + '</button>' +
+        '</div></div>' +
+        '<div class="ck-item__sum"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
+          '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></div>' +
       '</div>';
   }
 
