@@ -124,7 +124,7 @@
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
 
-.ck-item__main { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ck-item__main { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }   /* 16px between groups, list rows tight inside */
 .ck-item__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-5);
   margin: 0; padding: 0; border: 0; }
 .ck-item__name { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
@@ -133,8 +133,8 @@
    total sits in its own row at the bottom of the entry (.ck-item__sum: "Preis wie konfiguriert:" / "Zwischensumme:"). */
 .ck-item__pricebox { flex: none; }
 .ck-price dt, .ck-item__unit, .ck-item__total, .ck-item__was { white-space: nowrap; }
-.ck-price { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 12.5rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
-.ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); }
+.ck-price { display: flex; flex-direction: column; gap: 0; min-width: 12.5rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
+.ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding-block: 2px; }   /* = .ck-live__row rhythm (25px) */
 .ck-price dt { color: var(--graphite-700); }   /* same key/value rule as the specs: quiet label, strong value */
 .ck-price dd { margin: 0; color: var(--schwarz); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .ck-item__total { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
@@ -154,9 +154,11 @@
 .ck-live__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); padding-block: 2px; }
 .ck-live__row--group, .ck-live__row--pair { margin-top: 10px; }
 @media (min-width: 561px) { .ck-item__main { container: ckmain / inline-size; } }
-/* bottom row as on the live cart: "Preis wie konfiguriert:" (accessories: "Zwischensumme:") + the line total */
-.ck-item__sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4);
-  align-self: stretch; padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
+/* bottom row: "Konfiguration ansehen" (left) sits next to the price it explains — "Preis wie konfiguriert: 1.290,00 €"
+   (right; accessories "Zwischensumme:"); the breakdown opens under this row. Wraps on narrow phones. */
+.ck-item__sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-1);
+  align-self: stretch; padding-top: var(--sp-4); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
+.ck-item__sum-price { display: flex; align-items: baseline; gap: var(--sp-4); margin-left: auto; }
 .ck-item__sum-label { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 .ck-item__sum-val { display: flex; flex-direction: column; align-items: flex-end; }
 
@@ -179,7 +181,6 @@
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
-.ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-4); margin-top: var(--sp-1); flex-wrap: wrap; }   /* gap = minimum only: the actions are pushed right */
 
 /* "Konfiguration ansehen" — the controls row (edit/remove and Menge live in the price column).
    The breakdown adds up to the Stückpreis (base unit + paid add-ons + included choices). */
@@ -489,6 +490,9 @@
 .ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ck-total__line .ck-sum__free { color: var(--green-text); }
+/* "Versandkosten" links to the shipping terms (Zahlung & Versand) — kit text link: teal, regular, underlined */
+.ck-ship-link { color: var(--teal); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.ck-ship-link:hover { color: var(--teal-600); }
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 /* "oder" separator between the two checkout CTAs */
@@ -568,6 +572,7 @@
    full and green once free shipping is reached, so customers can follow the threshold */
 .ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
 .ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
+.ck-summary .ck-shipalert { margin-block: var(--sp-4); }   /* in the order summary: between voucher and Gesamtsumme */
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
@@ -575,6 +580,7 @@
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
 .ck-mini__main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ck-mini .ck-engrave-note p { font-size: var(--text-caption); }
 .ck-mini__name { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-mini__cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none;
@@ -585,7 +591,6 @@
 .ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); font-size: var(--text-caption); }
 .ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; padding-block: 6px; }
-.ck-mini .ck-engrave-note p { font-size: var(--text-caption); }
 .ck-mini__price { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-top: 4px; }
 .ck-mini__price > span:first-child { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-mini__price b { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -638,12 +643,18 @@
    price · old price · unit price) no longer leaves an empty gap under the product name.
    .ck-item__head becomes display:contents so name + price box join this grid. */
 @media (min-width: 561px) {
-  .ck-item__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); row-gap: var(--sp-3); align-items: start; }
+  .ck-item__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); row-gap: var(--sp-4); align-items: start; }
   .ck-item__head { display: contents; }
   .ck-item__main > * { grid-column: 1; }
   .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 1; }
-  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 2; grid-row: 1 / span 3; }
-  .ck-item__main > .ck-item__controls, .ck-item__main > .ck-cfg, .ck-item__main > .ck-item__sum { grid-column: 1 / -1; }
+  /* one row grid for both columns (subgrid): row 1 = name line ↔ Ändern | Entfernen, row 2 = specs ↔ Stückpreis / Anzahl,
+     so "Stückpreis" sits on the "Artikelnummer" line and "Anzahl" on "Hersteller"; a two-line name moves both columns */
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; align-content: start; }
+  /* centre the action buttons on the name's first line — derived from the type tokens, no magic numbers:
+     (name line − button height) / 2, name line = h4 × 1.3, button = body-sm × 1.3 + 2 × 8px padding */
+  .ck-item__pricebox > .ck-links { align-self: start; margin-block: calc((var(--text-h4) * 1.3 - (var(--text-body-sm) * 1.3 + 16px)) / 2); margin-inline: 0; }
+  .ck-item__pricebox > .ck-price { align-self: start; }
+  .ck-item__main > .ck-cfg, .ck-item__main > .ck-item__sum { grid-column: 1 / -1; }
 }
 
 /* Narrow two-column range (900–1023): the item column is only ~470px next to
@@ -652,7 +663,7 @@
 @media (min-width: 900px) and (max-width: 1023px) {
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
-  .ck-item__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-3); }   /* rows full width → one right edge */
+  .ck-item__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }   /* rows full width → one right edge */
   .ck-item__head { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
 }
@@ -671,14 +682,12 @@
   .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
   .ck-price { min-width: 0; }
-  .ck-item__controls { margin-top: 0; }
   /* compact entry: tighter rhythm, 16px name, the configuration toggle stays on the controls row with a
      short label ("Konfiguration"; full label kept as aria-label) — saves a full row per configured item */
   .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
   .ck-item__name { font-size: var(--text-body); }
   .ck-item__total { font-size: var(--text-body); }
   .ck-cfg-toggle__more { display: none; }
-  .ck-item__controls { column-gap: var(--sp-3); row-gap: var(--sp-1); }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
@@ -729,7 +738,8 @@
 @container ckmain (max-width: 33rem) {
   .ck-item__main > *, .ck-item__main > .ck-item__head > .ck-item__name,
   .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 1 / -1; grid-row: auto; }
-  .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; }   /* prices, action icons and line total share the entry's right edge */
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; display: block; }   /* stacked: no shared rows; prices, actions and line total share the entry's right edge */
+  .ck-item__pricebox > .ck-links { margin: -8px 0 var(--sp-2); }
 }
 
 /* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the

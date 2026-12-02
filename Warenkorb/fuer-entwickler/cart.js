@@ -37,7 +37,9 @@
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
       decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
-      if (unitEl) unitEl.textContent = euro(price);      // Stückpreis = one unit as configured — always shown next to the total
+      var base = it.dataset.base ? parseFloat(it.dataset.base) : price;
+      if (unitEl) unitEl.textContent = euro(base);       // Stückpreis = the product's own price (as live); paid extras are listed in
+                                                         // "Konfiguration ansehen", the line total is (Stückpreis + extras) × Anzahl
     });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
@@ -49,7 +51,6 @@
     var vat = total - total / (1 + VAT_RATE);
 
     // summary — sale and voucher as separate rows
-    set('#ckSub', euro(sub));               // = sum of the line prices shown in the list
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(total));
@@ -123,12 +124,14 @@
     if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
   }
 
+  // Free-shipping progress: every .ck-shipalert (order summary + drawer) shows the same state.
   function updateShip(total) {
-    var ship = $('#ckShip'); if (!ship) return;
     var reached = total >= FREE_SHIP;
-    ship.classList.toggle('is-reached', reached);
-    $('#ckShipFill').style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
-    set('#ckShipTitle', reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand');
+    $$('.ck-shipalert').forEach(function (ship) {
+      ship.classList.toggle('is-reached', reached);
+      $('.ck-shipalert__fill', ship).style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
+      $('.alert__title', ship).textContent = reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
+    });
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --
@@ -535,8 +538,8 @@
           '<div class="ck-live__row"><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
           '<div class="ck-live__row"><dt>Hersteller:</dt><dd>' + (maker || 'Metzler') + '</dd></div>' + rows +
         '</dl>' +
-        '<div class="ck-item__sum"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
-          '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></div>' +
+        '<div class="ck-item__sum"><span class="ck-item__sum-price"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
+          '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></span></div>' +
       '</div>';
   }
 

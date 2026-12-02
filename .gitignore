@@ -10,3 +10,8 @@ desktop.ini
 *.tmp
 *.log
 scratchpad/
+
+# Live-shop shell snapshot + the local cart preview built from it (Warum Metzler owner decision O2:
+# copied live-shop markup/CSS — never publish, never push). Rebuild with Warenkorb/tools/build_live_preview.py
+Warenkorb/live-shell/
+Warenkorb/warenkorb-live.html
