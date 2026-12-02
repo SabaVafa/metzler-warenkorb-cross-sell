@@ -840,8 +840,27 @@
     onScroll();
   }
 
+  // ---- "Weiter einkaufen" (from 900px): starts in the page head, glides down with the scroll and docks just above the
+  // sticky summary box — always visible, never under the site header. Distances come from CSS (--ck-cont-gap → --ck-cont-gap-stuck).
+  function bindContinue() {
+    var aside = $('.ck-aside'), link = $('.ck-continue--aside'); if (!aside || !link) return;
+    var mq = window.matchMedia('(min-width: 900px)'), ticking = false;
+    function update() {
+      ticking = false;
+      if (!mq.matches) { aside.style.removeProperty('--ck-cont-shift'); return; }
+      var cs = getComputedStyle(aside), top = parseFloat(cs.top) || 0;
+      var gap = parseFloat(cs.getPropertyValue('--ck-cont-gap')) || 0, docked = parseFloat(cs.getPropertyValue('--ck-cont-gap-stuck')) || 0;
+      var shift = Math.min(Math.max(top - docked + gap - aside.getBoundingClientRect().top, 0), gap - docked);
+      aside.style.setProperty('--ck-cont-shift', shift.toFixed(1) + 'px');
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+
   // ---- init ---------------------------------------------------------------
   loadCatalog();                 // must run before the first recalc()/refreshXsell()
-  bindItems(); bindConfigToggles(); bindVoucher(); bindXsell(); bindSticky();
+  bindItems(); bindConfigToggles(); bindVoucher(); bindXsell(); bindSticky(); bindContinue();
   recalc();                      // computes totals AND renders the first suggestions
 })();

@@ -51,14 +51,17 @@
   margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
 .ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
-/* "Weiter einkaufen" = kit text link: 16px teal, small-action weight 500, 1px underline in the link colour close under the
-   text (0.2em) — on the H1's baseline (the head row aligns by baseline), kit icon NAV-08-pfeil-links. 8px block padding =
-   a ≥24px hit area (WCAG 2.5.8) without changing the look. Hover: darker teal (kit: colour only, no movement). */
-.ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 500; line-height: 1.3; color: var(--teal);
+/* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal on the H1's baseline (the head row aligns by baseline, so
+   it reads as part of the title line, not a floating extra), DS "arrow-left" icon, a soft 2px underline that turns full teal
+   on hover while the arrow nudges back. 8px block padding = a ≥24px hit area (WCAG 2.5.8) without changing the look. */
+.ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 700; line-height: 1.3; color: var(--teal);
   text-decoration: none; white-space: nowrap; transition: color .18s; }
-.ck-continue svg { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
-.ck-continue span { text-decoration: underline 1px currentColor; text-underline-offset: .2em; }
+.ck-continue svg { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; transition: transform .18s; }
+.ck-continue span { text-decoration: underline 2px color-mix(in srgb, var(--teal) 25%, transparent); text-underline-offset: 6px;
+  transition: text-decoration-color .18s; }
 .ck-continue:hover { color: var(--teal-600); }
+.ck-continue:hover span { text-decoration-color: currentColor; }
+.ck-continue:hover svg { transform: translateX(-3px); }
 
 /* Two-column layout */
 .ck-layout { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }
@@ -383,7 +386,18 @@
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
-@media (min-width: 900px) { .ck-aside { position: sticky; top: 96px; } }
+/* "Weiter einkaufen" from 900px: the copy inside the sticky summary column starts exactly where the head link sits
+   (57px above the column, right edge) — on load nothing moves. While scrolling, cart.js (bindContinue) glides it down via
+   --ck-cont-shift until it docks 12px above the summary box; the column sticks at site header (81px in this prototype)
+   + 12px + link (37px) + 12px, so the link is always visible. Below 900px (one column, summary not sticky) it stays in the head. */
+.ck-continue--aside { display: none; }
+@media (min-width: 900px) {
+  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 57px; --ck-cont-gap-stuck: 12px; }
+  .ck-head .ck-continue { visibility: hidden; }   /* keeps the head row's height; the aside copy takes its place */
+  .ck-continue--aside { display: inline-block; position: absolute; right: 0; bottom: calc(100% + var(--ck-cont-gap));
+    transform: translateY(var(--ck-cont-shift, 0px)); transition: transform .15s ease-out; }   /* smooths wheel jumps */
+}
+@media (prefers-reduced-motion: reduce) { .ck-continue--aside { transition: none; } }
 .ck-summary { background: var(--paper-white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
   box-shadow: var(--shadow-sm); overflow: hidden; --ck-pad: var(--sp-6); padding: var(--ck-pad); }
 .ck-summary__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz);
