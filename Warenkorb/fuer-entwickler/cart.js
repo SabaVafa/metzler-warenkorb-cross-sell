@@ -524,22 +524,25 @@
             '<div class="ck-links">' +                       // actions on the whole product: name line, above the prices
               '<button type="button" class="ck-remove" aria-label="Entfernen">' + ICON_TRASH + '<span>Entfernen</span></button>' +
             '</div>' +
-            '<dl class="ck-price">' +                        // as on the live cart: Stückpreis + Anzahl
-            '<div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
-            '<div class="ck-price__row"><dt>Anzahl:</dt><dd>' +
-              '<div class="ck-qty" data-qty>' +             // accessories are non-configurable → keep the stepper
-                '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
-                '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
-                '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
-              '</div></dd></div>' +
-          '</dl></div>' +
+          '</div>' +
         '</div>' +
         '<dl class="ck-live">' +                           // entry data as on the live cart
           '<div class="ck-live__row"><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
           '<div class="ck-live__row"><dt>Hersteller:</dt><dd>' + (maker || 'Metzler') + '</dd></div>' + rows +
         '</dl>' +
-        '<div class="ck-item__sum"><span class="ck-item__sum-price"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
-          '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></span></div>' +
+        '<div class="ck-item__sum">' +                     // price block: Stückpreis, Anzahl → Zwischensumme
+          '<dl class="ck-price">' +                        // as on the live cart: Stückpreis + Anzahl
+          '<div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
+          '<div class="ck-price__row"><dt>Anzahl:</dt><dd>' +
+            '<div class="ck-qty" data-qty>' +             // accessories are non-configurable → keep the stepper
+            '<button type="button" data-dec aria-label="Menge verringern">' + stepSvgMinus + '</button>' +
+            '<input type="text" inputmode="numeric" value="' + qty + '" aria-label="Menge">' +
+            '<button type="button" data-inc aria-label="Menge erhöhen">' + stepSvgPlus + '</button>' +
+            '</div></dd></div>' +
+          '</dl>' +
+          '<div class="ck-item__sum-price"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
+          '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></div>' +
+        '</div>' +
       '</div>';
   }
 
