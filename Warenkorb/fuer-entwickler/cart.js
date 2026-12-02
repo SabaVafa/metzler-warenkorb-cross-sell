@@ -743,7 +743,6 @@
     if (cfg) {                                       // configured: collapsed breakdown, like the cart line
       var c = cfg.cloneNode(true), id = 'ckMiniCfg-' + (++miniSeq);
       c.id = id; c.hidden = true;
-      $$('.ck-cfg__ref, .ck-cfg__foot', c).forEach(function (el) { el.remove(); });   // Art.-Nr. / sum shown elsewhere
       extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + (nameEl ? nameEl.textContent.trim().replace(/"/g, '&quot;') : '') + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
     }
     return '<div class="ck-mini"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +

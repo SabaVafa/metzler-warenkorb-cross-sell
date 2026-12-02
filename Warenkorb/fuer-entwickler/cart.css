@@ -170,9 +170,6 @@
 
 /* Entry anatomy: name → one aligned data list (Artikelnummer, Hersteller, attributes)
    → empty-engraving note → controls (+ configuration). */
-.ck-cfg__ref { padding: 8px 0; font-size: var(--text-caption); color: var(--text-muted); border-bottom: 1px solid var(--graphite-300); }
-.ck-cfg__ref strong { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ck-cfg__ref + .ck-cfg__row { border-top: 0; }
 .ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
@@ -194,7 +191,7 @@
 /* one label element → one continuous underline (the flex gap between "Konfiguration" and " ansehen" broke it); chevron not underlined */
 .ck-cfg-toggle:hover .ck-cfg-toggle__label { text-decoration: underline; text-underline-offset: 3px; }
 .ck-cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
-.ck-cfg { padding: var(--sp-1) var(--sp-4) var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
+.ck-cfg { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
 .ck-cfg[hidden] { display: none; }
 .ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
   padding: 8px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
@@ -204,9 +201,6 @@
 .ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-cfg__p del { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green-text); }
-.ck-cfg__foot { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); margin-top: 0; padding-top: 12px;
-  border-top: 1px solid var(--graphite-500); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-cfg__foot small { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-links { display: flex; align-items: center; gap: var(--sp-1); }
 .ck-links button { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r-m); color: var(--text-muted); transition: background .15s, color .15s; }
 .ck-links button svg { width: 17px; height: 17px; }
