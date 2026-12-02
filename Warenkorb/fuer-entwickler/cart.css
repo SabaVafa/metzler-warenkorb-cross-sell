@@ -102,7 +102,7 @@
   overflow: hidden; animation: ck-fade-up .2s ease both; }
 .ck-items__head + .ck-undo { border-top: 0; }
 .ck-undo + .ck-item { border-top: 1px solid var(--graphite-100); }
-.ck-undo__msg { flex: 1; min-width: 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-undo__msg { flex: 1; min-width: 0; font-size: var(--text-body-sm); color: var(--red); }   /* "wurde entfernt." in the delete red; the product name stays black */
 .ck-undo__msg b { font-weight: 600; color: var(--schwarz); }
 .ck-undo__btn { flex: none; min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--r-m);
   font-size: var(--text-body-sm); font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 3px;
@@ -137,7 +137,7 @@
 .ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding-block: 2px; }   /* = .ck-live__row rhythm (25px) */
 .ck-price dt { color: var(--graphite-700); }   /* same key/value rule as the specs: quiet label, strong value */
 .ck-price dd { margin: 0; color: var(--schwarz); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.ck-item__total { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }   /* = total label size */
+.ck-item__total { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-item__was { display: block; font-size: var(--text-caption); color: var(--text-muted); text-decoration: line-through; }  /* graphite-500 is for placeholders only (2.6:1) */
 .ck-price .ck-qty { height: 34px; }
 .ck-price .ck-qty button { width: 32px; }
@@ -154,20 +154,12 @@
 .ck-live__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); padding-block: 2px; }
 .ck-live__row--group, .ck-live__row--pair { margin-top: 10px; }
 @media (min-width: 561px) { .ck-item__main { container: ckmain / inline-size; } }
-/* Price block at the bottom of the entry = the calculation in reading order, one full-width column: Stückpreis → Anzahl →
-   "Konfiguration ansehen" (its breakdown of the extras opens in place) → hairline → "Preis wie konfiguriert"
-   (accessories: no configuration line, "Zwischensumme"). Labels on the specs' left edge, amounts on the right edge. */
-.ck-item__sum { display: flex; flex-direction: column; align-self: stretch; padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
-.ck-item__sum .ck-price { min-width: 0; }
-/* one rhythm for the whole block: the configuration line is a 25px row like Stückpreis / Anzahl (14px, kit small-action
-   weight 500 + chevron = clickable without shouting); one 12px step above and below the hairline; total line label and
-   amount the same size (16px / 700) like the summary's total line */
-.ck-item__cfgrow { display: flex; align-items: center; }
-.ck-item__cfgrow .ck-cfg-toggle { padding-block: 2px; line-height: 1.5; font-weight: 500; }
-.ck-item__sum .ck-cfg { margin-block: var(--sp-1) 0; }
-.ck-item__sum-price { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4);
-  margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-200); }   /* the total line */
-.ck-item__sum-label { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); }
+/* bottom row: "Konfiguration ansehen" (left) sits next to the price it explains — "Preis wie konfiguriert: 1.290,00 €"
+   (right; accessories "Zwischensumme:"); the breakdown opens under this row. Wraps on narrow phones. */
+.ck-item__sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-1);
+  align-self: stretch; padding-top: var(--sp-4); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
+.ck-item__sum-price { display: flex; align-items: baseline; gap: var(--sp-4); margin-left: auto; }
+.ck-item__sum-label { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 .ck-item__sum-val { display: flex; flex-direction: column; align-items: flex-end; }
 
 /* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
@@ -694,6 +686,8 @@
      short label ("Konfiguration"; full label kept as aria-label) — saves a full row per configured item */
   .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
   .ck-item__name { font-size: var(--text-body); }
+  .ck-item__total { font-size: var(--text-body); }
+  .ck-cfg-toggle__more { display: none; }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
