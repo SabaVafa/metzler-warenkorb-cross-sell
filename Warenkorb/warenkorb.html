@@ -3364,17 +3364,14 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
 .ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
-/* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal on the H1's baseline (the head row aligns by baseline, so
-   it reads as part of the title line, not a floating extra), DS "arrow-left" icon, a soft 2px underline that turns full teal
-   on hover while the arrow nudges back. 8px block padding = a ≥24px hit area (WCAG 2.5.8) without changing the look. */
-.ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 700; line-height: 1.3; color: var(--teal);
+/* "Weiter einkaufen" = kit text link: 16px teal, small-action weight 500, 1px underline in the link colour close under the
+   text (0.2em) — on the H1's baseline (the head row aligns by baseline), kit icon NAV-08-pfeil-links. 8px block padding =
+   a ≥24px hit area (WCAG 2.5.8) without changing the look. Hover: darker teal (kit: colour only, no movement). */
+.ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 500; line-height: 1.3; color: var(--teal);
   text-decoration: none; white-space: nowrap; transition: color .18s; }
-.ck-continue svg { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; transition: transform .18s; }
-.ck-continue span { text-decoration: underline 2px color-mix(in srgb, var(--teal) 25%, transparent); text-underline-offset: 6px;
-  transition: text-decoration-color .18s; }
+.ck-continue svg { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
+.ck-continue span { text-decoration: underline 1px currentColor; text-underline-offset: .2em; }
 .ck-continue:hover { color: var(--teal-600); }
-.ck-continue:hover span { text-decoration-color: currentColor; }
-.ck-continue:hover svg { transform: translateX(-3px); }
 
 /* Two-column layout */
 .ck-layout { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }
