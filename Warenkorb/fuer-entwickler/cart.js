@@ -130,7 +130,7 @@
     $$('.ck-shipalert').forEach(function (ship) {
       ship.classList.toggle('is-reached', reached);
       $('.ck-shipalert__fill', ship).style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
-      $('.alert__title', ship).textContent = reached ? 'Gratisversand freigeschaltet' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
+      $('.alert__title', ship).textContent = reached ? 'Gratis Versand (DE + AT)' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
     });
   }
 
