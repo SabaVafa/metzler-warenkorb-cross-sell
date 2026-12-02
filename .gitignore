@@ -15,3 +15,7 @@ scratchpad/
 # copied live-shop markup/CSS — never publish, never push). Rebuild with Warenkorb/tools/build_live_preview.py
 Warenkorb/live-shell/
 Warenkorb/warenkorb-live.html
+
+# Design-system download and kit-check report — internal documents, never in the repo (security)
+Warenkorb/metzler/
+Warenkorb/_kit-check/
