@@ -16,8 +16,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // Icon buttons for the item controls (edit / delete)
-  var ICON_EDIT  = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M14.5 5.5l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';   // pencil on the DS icon grid (stroke 1.8, like "bin")
-  var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';   // DS icon "bin"
+  var ICON_EDIT  = '<svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg>';   // kit icon NAV-25-bearbeiten
+  var ICON_TRASH = '<svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg>';   // kit icon NAV-26-entfernen
 
   // ---- Totals -------------------------------------------------------------
   // skipXsell=true updates totals/counts only (used when adding an accessory,
@@ -521,9 +521,9 @@
   // Inner markup for a real cart line item created from an accessory.
   function itemMarkup(name, price, img, qty, sku, attrs, maker) {
     // variant attributes "Länge: 3 m; Farbe: Weiß" → one row each (field | value), same list as configured lines
-    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a) {
+    var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a, n) {
       var i = a.indexOf(':');
-      return '<div class="ck-live__row"><dt>' + a.slice(0, i).trim() + ':</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
+      return '<div class="ck-live__row' + (n ? '' : ' ck-live__row--group') + '"><dt>' + a.slice(0, i).trim() + ':</dt><dd>' + a.slice(i + 1).trim() + '</dd></div>';
     }).join('');
     var stepSvgMinus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>';
     var stepSvgPlus  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -544,8 +544,8 @@
           '</dl></div>' +
         '</div>' +
         '<dl class="ck-live">' +                           // entry data as on the live cart
-          '<div class="ck-live__ids"><div><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
-          '<div><dt>Hersteller:</dt><dd><a href="#">' + (maker || 'Metzler') + '</a></dd></div></div>' + rows +
+          '<div class="ck-live__row"><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
+          '<div class="ck-live__row"><dt>Hersteller:</dt><dd>' + (maker || 'Metzler') + '</dd></div>' + rows +
         '</dl>' +
         '<div class="ck-item__controls"><div class="ck-links">' +   // action row: remove only (nothing to configure)
           '<button type="button" class="ck-remove" aria-label="Entfernen">' + ICON_TRASH + '<span>Entfernen</span></button>' +
