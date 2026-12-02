@@ -82,7 +82,6 @@
     // dynamic accessory recommendations react to every cart change
     if (!skipXsell) refreshXsell();
 
-    updateFontHint(items);
     updateEmpty(items);
   }
 
@@ -101,20 +100,6 @@
       var a = document.activeElement;                 // the undo notice that had focus is gone → land on the heading
       if (!a || a === document.body || !a.isConnected) $('#ckEmptyTitle').focus({ preventScroll: true });
     }
-  }
-
-  // Engraved products with different fonts → one hint above the list. Reads every "Schriftart" row in the cart.
-  function updateFontHint(items) {
-    var hint = $('#ckFontHint'); if (!hint) return;
-    var fonts = [];
-    items.forEach(function (it) {
-      $$('.ck-live__row', it).forEach(function (r) {
-        var dt = $('dt', r), dd = $('dd', r);
-        if (dt && dd && dt.textContent.replace(':', '').trim() === 'Schriftart' && fonts.indexOf(dd.textContent.trim()) < 0) fonts.push(dd.textContent.trim());
-      });
-    });
-    hint.hidden = fonts.length < 2;
-    if (fonts.length > 1) $('.ck-fonthint__fonts', hint).textContent = fonts.join(', ');
   }
 
   // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
@@ -533,6 +518,9 @@
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
           '<div class="ck-item__pricebox">' +
+            '<div class="ck-links">' +                       // actions on the whole product: name line, above the prices
+              '<button type="button" class="ck-remove" aria-label="Entfernen">' + ICON_TRASH + '<span>Entfernen</span></button>' +
+            '</div>' +
             '<dl class="ck-price">' +                        // as on the live cart: Stückpreis + Anzahl
             '<div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">' + euro(price) + '</dd></div>' +
             '<div class="ck-price__row"><dt>Anzahl:</dt><dd>' +
@@ -547,9 +535,6 @@
           '<div class="ck-live__row"><dt>Artikelnummer:</dt><dd>' + (sku || '–') + '</dd></div>' +
           '<div class="ck-live__row"><dt>Hersteller:</dt><dd>' + (maker || 'Metzler') + '</dd></div>' + rows +
         '</dl>' +
-        '<div class="ck-item__controls"><div class="ck-links">' +   // action row: remove only (nothing to configure)
-          '<button type="button" class="ck-remove" aria-label="Entfernen">' + ICON_TRASH + '<span>Entfernen</span></button>' +
-        '</div></div>' +
         '<div class="ck-item__sum"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val">' +
           '<span class="ck-item__total" data-line>' + euro(price * qty) + '</span></span></div>' +
       '</div>';
