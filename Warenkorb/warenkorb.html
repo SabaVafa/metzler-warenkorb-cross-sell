@@ -3360,12 +3360,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-crumbs .is-current { color: var(--schwarz); font-weight: 500; }
 
 /* Page head — with a hairline divider under it for structure */
-.ck-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+.ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
   margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
 .ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
-/* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal on the H1's baseline (the head row aligns by baseline, so
-   it reads as part of the title line, not a floating extra), DS "arrow-left" icon, a soft 2px underline that turns full teal
+/* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal, centred on the H1 (its text centre = the title's cap centre;
+   on the shared baseline the small text looked low), DS "arrow-left" icon, a soft 2px underline that turns full teal
    on hover while the arrow nudges back. 8px block padding = a ≥24px hit area (WCAG 2.5.8) without changing the look. */
 .ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 700; line-height: 1.3; color: var(--teal);
   text-decoration: none; white-space: nowrap; transition: color .18s; }
@@ -3700,12 +3700,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
 /* "Weiter einkaufen" from 900px: the copy inside the sticky summary column starts exactly where the head link sits
-   (57px above the column, right edge) — on load nothing moves. While scrolling, cart.js (bindContinue) glides it down via
+   (61px above the column, right edge) — on load nothing moves. While scrolling, cart.js (bindContinue) glides it down via
    --ck-cont-shift until it docks 12px above the summary box; the column sticks at site header (81px in this prototype)
    + 12px + link (37px) + 12px, so the link is always visible. Below 900px (one column, summary not sticky) it stays in the head. */
 .ck-continue--aside { display: none; }
 @media (min-width: 900px) {
-  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 57px; --ck-cont-gap-stuck: 12px; }
+  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 61px; --ck-cont-gap-stuck: 12px; }
   .ck-head .ck-continue { visibility: hidden; }   /* keeps the head row's height; the aside copy takes its place */
   .ck-continue--aside { display: inline-block; position: absolute; right: 0; bottom: calc(100% + var(--ck-cont-gap));
     transform: translateY(var(--ck-cont-shift, 0px)); transition: transform .15s ease-out; }   /* smooths wheel jumps */
@@ -3846,6 +3846,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-stickybar .btn { margin-left: auto; flex: none; }
 @media (min-width: 900px) { .ck-stickybar { display: none; } }
+/* Phone in landscape (≤500px high): header + bar took ~45% of the screen — the bar becomes one slim row */
+@media (max-width: 899px) and (max-height: 500px) {
+  .ck-stickybar { padding-block: var(--sp-2); }
+  .ck-stickybar__info { flex-direction: row; align-items: baseline; flex-wrap: wrap; column-gap: var(--sp-3); }
+}
 /* WCAG 2.4.11: the sticky checkout bar must not cover the focused element → keep focus scrolls clear of it */
 @media (max-width: 899px) { html { scroll-padding-bottom: 96px; } }
 
@@ -3898,27 +3903,29 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
 .ck-summary .ck-shipalert { margin-top: var(--sp-2); }   /* in the Gesamtsumme band, right under "Versandkosten" (kit alert tint kept) */
 .ck-drawer__list { display: flex; flex-direction: column; }
-/* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount */
+/* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.
+   Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in a 420px panel);
+   the Konfiguration box is the cart's own (light grey, 14px rows, 8px row padding). */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
 .ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
 .ck-mini__main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.ck-mini .ck-engrave-note p { font-size: var(--text-caption); }
-.ck-mini__name { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
-.ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); }
+.ck-mini .ck-engrave-note p { font-size: var(--text-body-sm); }
+.ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
+.ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-mini__cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none;
-  font-size: var(--text-caption); font-weight: 600; color: var(--graphite-700); cursor: pointer; }
-.ck-mini__cfg-toggle svg { width: 14px; height: 14px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }
+.ck-mini__cfg-toggle svg { width: 16px; height: 16px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
 .ck-mini__cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .ck-mini__cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
 .ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
-.ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); font-size: var(--text-caption); }
-.ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; padding-block: 6px; }
+.ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); }
+.ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
 .ck-mini__price { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-top: 4px; }
-.ck-mini__price > span:first-child { font-size: var(--text-caption); color: var(--text-muted); }
-.ck-mini__price b { font-size: 0.9375rem; font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ck-mini__price del { margin-left: 6px; font-size: var(--text-caption); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-mini__price > span:first-child { font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-mini__price b { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-mini__price del { margin-left: 6px; font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* footer: Gesamtsumme (label vs amount hierarchy) + USt. + Versandkosten, then the two actions */
 .ck-drawer__foot { border-top: 1px solid var(--graphite-300); padding: var(--sp-4) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
 /* Short screens (landscape phones, ≤560px high): head + fixed totals left ~55px for the products → the whole panel
@@ -3933,7 +3940,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-drawer__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 .ck-drawer__sub > span:first-child { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); }
 .ck-drawer__sub > span:last-child { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.ck-drawer__line { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-caption); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ck-drawer__line { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-drawer__actions { display: grid; gap: var(--sp-2); }
 
 /* ---- Responsive ----------------------------------------------- */
@@ -4003,7 +4010,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-item__media { width: 64px; height: 64px; grid-column: 1; grid-row: 1; }
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
-  .ck-item__main > .ck-item__head { grid-column: 2; grid-row: 1; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+  /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,
+     so labels share one left edge and prices, actions and line total share the entry's right edge (= stacked view) */
+  .ck-item__main > .ck-item__head { display: contents; }
+  .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 2; grid-row: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 1 / -1; }
   .ck-item__pricebox { text-align: left; }
   .ck-price { min-width: 0; }
   /* compact entry: tighter rhythm, 16px name, the configuration toggle stays on the controls row with a
@@ -4015,7 +4026,13 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
-  .ck-undo { padding: var(--sp-3) var(--sp-4); gap: var(--sp-2); }
+  /* undo notice: the message takes the full width next to ✕ (a long name no longer stacks five lines high),
+     "Rückgängig" goes under it, its text on the message's left edge */
+  .ck-undo { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-2); row-gap: 0;
+    padding: var(--sp-3) var(--sp-4); }
+  .ck-undo__msg { grid-column: 1; grid-row: 1; align-self: center; margin: 0; }
+  .ck-undo__close { grid-column: 2; grid-row: 1; }
+  .ck-undo__btn { grid-column: 1; grid-row: 2; justify-self: start; margin-left: calc(-1 * var(--sp-3)); }
   .ck-summary { --ck-pad: var(--sp-4); }              /* summary inset = item inset on phones */
   .ck-main { padding-bottom: 88px; }                  /* room for the sticky checkout bar */
   /* let the total label + amount stack instead of forcing a min-width overflow
@@ -4031,6 +4048,13 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-drawer__close { width: 44px; height: 44px; }
   .ck-undo__btn { min-height: 44px; }
   .ck-undo__close { width: 44px; height: 44px; }
+  .ck-cfg-toggle { min-height: 44px; }
+  .ck-price .ck-qty { height: 44px; }
+  .ck-price .ck-qty button { width: 44px; }
+  /* text links: taller hit area through inline padding — the line layout doesn't move */
+  .ck-ship-link, .ck-engrave-note a { padding-block: 0.5rem; }
+  /* iOS Safari zooms the page into any field under 16px on focus */
+  .ck-qty input, .ck-xqty input { font-size: 1rem; }
 }
 
 /* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
