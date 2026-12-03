@@ -3916,7 +3916,15 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
-.ck-mini__main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* only the name sits beside the image (centred on it; a long name starts level with the image top); Menge, notes,
+   Konfiguration and price run the full width under both, on the image's left edge — as the cart entry on phones */
+.ck-mini { row-gap: 4px; }
+.ck-mini__main { display: contents; }
+.ck-mini__media { grid-column: 1; grid-row: 1; }
+.ck-mini__name { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+.ck-mini__main > :not(.ck-mini__name) { grid-column: 1 / -1; min-width: 0; }
+.ck-mini__meta { margin-top: var(--sp-2); }   /* 4 + 8 = 12px under the image row (= the image–name gap) */
+.ck-mini__cfg-toggle { justify-self: start; }
 .ck-mini .ck-engrave-note p { font-size: var(--text-body-sm); }
 .ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
