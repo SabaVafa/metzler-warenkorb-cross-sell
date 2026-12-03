@@ -3786,11 +3786,13 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 
-/* Savings callout in the total band — the last thing read before "Zur Kasse" */
-.ck-save { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4);
-  background: var(--white); border: 1px solid rgba(0,153,81,.25); border-left: 3px solid var(--green); border-radius: var(--r-m); }
+/* Savings callout in the total band — the last thing read before "Zur Kasse". Same box as the compact shipping alert
+   above it (padding, icon box, radius, 1px line — no accent stripe, kit v2.23) so both icons and texts share one left
+   edge; 8px under the alert = the two notices read as one group, 16px above them (.ck-shipalert) parts them from the lines. */
+.ck-save { display: flex; align-items: center; gap: 0.625rem; margin-top: var(--sp-2); padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  background: var(--white); border: 1px solid rgba(0,153,81,.25); border-radius: var(--r-l); }
 .ck-save[hidden] { display: none; }
-.ck-save__ico { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: var(--r-m);
+.ck-save__ico { flex: none; width: 1.875rem; height: 1.875rem; display: grid; place-items: center; border-radius: var(--r-m);
   background: rgba(0,153,81,.10); color: var(--green); }
 .ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
 .ck-save__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -3901,7 +3903,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    full and green once free shipping is reached, so customers can follow the threshold */
 .ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
 .ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
-.ck-summary .ck-shipalert { margin-top: var(--sp-2); }   /* in the Gesamtsumme band, right under "Versandkosten" (kit alert tint kept) */
+.ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.
    Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in a 420px panel);
