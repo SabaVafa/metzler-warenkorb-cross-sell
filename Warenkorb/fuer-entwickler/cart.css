@@ -597,6 +597,10 @@
    the Konfiguration box is the cart's own (light grey, 14px rows, 8px row padding). */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
 .ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
+/* every other line tinted, as the cart's entries (.ck-item:nth-of-type(even)); the rows run edge to edge
+   (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
+.ck-mini { margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
+.ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
 .ck-mini__main { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
