@@ -737,7 +737,7 @@
       '<div class="ck-mini__media"><img src="' + (img ? img.getAttribute('src') : '') + '" alt=""></div>' +
       '<div class="ck-mini__main">' +
         '<p class="ck-mini__name">' + (nameEl ? nameEl.innerHTML : '') + '</p>' +
-        '<p class="ck-mini__meta">Menge: ' + qty + '</p>' + extra +
+        '<p class="ck-mini__meta">Anzahl: ' + qty + '</p>' + extra +
         '<p class="ck-mini__price"><span>' + (cfg ? 'Preis wie konfiguriert' : 'Zwischensumme') + '</span>' +
           '<span><b>' + euro(price * qty) + '</b>' + (was > price + 0.001 ? '<del><span class="ck-sr">statt </span>' + euro(was * qty) + '</del>' : '') + '</span></p>' +
       '</div></div>';
