@@ -361,18 +361,21 @@
   // from the finder datasets and rendered from the hidden #ckXcatalog markup.
 
   // (1) Relationship source ------------------------------------------------
-  // Cart category → ordered accessory keys (most relevant first).
+  // Cart category → ordered accessory keys (most relevant first), from the shop's Zubehör list (Liste_A).
+  // The intercoms in the shop are IP systems; "zweidraht" is the category an intercom gets when it is
+  // configured for 2-Draht (data-cat="sprechanlage zweidraht") — only then is the VDM10 2-Draht Verteiler relevant.
   var RULES = {
-    sprechanlage: ['verteiler', 'poe_switch4', 'rfid_karte', 'patchkabel'],
-    innenstation: ['nt_ultra', 'poe_switch4', 'patchkabel', 'tisch_home'],
-    briefkasten:  ['namensschild', 'standfuss', 'hebelschloss', 'zeitungsfach', 'blumenkasten']
+    sprechanlage: ['poe_switch4', 'montagewinkel', 'rfid_karte', 'patchkabel', 'rfid_leder'],
+    zweidraht:    ['verteiler_vdm10'],
+    innenstation: ['nt_ultra', 'poe_switch4', 'patchkabel'],
+    briefkasten:  ['standfuss', 'zaun', 'reiniger', 'namensschild', 'hebelschloss']
   };
   // Category weight — higher categories are surfaced first when ranking ties.
-  var CAT_WEIGHT = { sprechanlage: 3, innenstation: 2, briefkasten: 2 };
+  var CAT_WEIGHT = { sprechanlage: 3, zweidraht: 3, innenstation: 2, briefkasten: 2 };
   var XSELL_N = 5;                 // visible slots (fixed min/max)
 
   // Accessory master data, read once from the hidden catalog in the markup.
-  // key → { key, sku, price, multi, node }  (node = pristine card to clone)
+  // key → { key, sku, price, multi, fits, node }  (node = pristine card to clone)
   var ACCESSORIES = {};
   function loadCatalog() {
     $$('#ckXcatalog .ck-xcard').forEach(function (card) {
@@ -383,6 +386,7 @@
         sku:   card.dataset.sku || '',
         price: parseFloat(card.dataset.price) || 0,
         multi: card.dataset.multi === '1',   // consumable → may be recommended repeatedly
+        fits:  (card.dataset.fits || '').split(/[\s,]+/).filter(Boolean),   // models it fits; empty = all
         node:  card
       };
     });
@@ -403,21 +407,24 @@
     cardQtyState[card.dataset.key] = cardQty(card);
   }
 
-  // Snapshot the cart as plain data: categories present, line-item SKUs,
-  // and accessory keys already bundled in a configuration (data-included).
+  // Snapshot the cart as plain data: categories present, line-item SKUs, product models (data-model,
+  // matched against the accessories' data-fits) and accessory keys already in a configuration (data-included).
   function readCart() {
-    var cats = [], skus = {}, included = {};
-    $$('#ckItems .ck-item').forEach(function (it) {
+    var cats = [], skus = {}, models = {}, included = {}, items = $$('#ckItems .ck-item');
+    items.forEach(function (it) {
       // data-cat may list several categories (combo products), space/comma separated
       (it.dataset.cat || '').split(/[\s,]+/).forEach(function (c) {
         if (c && cats.indexOf(c) === -1) cats.push(c);
       });
       if (it.dataset.sku) skus[it.dataset.sku] = true;
+      (it.dataset.model || '').split(/[\s,]+/).forEach(function (m) {
+        if (m) models[m] = true;
+      });
       (it.dataset.included || '').split(/[\s,]+/).forEach(function (k) {
         if (k) included[k] = true;
       });
     });
-    return { cats: cats, skus: skus, included: included };
+    return { cats: cats, skus: skus, models: models, included: included, count: items.length };
   }
 
   // (2) Selection algorithm — PURE: (cart snapshot, added set) → ordered keys.
@@ -431,6 +438,7 @@
     function isExcluded(key) {
       var acc = ACCESSORIES[key];
       if (!acc) return true;                            // unknown key
+      if (acc.fits.length && !acc.fits.some(function (m) { return cart.models[m]; })) return true;   // fits no product in the cart
       if (acc.multi) return false;                      // consumables always allowed
       if (cart.included[key]) return true;              // already bundled in a configuration
       if (acc.sku && cart.skus[acc.sku]) return true;   // already a line item in the cart
@@ -504,8 +512,8 @@
     var cart = readCart();
     var keys = getSuggestions(cart, addedKeys, XSELL_N);   // relevant only
     // Exception to strict relevance: a card whose quantity the customer raised
-    // stays, even if the product that made it relevant was removed.
-    Object.keys(cardQtyState).forEach(function (k) {
+    // stays, even if the product that made it relevant was removed — but not once no product is left.
+    if (cart.count) Object.keys(cardQtyState).forEach(function (k) {
       var acc = ACCESSORIES[k];
       if (!acc) { delete cardQtyState[k]; return; }
       if (keys.indexOf(k) !== -1) return;
@@ -538,7 +546,7 @@
   }
 
   // Inner markup for a real cart line item created from an accessory.
-  function itemMarkup(name, price, img, qty, sku, attrs, maker) {
+  function itemMarkup(name, price, img, qty, sku, attrs, maker, url) {
     // variant attributes "Länge: 3 m; Farbe: Weiß" → one row each (field | value), same list as configured lines
     var rows = (attrs || '').split(';').filter(function (a) { return a.indexOf(':') > -1; }).map(function (a, n) {
       var i = a.indexOf(':');
@@ -550,7 +558,7 @@
       '<div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' +
       '<div class="ck-item__main">' +
         '<div class="ck-item__head">' +
-          '<h3 class="ck-item__name"><a href="#">' + name + '</a></h3>' +
+          '<h3 class="ck-item__name"><a href="' + (url || '#') + '">' + name + '</a></h3>' +
           '<div class="ck-item__pricebox">' +
             '<div class="ck-links">' +                       // actions on the whole product: name line, above the prices
               '<button type="button" class="ck-remove" aria-label="Entfernen">' + ICON_TRASH + '<span>Entfernen</span></button>' +
@@ -576,7 +584,7 @@
 
   // Add an accessory to the cart as a real position (or bump qty if already there).
   // Updates totals immediately; the strip is refreshed by the caller's choreography.
-  function addAccessoryToCart(sku, name, price, img, qty, attrs, maker) {
+  function addAccessoryToCart(sku, name, price, img, qty, attrs, maker, url) {
     var list = $('#ckItems');
     if (!list) return;
     var existing = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
@@ -595,7 +603,7 @@
     el.dataset.price = price.toFixed(2);
     el.dataset.qty = String(qty);
     if (sku) el.dataset.sku = sku;               // enables the "already in cart" exclusion
-    el.innerHTML = itemMarkup(name, price, img, qty, sku, attrs, maker);
+    el.innerHTML = itemMarkup(name, price, img, qty, sku, attrs, maker, url);
     list.appendChild(el);
     wireItem(el);
     recalc(true);
@@ -674,7 +682,7 @@
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
-      addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker);   // real line item + live totals
+      addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker, card.dataset.url);   // real line item + live totals
       // As on the live shop, the "Bestellübersicht" drawer slides in; the new
       // line is highlighted in the cart once the drawer closes.
       openDrawer(sku);

@@ -91,13 +91,18 @@ Drei Schichten in `cart.js`:
    einmal nach jedem „Hinzu"-Klick.
 
 **Ausschluss-Logik** (Kern von Phase 1) – ein Zubehör wird *nicht* empfohlen, wenn es
+- laut Produktseite zu keinem Modell im Warenkorb passt (`data-fits` an der Karte ↔ `data-model` an der Position;
+  z. B. Hebelschloss und Ersatz-Namensschild nur zu Siebert, nicht zu Lepo; RFID-Karten nur zur SDM10X),
 - bereits in der Konfiguration einer Position enthalten ist (`data-included` am `.ck-item`),
 - bereits als eigene Position im Warenkorb liegt (SKU-Abgleich), oder
 - gerade über den Block hinzugefügt wurde.
 Ausnahme: Verbrauchsartikel mit `data-multi="1"` (z. B. Kabel) dürfen mehrfach empfohlen werden.
 
 Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im Markup
-(`cart-main.partial.html`) und werden einmalig via `loadCatalog()` eingelesen.
+(`cart-main.partial.html`) und werden einmalig via `loadCatalog()` eingelesen. Name, Artikelnummer,
+Preis, Bild, Bewertung und Link sind die Live-Shop-Daten (Stand 04.12.2026), alle Teile stehen in
+`Produktlisten/Liste_A_Zubehoer_Add-ons.csv`. Die Sprechanlagen im Shop sind IP-Systeme; der VDM10-2-Draht-Verteiler
+wird nur für eine als 2-Draht konfigurierte Sprechanlage empfohlen (`data-cat="sprechanlage zweidraht"`).
 
 ### Datenverträge
 
@@ -105,12 +110,14 @@ Die Zubehör-Stammdaten stehen im Prototyp als **verstecktes `#ckXcatalog`** im 
 |-----|-------------|-----------|
 | `.ck-item` (Position) | `data-cat` | Kategorie-Schlüssel (steuert `RULES`) |
 | | `data-sku` | Artikelnummer (Ausschluss, wenn Zubehör dieselbe SKU hat) |
-| | `data-included` | Leerzeichen-/kommagetrennte Zubehör-Schlüssel, die in der Konfiguration schon dabei sind |
+| | `data-model` | Modell-Schlüssel des Produkts (z. B. `siebert`, `lepo`, `colson`, `sdm10x`, `ultra`; Kombi-Set: `siebert home`) |
+| | `data-included` | Leerzeichen-/kommagetrennte Zubehör-Schlüssel, die in der Konfiguration schon dabei sind (Siebert-Set: `poe_switch4 reiniger`) |
 | `#ckXcatalog .ck-xcard` (Zubehör) | `data-key` | kanonischer Schlüssel (verknüpft Regel ↔ Karte ↔ Ausschluss) |
-| | `data-sku`, `data-price`, `data-name`, `data-img` | Stammdaten |
+| | `data-sku`, `data-price`, `data-name`, `data-img`, `data-url` | Stammdaten aus dem Shop (Artikelnummer, Preis, Name, Bild, Produktseite) |
+| | `data-fits` | optional: Modelle, zu denen das Teil passt (laut Produktseite); fehlt = passt zu allen |
 | | `data-multi="1"` | optional: Verbrauchsartikel |
-| | `data-attrs="Länge: 3 m; Farbe: Weiß"` | Varianten-Attribute → Zeilen der Datenliste `dl.ck-live` an der Zubehör-Position |
-| | `data-maker` | Hersteller (z. B. „HiLook by HIKVISION“) → Info-Zeile der Position |
+| | `data-attrs="Farbe: Weiß"` | Attribute → Zeilen der Datenliste `dl.ck-live` an der Zubehör-Position |
+| | `data-maker` | Hersteller → Info-Zeile der Position |
 | `.ck-item` (Position) | `data-ship`, `data-ship-note` | Wird derzeit nicht angezeigt (kein Versanddatum an der Position und in der Bestellübersicht); Attribute können für eine spätere Lieferdatum-Anzeige bleiben. |
 
 ### Phase 2 – Konkreter JTL-Plugin-Bauplan

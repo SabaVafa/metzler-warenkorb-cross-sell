@@ -198,6 +198,8 @@
 .ck-cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-cfg { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
 .ck-cfg[hidden] { display: none; }
+/* on a teal-tinted entry (every other one, hover) the box goes white so it stays a box, not a grey patch */
+.ck-item:nth-of-type(even) .ck-cfg, .ck-item:hover .ck-cfg, .ck-mini:nth-child(even) .ck-cfg { background: var(--white); }
 .ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
   padding: 8px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
 .ck-cfg__row + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
@@ -258,6 +260,7 @@
 .pcard__stars { display: inline-flex; font-size: 18px; letter-spacing: 1px; }
 .pcard__stars .star { color: var(--graphite-300); }
 .pcard__stars .star.is-full { color: #FFC041; }
+.pcard__stars .star.is-half { color: transparent; background: linear-gradient(90deg, #FFC041 50%, var(--graphite-300) 50%); -webkit-background-clip: text; background-clip: text; }
 .pcard__reviews { font-size: var(--text-body-sm); color: var(--ink-60); }
 .pcard__title { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--schwarz); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.7em; }
 .pcard__title a:hover { color: var(--teal); }
