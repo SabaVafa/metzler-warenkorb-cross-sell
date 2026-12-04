@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Metzler Cross-Selling ("Passendes Zubehör") — JTL-Shop 5 Plugin (SCAFFOLD).
+  Bringt die Prototyp-Logik (getSuggestions → getZubehoer) als wartbares Plugin
+  in den Live-Shop: Kategorie-Regeln + Katalog aus der DB, echte Preise/Bestände,
+  Live-Refresh per AJAX.
+
+  ⚠ UNGETESTETES GERÜST. Tag-/Hook-/Klassennamen sind idiomatisch für JTL-Shop 5
+  und MÜSSEN gegen die installierte Shop-Version + das aktuelle Plugin-SDK
+  (https://jtl-devguide.readthedocs.io/) verifiziert werden. Migrations laufen
+  automatisch, sobald der Ordner Migrations/ vorhanden ist.
+-->
+<jtlshopplugin>
+    <Name>Metzler Cross-Selling</Name>
+    <Description>Dynamische "Passendes Zubehör"-Empfehlungen im Warenkorb (Kategorie-Regeln, Round-Robin-Ranking, Ausschluss bereits vorhandener/konfigurierter Artikel).</Description>
+    <Author>Metzler GmbH</Author>
+    <URL>https://www.metzlergmbh.de</URL>
+    <XMLVersion>100</XMLVersion>
+    <ShopVersion>5.2.0</ShopVersion>
+    <PluginID>metzler_crosssell</PluginID>
+    <Version>0.1.0</Version>
+    <CreateDate>2026-01-01</CreateDate>
+    <Icon>icon.svg</Icon>
+
+    <!-- Globale Schalter. Die REGELN selbst liegen in der DB (siehe Migrations + Admin-Maske),
+         nicht hier. -->
+    <Settings>
+        <Setting type="number" initialValue="5" conf="Y">
+            <Name>Anzahl Empfehlungen (N)</Name>
+            <ValueName>xsell_count</ValueName>
+        </Setting>
+        <Setting type="selectbox" initialValue="roundrobin" conf="Y">
+            <Name>Ranking-Modus</Name>
+            <ValueName>xsell_mode</ValueName>
+            <SelectboxOptions>
+                <Option value="roundrobin">Round-Robin über Warenkorb-Kategorien</Option>
+                <Option value="score">Globales Scoring</Option>
+            </SelectboxOptions>
+        </Setting>
+        <Setting type="selectbox" initialValue="1" conf="Y">
+            <Name>JTL-natives Cross-Selling als Override (Hero-SKUs)</Name>
+            <ValueName>xsell_native_override</ValueName>
+            <SelectboxOptions>
+                <Option value="1">An</Option>
+                <Option value="0">Aus</Option>
+            </SelectboxOptions>
+        </Setting>
+        <Setting type="number" initialValue="900" conf="Y">
+            <Name>Cache-TTL (Sekunden)</Name>
+            <ValueName>xsell_cache_ttl</ValueName>
+        </Setting>
+    </Settings>
+
+    <!-- Backend-Maske zur Regelpflege (Controller + Template in adminmenu/). -->
+    <Adminmenu>
+        <Customlink sort="1">
+            <Name>Cross-Selling-Regeln</Name>
+            <Filename>rules.php</Filename>
+        </Customlink>
+    </Adminmenu>
+</jtlshopplugin>

@@ -10,11 +10,11 @@
    exist (Home/styles-v2.css :root); defined here so the cart also renders
    correctly standalone. Values are the canonical Metzler tokens. */
 .ck-page, .ck-main, .ck-drawer, .ck-stickybar {
-  --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-mint:#5CDBD3;
-  --schwarz:#1A171B; --green:#009951; --red-default:#C90000;
+  --teal:#015253; --teal-600:#014A4B; --teal-5:rgba(1,82,83,.05); --teal-10:rgba(1,82,83,.10); --teal-50:#F2F6F6; --teal-75:#E3F2F0; --teal-mint:#5CDBD3;
+  --schwarz:#1A171B; --green:#009951; --green-text:color-mix(in srgb, #009951 72%, black); /* DS success-title shade, 6.3:1 — green TEXT */ --red-default:#C90000; --red:#D42924; --red-600:#B52320; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
-  --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1; --text-muted:#6A6A6A;
-  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
+  --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1;--graphite-600:#6A6A6A; --graphite-700:#54545C; --graphite-800:#2E2E36; --graphite-900:#1A1A1F; --text-muted:#6A6A6A;
+  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal-100:#E6EEEE; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-600:#6A6A6A; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
   --text-h1:1.875rem; --text-h3:1.25rem; --text-h4:1.125rem; --text-body:1rem; --text-body-sm:.875rem; --text-caption:.75rem;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px;
   --r-m:4px; --r-l:8px; --r-xl:12px; --r-pill:9999px;
@@ -26,7 +26,15 @@
 
 .ck-page { background: var(--white); }
 .ck-main { padding-block: var(--sp-6) var(--sp-16); }
-.ck-inner { max-width: 74rem; }
+
+/* Base the cart layout on the PDP page. The PDP loads pdp-b.css, which flattens
+   the shared container to 100rem (1600px). Mirror that here (cart.css loads after
+   styles-v2.css, so this wins) so the cart uses the exact same content width and
+   gutters as the PDP. */
+:root { --container: 100rem; }
+/* Fill that container (no extra cap) → cart aligns with the header: logo ↔ left
+   edge, account/cart icons ↔ order-summary right edge. */
+.ck-inner { max-width: none; }
 
 /* eyebrow / section label */
 .ck-eyebrow { display: block; font-size: var(--text-caption); font-weight: 700; letter-spacing: .15em; line-height: 1.4; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--sp-2); }
@@ -39,88 +47,189 @@
 .ck-crumbs .is-current { color: var(--schwarz); font-weight: 500; }
 
 /* Page head — with a hairline divider under it for structure */
-.ck-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
-  margin-block: 0 var(--sp-8); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
-.ck-head__title { display: flex; align-items: baseline; gap: var(--sp-3); }
+.ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
+  margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
+.ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
-.ck-head__count { font-size: var(--text-body); color: var(--text-muted); }
-.ck-continue { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
-.ck-continue svg { width: 16px; height: 16px; }
+/* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal, centred on the H1 (its text centre = the title's cap centre;
+   on the shared baseline the small text looked low), DS "arrow-left" icon, a soft 2px underline that turns full teal
+   on hover while the arrow nudges back. 8px block padding = a ≥24px hit area (WCAG 2.5.8) without changing the look. */
+.ck-continue { display: inline-block; padding-block: 8px; font-size: var(--text-body); font-weight: 700; line-height: 1.3; color: var(--teal);
+  text-decoration: none; white-space: nowrap; transition: color .18s; }
+.ck-continue svg { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; transition: transform .18s; }
+.ck-continue span { text-decoration: underline 2px color-mix(in srgb, var(--teal) 25%, transparent); text-underline-offset: 6px;
+  transition: text-decoration-color .18s; }
 .ck-continue:hover { color: var(--teal-600); }
+.ck-continue:hover span { text-decoration-color: currentColor; }
+.ck-continue:hover svg { transform: translateX(-3px); }
 
 /* Two-column layout */
 .ck-layout { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); align-items: start; }
-@media (min-width: 1024px) { .ck-layout { grid-template-columns: minmax(0,1fr) 22.5rem; gap: var(--sp-8); } }
-
-/* ---- Free-shipping banner (premium success) ------------------- */
-.ck-ship { display: flex; align-items: center; gap: var(--sp-4);
-  background: rgba(0,153,81,.06); border: 1px solid rgba(0,153,81,.20); border-radius: var(--r-l);
-  padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-6); }
-.ck-ship__icon { width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; }
-.ck-ship__icon svg { width: 21px; height: 21px; }
-.ck-ship__body { flex: 1; min-width: 0; }
-.ck-ship__txt { font-size: var(--text-body-sm); color: var(--schwarz); }
-.ck-ship__txt b { color: var(--green); font-weight: 700; }
-.ck-ship__track { height: 5px; border-radius: var(--r-pill); background: rgba(0,153,81,.14); overflow: hidden; margin-top: 8px; }
-.ck-ship__fill { height: 100%; border-radius: var(--r-pill); background: var(--green); transition: width .5s cubic-bezier(.4,0,.2,1); }
-/* not-yet-reached state (teal) */
-.ck-ship:not(.is-reached) { background: var(--teal-5); border-color: rgba(1,82,83,.18); }
-.ck-ship:not(.is-reached) .ck-ship__icon { background: var(--teal); }
-.ck-ship:not(.is-reached) .ck-ship__txt b { color: var(--teal); }
-.ck-ship:not(.is-reached) .ck-ship__track { background: var(--teal-10); }
-.ck-ship:not(.is-reached) .ck-ship__fill { background: var(--teal); }
+/* Two columns from 900px (small laptops / landscape tablets). 900–1199 uses a
+   slightly narrower summary so the item column keeps ≥ ~460px. */
+@media (min-width: 900px)  { .ck-layout { grid-template-columns: minmax(0,1fr) 20rem; gap: var(--sp-6); } }
+@media (min-width: 1200px) { .ck-layout { grid-template-columns: minmax(0,1fr) 22.5rem; gap: var(--sp-8); } }
+/* Portrait tablets (640–899, single column): a full-width summary spreads the
+   labels and amounts ~700px apart. Cap it and right-align it like a receipt,
+   so it scans easily and sits where the desktop summary column sits. */
+@media (min-width: 640px) and (max-width: 899px) { .ck-aside { width: 100%; max-width: 26rem; margin-left: auto; } }
 
 /* ---- Item list: titled panel, hairline rows ------------------- */
 .ck-items { background: var(--white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
   box-shadow: var(--shadow-sm); overflow: hidden; }
 .ck-items__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3);
-  padding: var(--sp-5) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
-.ck-items__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
-.ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); }
+  padding: var(--sp-4) var(--sp-6); border-bottom: 1px solid var(--graphite-100); background: var(--paper-white); }
+.ck-items__title { margin: 0; font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
+/* Quantity lives with the list it describes: "6 Artikel · 5 Positionen" — units
+   emphasised, positions secondary. (A count beside the 30px H1 never aligned
+   optically: cap-height vs. line-box centre.) */
+.ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-items__count strong { font-weight: 600; color: var(--schwarz); }
 
 .ck-item { display: grid; grid-template-columns: 104px 1fr; gap: var(--sp-5);
   padding: var(--sp-6); transition: background .15s ease; }
 .ck-item + .ck-item { border-top: 1px solid var(--graphite-100); }
 .ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
 .ck-item:hover { background: rgba(1,82,83,.055); }
-.ck-item.is-removing { opacity: 0; transform: translateX(10px); transition: opacity .3s, transform .3s; }
+/* removal: fade, then collapse height so the rows below glide up (no snap / layout jump) */
+.ck-item.is-removing { overflow: hidden; opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
+  transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
+
+/* Undo notice in place of a removed line: one quiet row (name · "Rückgängig"),
+   a hairline countdown along the bottom edge that pauses on hover/focus. */
+.ck-undo { position: relative; display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6); background: var(--paper-white); border-top: 1px solid var(--graphite-100);
+  overflow: hidden; animation: ck-fade-up .2s ease both; }
+.ck-items__head + .ck-undo { border-top: 0; }
+.ck-undo + .ck-item { border-top: 1px solid var(--graphite-100); }
+.ck-undo__msg { flex: 1; min-width: 0; font-size: var(--text-body-sm); color: var(--red); }   /* "wurde entfernt." in the delete red; the product name stays black */
+.ck-undo__msg b { font-weight: 600; color: var(--schwarz); }
+.ck-undo__btn { flex: none; min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--r-m);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 3px;
+  transition: background .15s ease; }
+.ck-undo__btn:hover { background: var(--teal-5); }
+.ck-undo__close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  color: var(--graphite-700); margin-right: calc(-1 * var(--sp-2)); transition: background .15s ease; }
+.ck-undo__close:hover { background: var(--white); }
+.ck-undo__close svg { width: 16px; height: 16px; }
+.ck-undo__btn:focus-visible, .ck-undo__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ck-undo__timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--teal);
+  opacity: .35; transform-origin: left; animation: ck-undo-timer linear forwards; }
+.ck-undo:hover .ck-undo__timer, .ck-undo:focus-within .ck-undo__timer { animation-play-state: paused; }
+@keyframes ck-undo-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ck-undo.is-closing { opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
+  transition: opacity .15s ease, height .25s cubic-bezier(.4,0,.2,1) .05s, padding .25s cubic-bezier(.4,0,.2,1) .05s; }
 
 .ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
 
-.ck-item__main { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.ck-item__main { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }   /* 16px between groups, list rows tight inside */
 .ck-item__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-5);
   margin: 0; padding: 0; border: 0; }
 .ck-item__name { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-item__name a:hover { color: var(--teal); }
-.ck-item__pricebox { text-align: right; flex: none; white-space: nowrap; }
+/* Price column — as on the live cart: "Stückpreis:" and "Anzahl:" (labels regular, values bold, tabular). The line
+   total sits in its own row at the bottom of the entry (.ck-item__sum: "Preis wie konfiguriert:" / "Zwischensumme:"). */
+.ck-item__pricebox { flex: none; }
+.ck-price dt, .ck-item__unit, .ck-item__total, .ck-item__was { white-space: nowrap; }
+.ck-price { display: flex; flex-direction: column; gap: 0; min-width: 12.5rem; margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
+.ck-price__row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding-block: 2px; }   /* = .ck-live__row rhythm (25px) */
+.ck-price dt { color: var(--graphite-700); }   /* same key/value rule as the specs: quiet label, strong value */
+.ck-price dd { margin: 0; color: var(--schwarz); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .ck-item__total { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-item__was { display: block; font-size: var(--text-caption); color: var(--graphite-500); text-decoration: line-through; }
-.ck-item__unit { display: block; font-size: var(--text-caption); color: var(--text-muted); }
+.ck-item__was { display: block; font-size: var(--text-caption); color: var(--text-muted); text-decoration: line-through; }  /* graphite-500 is for placeholders only (2.6:1) */
+.ck-price .ck-qty { height: 34px; }
+.ck-price .ck-qty button { width: 32px; }
+.ck-price .ck-qty input { width: 34px; }
 
-.ck-specs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.ck-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-pill);
-  background: var(--paper-white); border: 1px solid var(--graphite-300); font-size: var(--text-caption); color: var(--schwarz); white-space: nowrap; }
-.ck-chip__sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); flex: none; }
-.ck-chip--engrave { background: var(--teal-5); border-color: rgba(1,82,83,.22); color: var(--teal); }
-.ck-chip--engrave .ck-engrave-label { font-weight: 700; letter-spacing: .02em; }
-.ck-engrave-text { font-family: "Cormorant Garamond","Playfair Display",Georgia,serif; font-size: 1.05rem; line-height: 1; color: var(--schwarz); }
+/* Specs = one list, one rule: every line — Artikelnummer and Hersteller included — is "label : value" in the same label
+   column, so all values start on one vertical line. Hierarchy for scanning: the VALUE is the information (what was
+   configured), the label only orients → label regular graphite-700, value semibold graphite-900 — the same key/value
+   rule as the price column (Stückpreis/Anzahl). Groups (reference → configuration → each engraved field) are separated
+   by one and the same 10px step. Label column 7rem = longest label "Artikelnummer:" + 12px. */
+.ck-live { margin: 0; font-size: var(--text-body-sm); line-height: 1.5; }
+.ck-live dt { font-weight: 400; color: var(--graphite-700); }
+.ck-live dd { margin: 0; min-width: 0; font-weight: 600; color: var(--graphite-900); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ck-live__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); padding-block: 2px; }
+.ck-live__row--group, .ck-live__row--pair { margin-top: 10px; }
+@media (min-width: 561px) { .ck-item__main { container: ckmain / inline-size; } }
+/* bottom row: "Konfiguration ansehen" (left) sits next to the price it explains — "Preis wie konfiguriert: 1.290,00 €"
+   (right; accessories "Zwischensumme:"); the breakdown opens under this row. Wraps on narrow phones. */
+.ck-item__sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-1);
+  align-self: stretch; padding-top: var(--sp-4); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
+.ck-item__sum-price { display: flex; align-items: baseline; gap: var(--sp-4); margin-left: auto; }
+.ck-item__sum-label { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
+.ck-item__sum-val { display: flex; flex-direction: column; align-items: flex-end; }
 
-.ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 7px; }
+/* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
+   sits under the chips it belongs to; hugs its text instead of spanning the column. */
+.ck-engrave-note { --a: #0070E3; --a-text: color-mix(in srgb, var(--a) 80%, black); /* info blue alone is 4.3:1 on the tint → AA needs darker text */
+  display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
+  padding: 6px 14px 6px 6px; border: 1px solid color-mix(in srgb, var(--a) 28%, #fff); border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--a) 7%, #fff); }
+.ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); }
+.ck-engrave-note__icon svg { width: 18px; height: 18px; }
+.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--a-text); }
+.ck-engrave-note a { font-weight: 600; color: var(--a-text); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
+.ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+
+/* Entry anatomy: name → one aligned data list (Artikelnummer, Hersteller, attributes)
+   → empty-engraving note → controls (+ configuration). */
+.ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
 .ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
 .ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
-.ck-item__controls { display: flex; align-items: center; justify-content: flex-start; gap: var(--sp-6); margin-top: var(--sp-1); flex-wrap: wrap; }
-.ck-links { display: flex; align-items: center; gap: var(--sp-2); }
-.ck-links button { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-body-sm); color: var(--text-muted); transition: color .15s; }
-.ck-links button:hover { color: var(--teal); }
-.ck-links .ck-remove:hover { color: var(--red-default); }
+
+/* "Konfiguration ansehen" — the controls row (edit/remove and Menge live in the price column).
+   The breakdown adds up to the Stückpreis (base unit + paid add-ons + included choices). */
+/* edit / remove: top of the price column, right-aligned, level with the product name (DS cart page);
+   the negative margin puts the icon glyphs on the same right edge as the prices */
+/* edit/remove share the action row with "Konfiguration ansehen", pushed to the right edge of the entry so the glyphs
+   line up with the price column (-8px = the button padding around the 17px glyph) */
+.ck-cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 8px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }   /* grey: teal stays reserved for the CTA */
+.ck-cfg-toggle svg { width: 16px; height: 16px; transition: transform .28s cubic-bezier(.4,0,.2,1); }   /* same timing as the panel */
+.ck-cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ck-cfg-toggle:hover { color: var(--teal-600); }
+/* one label element → one continuous underline (the flex gap between "Konfiguration" and " ansehen" broke it); chevron not underlined */
+.ck-cfg-toggle:hover .ck-cfg-toggle__label { text-decoration: underline; text-underline-offset: 3px; }
+.ck-cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.ck-cfg { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
+.ck-cfg[hidden] { display: none; }
+/* on a teal-tinted entry (every other one, hover) the box goes white so it stays a box, not a grey patch */
+.ck-item:nth-of-type(even) .ck-cfg, .ck-item:hover .ck-cfg, .ck-mini:nth-child(even) .ck-cfg { background: var(--white); }
+.ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
+  padding: 8px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
+.ck-cfg__row + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
+/* base row = "Grundgerät" (no repeat of the product name, no "1×"), same weight as every other row */
+.ck-cfg__q { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-cfg__p del { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
+.ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green-text); }
+/* Edit / remove act on the WHOLE product → they sit on the product-name line, right-aligned at the top of the price
+   column (kit Cart Page .nx-ci__acts), not next to "Konfiguration ansehen" (proximity made them read as "change / remove
+   the configuration"). Labelled in the same voice as "Konfiguration ansehen" (14px semibold graphite-700, kit icons,
+   underline on hover), split by a short hairline; remove only turns red on hover. -8px top = the buttons' own padding,
+   so the label text shares the name's first line. */
+.ck-links { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-5); margin: -8px 0 var(--sp-2); }
+.ck-links button { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 500; line-height: 1.3; color: var(--teal); white-space: nowrap; cursor: pointer;
+  transition: color .15s; }   /* kit: small action links 500, universal action colour teal */
+.ck-links button svg { flex: none; width: 18px; height: 18px; }   /* kit line icons, stroke 1.5 */
+.ck-links button span { text-underline-offset: 3px; }
+.ck-links button + button::before { content: ""; position: absolute; left: calc(var(--sp-5) / -2); top: 50%; width: 1px; height: 16px;
+  margin-top: -8px; background: var(--graphite-300); }
+.ck-links button:hover span { text-decoration: underline; }
+.ck-links button:hover { color: var(--teal-600); }
+.ck-links .ck-remove { color: var(--red); }            /* delete = universal red (kit --color-red, 4.9:1 on white); edit stays teal */
+.ck-links .ck-remove:hover { color: var(--red-600); }
 .ck-links__sep { color: var(--graphite-300); }
 
 /* quantity stepper */
 .ck-qty { display: inline-flex; align-items: center; border: 1px solid var(--graphite-300); border-radius: var(--r-m); height: 40px; background: var(--white); overflow: hidden; }
-.ck-qty button { width: 38px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .14s, color .14s; }
+.ck-qty button { width: 38px; height: 100%; display: grid; place-items: center; color: var(--schwarz); transition: background .15s, color .15s; }
 .ck-qty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
 .ck-qty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
 .ck-qty button svg { width: 14px; height: 14px; }
@@ -128,103 +237,299 @@
 .ck-qty input::-webkit-outer-spin-button, .ck-qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---- Cross-sell strip (full width) ---------------------------- */
+/* Hidden catalog (data source) + collapsed section must stay hidden even though
+   .pcard sets display:flex — [hidden] alone would be overridden. */
+.ck-xcatalog[hidden], .ck-xsell[hidden] { display: none !important; }
 .ck-xsell { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--graphite-300); }
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
-.ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 2px; }
-.ck-xsell__scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--sp-5); }
+.ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 4px; }
+/* Fixed 5 tracks (= XSELL_N) so a card keeps its 1/5 width when fewer remain —
+   auto-fit stretched a lone card across the full row (huge image). Desktop only;
+   ≤1023px this becomes the swipe carousel below. */
+.ck-xsell__scroll { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5); }
 /* Cross-sell cards — match the category-page product card (.pcard) */
-.pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .22s ease, border-color .22s ease; }
+.pcard { position: relative; display: flex; flex-direction: column; border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: #fff; overflow: hidden; transition: box-shadow .15s ease, border-color .15s ease; }
 .pcard:hover { box-shadow: var(--shadow-md); border-color: rgba(1,82,83,.25); }
 .pcard__media { position: relative; aspect-ratio: 1 / 1; background: #fff; display: grid; place-items: center; overflow: hidden; }
 .pcard__img { width: 86%; height: auto; }
 .pcard__body { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); flex: 1; }
 .pcard__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pcard__brand { font-size: var(--text-body-sm); font-weight: 400; color: var(--ink-60); }
-.pcard__rating { display: flex; align-items: center; gap: 6px; }
+.pcard__rating { display: flex; align-items: center; gap: 4px; }
 .pcard__stars { display: inline-flex; font-size: 18px; letter-spacing: 1px; }
 .pcard__stars .star { color: var(--graphite-300); }
 .pcard__stars .star.is-full { color: #FFC041; }
+.pcard__stars .star.is-half { color: transparent; background: linear-gradient(90deg, #FFC041 50%, var(--graphite-300) 50%); -webkit-background-clip: text; background-clip: text; }
 .pcard__reviews { font-size: var(--text-body-sm); color: var(--ink-60); }
 .pcard__title { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--schwarz); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.7em; }
 .pcard__title a:hover { color: var(--teal); }
-.pcard__pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.pcard__pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .pcard__ab { font-size: var(--text-body); font-weight: 400; color: var(--ink-60); }
 .pcard__price { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); }
 .pcard__price--sale { color: var(--red-default); }
 .pcard__uvp { font-size: var(--text-body-sm); color: var(--graphite-500); text-decoration: line-through; }
-.pcard__cart { margin-top: auto; padding-top: var(--sp-4); }
-.pcard__cart .ck-xadd { width: 100%; justify-content: center; padding: 0 var(--sp-4); }
-/* Cross-sell "Hinzu" — signature add button (creative, off design-system) */
-.ck-xadd { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
-  height: 42px; padding: 0 16px 0 6px; border-radius: var(--r-pill);
-  background: linear-gradient(135deg, #037b7c 0%, #014a4b 100%);
-  color: #fff; font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .01em;
+.pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: stretch; gap: var(--sp-2); }
+.pcard__cart .ck-xadd { flex: 1 1 auto; min-width: 0; }
+/* While confirming ("Hinzugefügt"), collapse the stepper so the button is full-width
+   (beats the hover/pin reveal). */
+.pcard.is-confirming .ck-xqty { max-width: 0 !important; opacity: 0 !important;
+  margin-right: calc(-1 * var(--sp-2)) !important; pointer-events: none !important; }
+
+/* Progressive disclosure — at rest the card shows only the CTA; the quantity
+   stepper is collapsed and reveals on hover / keyboard focus (pointer devices
+   only). Touch devices keep it inline. Declutters the 5-across resting grid. */
+@media (hover: hover) {
+  .pcard__cart .ck-xqty {
+    max-width: 0; opacity: 0; overflow: hidden; pointer-events: none;
+    margin-right: calc(-1 * var(--sp-2));   /* absorb the flex gap while collapsed */
+    /* calm reveal: smooth deceleration (easeOutExpo), fade trails the expansion */
+    transition: max-width .5s cubic-bezier(.16,1,.3,1),
+                margin-right .5s cubic-bezier(.16,1,.3,1),
+                opacity .34s ease .1s;
+  }
+  .pcard:hover .ck-xqty,
+  .pcard:focus-within .ck-xqty,
+  .pcard.is-qty-active .ck-xqty {   /* stays visible once the stepper is used */
+    max-width: 7rem; opacity: 1; margin-right: 0; pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) { .pcard__cart .ck-xqty { transition: none; } }
+}
+
+/* Narrow cards — decided by the CARD's width, not the screen. Inline stepper +
+   CTA needs ~228px (2×16 padding + 100 stepper + 8 gap + ~88 CTA). Below that
+   (5-across grid at 1024–1439px, phone carousel cards) the stepper stays visible
+   on its own row and the CTA goes full width: the CTA is never crushed when the
+   stepper reveals, and no empty row is left by a collapsed stepper. */
+.pcard { container: pcard / inline-size; }
+@container pcard (max-width: 227px) {
+  /* brand + 5 stars + review count need ~190px: let the rating drop under the brand */
+  .pcard__top { flex-wrap: wrap; row-gap: 4px; }
+  .pcard__cart { flex-wrap: wrap; }
+  .pcard__cart .ck-xadd { flex-basis: 100%; }
+  .pcard__cart .ck-xqty { max-width: none; opacity: 1; margin-right: 0; pointer-events: auto; }
+  /* on confirm, drop the stepper entirely so no empty row remains */
+  .pcard.is-confirming .ck-xqty { display: none; }
+}
+
+/* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
+   44px tall + 8px radius so it pairs with the button; hairline-divided segments,
+   real hover/active/disabled/focus states. */
+.ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px;
+  border: 1px solid var(--graphite-300); border-radius: var(--r-m);
+  background: var(--paper-white); overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease; }
+.ck-xqty:hover { border-color: var(--graphite-500); }
+.ck-xqty:focus-within { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(1,82,83,.14); }
+.ck-xqty button { width: 34px; height: 100%; flex: none; display: grid; place-items: center;
+  color: var(--schwarz); cursor: pointer;
+  transition: background .15s ease, color .15s ease, transform .08s ease; }
+.ck-xqty button:hover:not(:disabled) { background: var(--teal-5); color: var(--teal); }
+.ck-xqty button:active:not(:disabled) { transform: scale(.85); }
+.ck-xqty button:disabled { color: var(--graphite-300); cursor: not-allowed; }
+.ck-xqty button svg { width: 13px; height: 13px; }
+.ck-xqty input { width: 30px; height: 100%; text-align: center; border: 0; outline: none;
+  background: transparent; border-inline: 1px solid var(--graphite-300);
+  font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz);
+  font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.ck-xqty input::-webkit-outer-spin-button, .ck-xqty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ck-xqty.is-bump input { animation: ck-num-pop .22s ease; }
+@keyframes ck-num-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ck-xqty.is-bump input { animation: none; } .ck-xqty button:active:not(:disabled) { transform: none; } }
+/* Cross-sell "Hinzu" — premium add-to-cart button.
+   Design intent: calm at rest (flat teal, no shadow), responsive on hover
+   (darken to teal-600 + 1px lift + soft directional shadow), one elegant
+   icon turn as the signature. Cohesive with the design-system primary. */
+.ck-xadd { position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 var(--sp-5); border: 0;
+  border-radius: var(--r-m);
+  background: var(--teal); color: #fff;
+  font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .02em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 2px 6px rgba(1,82,83,.28), inset 0 1px 0 rgba(255,255,255,.14);
-  transition: transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease, background .25s ease; }
-.ck-xadd__icon { width: 30px; height: 30px; flex: none; border-radius: 50%; background: rgba(255,255,255,.18);
-  display: grid; place-items: center; transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease; }
-.ck-xadd__icon svg { width: 16px; height: 16px; }
-.ck-xadd__label { padding-right: 6px; }
-.ck-xadd:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(1,82,83,.34), inset 0 1px 0 rgba(255,255,255,.18); }
-.ck-xadd:hover .ck-xadd__icon { transform: rotate(90deg); background: rgba(255,255,255,.30); }
-.ck-xadd:active { transform: translateY(0) scale(.97); }
-.ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.65), 0 6px 14px rgba(1,82,83,.3); }
-.ck-xadd::after { content: ""; position: absolute; top: 0; left: -75%; width: 45%; height: 100%; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); transform: skewX(-20deg); }
-.ck-xadd:hover::after { animation: ck-shine .7s ease; }
-@keyframes ck-shine { from { left: -75%; } to { left: 130%; } }
-.ck-xadd.is-added { background: linear-gradient(135deg, #12b268 0%, #009951 100%);
-  box-shadow: 0 6px 16px rgba(0,153,81,.34), inset 0 1px 0 rgba(255,255,255,.18); animation: ck-pop .34s cubic-bezier(.34,1.56,.64,1); }
-.ck-xadd.is-added .ck-xadd__icon { transform: none; background: rgba(255,255,255,.28); }
+  transition: background .15s ease, box-shadow .15s ease, transform .15s ease; }
+.ck-xadd__icon { display: inline-flex; margin-left: -2px; }
+.ck-xadd__icon svg { width: 18px; height: 18px; display: block;
+  transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+/* DS: hover changes colour/shadow only — no lift, no scale ("no jumping") */
+.ck-xadd:hover { background: var(--teal-600); box-shadow: 0 6px 16px -8px rgba(1,82,83,.5); }
+.ck-xadd:active { transform: translateY(0) scale(.98);
+  box-shadow: 0 4px 12px -6px rgba(1,82,83,.5); }
+.ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.6); }
 .ck-xadd[aria-disabled="true"] { cursor: default; }
-@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ck-xadd, .ck-xadd__icon { transition: background .2s ease; }
-  .ck-xadd:hover, .ck-xadd:hover .ck-xadd__icon { transform: none; } .ck-xadd.is-added { animation: none; } .ck-xadd:hover::after { animation: none; } }
+@keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+/* Add → done: teal→green settle, gentle button pop, icon springs in and the
+   checkmark draws itself, label crossfades to "Hinzugefügt". */
+.ck-xadd.is-added { background: var(--green);
+  box-shadow: 0 10px 22px -8px rgba(0,153,81,.55);
+  animation: ck-pop .34s cubic-bezier(.2,.8,.2,1); }
+.ck-xadd.is-added .ck-xadd__icon { animation: ck-badge-in .34s cubic-bezier(.34,1.56,.64,1) both; }
+.ck-xadd.is-added .ck-xadd__icon svg { transform: none; }
+.ck-xadd.is-added .ck-xadd__icon svg path { stroke-dasharray: 26; stroke-dashoffset: 26;
+  animation: ck-check .42s .08s cubic-bezier(.65,0,.35,1) forwards; }
+.ck-xadd.is-added .ck-xadd__label { animation: ck-fade-up .3s .05s ease both; }
+@keyframes ck-badge-in { from { transform: scale(.4); opacity: .3; } to { transform: scale(1); opacity: 1; } }
+@keyframes ck-check { to { stroke-dashoffset: 0; } }
+@keyframes ck-fade-up { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+/* Strip choreography after an add: the added card leaves, replacement fades in. */
+.ck-xcard.is-entering { animation: ck-card-in .44s cubic-bezier(.2,.8,.2,1) both; }
+.ck-xcard.is-leaving  { animation: ck-card-out .38s cubic-bezier(.4,0,.2,1) forwards; pointer-events: none; }
+@keyframes ck-card-in  { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes ck-card-out { to { opacity: 0; transform: scale(.94); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-xadd, .ck-xadd__icon svg { transition: background .2s ease; }
+  .ck-xadd:hover, .ck-xadd:active { transform: none; }
+  .ck-xadd:hover .ck-xadd__icon svg { transform: none; }
+  .ck-xadd.is-added, .ck-xadd.is-added .ck-xadd__icon,
+  .ck-xadd.is-added .ck-xadd__label, .ck-xcard.is-entering, .ck-xcard.is-leaving { animation: none; }
+  .ck-xadd.is-added .ck-xadd__icon svg path { animation: none; stroke-dashoffset: 0; } }
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
-@media (min-width: 1024px) { .ck-aside { position: sticky; top: 96px; } }
+/* "Weiter einkaufen" from 900px: the copy inside the sticky summary column starts exactly where the head link sits
+   (61px above the column, right edge) — on load nothing moves. While scrolling, cart.js (bindContinue) glides it down via
+   --ck-cont-shift until it docks 12px above the summary box; the column sticks at site header (81px in this prototype)
+   + 12px + link (37px) + 12px, so the link is always visible. Below 900px (one column, summary not sticky) it stays in the head. */
+.ck-continue--aside { display: none; }
+@media (min-width: 900px) {
+  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 61px; --ck-cont-gap-stuck: 12px; }
+  .ck-head .ck-continue { visibility: hidden; }   /* keeps the head row's height; the aside copy takes its place */
+  .ck-continue--aside { display: inline-block; position: absolute; right: 0; bottom: calc(100% + var(--ck-cont-gap));
+    transform: translateY(var(--ck-cont-shift, 0px)); transition: transform .15s ease-out; }   /* smooths wheel jumps */
+}
+@media (prefers-reduced-motion: reduce) { .ck-continue--aside { transition: none; } }
 .ck-summary { background: var(--paper-white); border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
-  box-shadow: var(--shadow-sm); overflow: hidden; padding: var(--sp-6); }
+  box-shadow: var(--shadow-sm); overflow: hidden; --ck-pad: var(--sp-6); padding: var(--ck-pad); }
 .ck-summary__title { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz);
-  margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) var(--sp-5); padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--graphite-100); }
+  margin: calc(-1 * var(--ck-pad)) calc(-1 * var(--ck-pad)) var(--sp-4); padding: var(--sp-4) var(--ck-pad);
+  border-bottom: 1px solid var(--graphite-300); }
 
-.ck-voucher { margin-bottom: var(--sp-4); }
-.ck-voucher__toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
-.ck-voucher__toggle svg { width: 15px; height: 15px; transition: transform .2s; }
-.ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(180deg); }
-.ck-voucher__row { display: none; gap: var(--sp-2); margin-top: var(--sp-3); }
-.ck-voucher.is-open .ck-voucher__row { display: flex; }
-.ck-voucher__row input { flex: 1; min-width: 0; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
+.ck-voucher { margin-bottom: 0; }
+/* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
+   the same content edges as "Zur Kasse", PayPal and the payment logos (browser default was 6px in) */
+.ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
+/* chevron = DS Icons page "chevron-right" rotated 90° (points down, flips up when open, as in the DS flat accordion), sized
+   to the 14px label and in the label's teal so both read as one control. -4px = the icon's own inset, so the glyph meets
+   the right edge. */
+.ck-voucher__toggle svg { flex: none; width: 18px; height: 18px; margin-right: -4px; color: currentColor; transform: rotate(90deg);
+  transition: transform .28s cubic-bezier(.4,0,.2,1); }   /* same timing as the panel */
+.ck-voucher.is-open .ck-voucher__toggle svg { transform: rotate(-90deg); }
+/* Smooth expand/collapse: the panel animates its real height via grid rows (0fr → 1fr) with a fade and a slight
+   slide; closed it is visibility:hidden (after the animation) so the field cannot be tabbed into. */
+.ck-voucher__panel { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .2s ease, visibility 0s linear .28s; }
+.ck-voucher.is-open .ck-voucher__panel { grid-template-rows: 1fr; opacity: 1; visibility: visible;
+  transition: grid-template-rows .28s cubic-bezier(.4,0,.2,1), opacity .24s ease .04s, visibility 0s; }
+.ck-voucher__inner { min-height: 0; overflow: hidden; padding-top: 0; transition: padding-top .28s cubic-bezier(.4,0,.2,1); }
+.ck-voucher.is-open .ck-voucher__inner { padding-top: var(--sp-3); }   /* gap under the toggle + room for the floated label; 0 when closed */
+.ck-voucher__inner > * { transform: translateY(-4px); transition: transform .28s cubic-bezier(.4,0,.2,1); }
+.ck-voucher.is-open .ck-voucher__inner > * { transform: none; }
+.ck-voucher__row { display: flex; gap: var(--sp-2); }
+.ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
+.ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
-.ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border-radius: var(--r-m); background: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); }
+/* border-box 44px to match the input's outer height; a 1px transparent border
+   (clipped bg) insets the black fill to 42px so it optically matches the input's
+   42px white interior (input loses 1px top/bottom to its visible border). No shadow. */
+.ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border: 1px solid transparent; background-clip: padding-box; border-radius: var(--r-m); background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
-.ck-voucher__msg.is-ok { color: var(--green); }
+.ck-voucher__msg:empty { display: none; }                 /* status region stays in the DOM, invisible until filled */
+/* DS floating label (components/form-inputs): the label is the visible field name (WCAG 3.3.2), shown inside
+   the field like a placeholder and floated onto the top border on focus or once a value is present.
+   Two deviations: resting colour graphite-600 (graphite-500 is 2.6:1, too faint for a label) and a
+   half-height white backing so the notch also works on the tinted summary panel. */
+.ck-voucher__field { position: relative; flex: 1; min-width: 0; }
+.ck-voucher__field input { width: 100%; }
+.ck-voucher__label { position: absolute; left: var(--sp-4); top: 50%; transform: translateY(-50%); padding: 0;
+  font-size: var(--text-body); font-weight: 400; line-height: 1.4; color: var(--color-graphite-600); white-space: nowrap; pointer-events: none;   /* regular, also when floated */
+  background: linear-gradient(to bottom, transparent 50%, var(--white) 50%);
+  transition: top .2s cubic-bezier(.4,0,.2,1), left .2s cubic-bezier(.4,0,.2,1), font-size .2s cubic-bezier(.4,0,.2,1),
+    padding .2s cubic-bezier(.4,0,.2,1), color .2s; }
+.ck-voucher__field input:focus + .ck-voucher__label,
+.ck-voucher__field input:not(:placeholder-shown) + .ck-voucher__label {
+  top: -0.5625rem; left: 0.6875rem; transform: none; padding: 0 0.3125rem; font-size: 0.75rem; color: var(--schwarz); }
+.ck-voucher__field input:focus + .ck-voucher__label { color: var(--teal); }
+.ck-voucher__field input[aria-invalid="true"] { border-color: var(--red-default); }
+.ck-voucher__field input[aria-invalid="true"] + .ck-voucher__label { color: var(--red-default); }
+@media (prefers-reduced-motion: reduce) { .ck-voucher__label { transition: none; } }
+.ck-voucher__msg.is-ok { color: var(--green-text); }
 .ck-voucher__msg.is-err { color: var(--red-default); }
 
-.ck-divider { height: 1px; background: var(--graphite-100); margin-block: var(--sp-4); border: 0; }
 
-.ck-sum { display: flex; flex-direction: column; gap: var(--sp-3); }
-.ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-sum { display: flex; flex-direction: column; }
+.ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); padding-block: var(--sp-3); }
+/* hairline divider between each summary row (graphite-300 so it reads on the paper-white box) */
+.ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-300); }
 .ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
-.ck-sum__row.is-discount span { color: var(--green); }
-.ck-sum__free { color: var(--green); font-weight: 700; }
+.ck-sum__row[hidden] { display: none; }   /* display:flex would otherwise override [hidden] */
+/* DS cart pattern: saving label black, amount green */
+.ck-sum__row.is-discount span:last-child { color: var(--green-text); font-weight: 700; }
+
+/* ---- Sale & savings ------------------------------------------------------
+   DS language: metzler-rot badge marks the sale (red is reserved for sale
+   badges — the price itself stays black), savings amounts are green. */
+.ck-item__media { position: relative; }
+.ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
+  padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
+  font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+
+/* Savings callout in the total band — the last thing read before "Zur Kasse". Same box as the compact shipping alert
+   above it (padding, icon box, radius, 1px line — no accent stripe, kit v2.23) so both icons and texts share one left
+   edge; 8px under the alert = the two notices read as one group, 16px above them (.ck-shipalert) parts them from the lines. */
+.ck-save { display: flex; align-items: center; gap: 0.625rem; margin-top: var(--sp-2); padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  background: var(--white); border: 1px solid rgba(0,153,81,.25); border-radius: var(--r-l); }
+.ck-save[hidden] { display: none; }
+.ck-save__ico { flex: none; width: 1.875rem; height: 1.875rem; display: grid; place-items: center; border-radius: var(--r-m);
+  background: rgba(0,153,81,.10); color: var(--green); }
+.ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
+.ck-save__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ck-save__main { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
+.ck-save__main strong { color: var(--green-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-save__sub { font-size: var(--text-caption); color: var(--text-muted); }
+.ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green-text); }
+.ck-stickybar__save:empty { display: none; }
+.ck-sum__free { color: var(--green-text); font-weight: 700; }
 
 /* full-bleed tinted total band */
-.ck-total { display: flex; align-items: baseline; justify-content: space-between;
-  margin: var(--sp-5) calc(-1 * var(--sp-6)) 0; padding: var(--sp-5) var(--sp-6);
-  background: var(--teal-5); border-top: 1px solid var(--graphite-100); }
-.ck-total__label { font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); }
-.ck-total__val { text-align: right; }
-.ck-total__amount { display: block; font-size: 1.625rem; font-weight: 800; color: var(--schwarz); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.ck-total__vat { font-size: var(--text-caption); color: var(--text-muted); white-space: nowrap; }
+.ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
+  background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
+.ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+/* total line as the kit cart page (.nx-csum__row--total): label and amount both 20px / 700 — proportional to the 18px title
+   and the 14px lines below; fits the 20rem summary column on every width */
+.ck-total__label { font-size: 1.25rem; font-weight: 700; color: var(--schwarz); }
+.ck-total__amount { font-size: 1.25rem; font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* shipping + VAT detail, grouped under the total as small print */
+.ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 8px; }
+.ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ck-total__line .ck-sum__free { color: var(--green-text); }
+/* "Versandkosten" links to the shipping terms (Zahlung & Versand) — kit text link: teal, regular, underlined */
+.ck-ship-link { color: var(--teal); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.ck-ship-link:hover { color: var(--teal-600); }
+/* the delivery partner after the link, as the live checkout names it ("DHL Paket") — plain muted text, not part of the link */
+.ck-ship-carrier { color: var(--text-muted); white-space: nowrap; }
 
-.ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-5); }
+.ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
+/* "oder" separator between the two checkout CTAs */
+.ck-or { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; color: var(--text-muted); font-size: var(--text-body-sm); }
+.ck-or::before, .ck-or::after { content: ""; flex: 1; height: 1px; background: var(--graphite-300); }
 
-.ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: var(--sp-5); }
+/* Universal PayPal express button (secondary checkout) */
+.ck-paypal { width: 100%; height: 48px; border: 0; border-radius: var(--r-m);
+  background: #FFC439; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease; }
+.ck-paypal:hover { background: #F0B72A; }
+.ck-paypal:active { background: #E8AC1F; }
+.ck-paypal:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(1,82,83,.35); }
+.ck-paypal__logo { font-family: Verdana, Arial, sans-serif; font-weight: 800; font-style: italic; font-size: 16px; letter-spacing: -.3px; pointer-events: none; }
+.ck-paypal__logo .pp1 { color: #003087; }
+.ck-paypal__logo .pp2 { color: #009cde; }
+.ck-paypal__txt { font-size: var(--text-body-sm); font-weight: 600; color: #4b5563; pointer-events: none; }
+
+.ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--sp-4); }
 .ck-paylogos img { height: 22px; width: auto; border: 1px solid var(--graphite-100); border-radius: 3px; }
 
 /* ---- Mobile sticky checkout bar ------------------------------- */
@@ -234,38 +539,351 @@
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
 .ck-stickybar .btn { margin-left: auto; flex: none; }
-@media (min-width: 1024px) { .ck-stickybar { display: none; } }
+@media (min-width: 900px) { .ck-stickybar { display: none; } }
+/* Phone in landscape (≤500px high): header + bar took ~45% of the screen — the bar becomes one slim row */
+@media (max-width: 899px) and (max-height: 500px) {
+  .ck-stickybar { padding-block: var(--sp-2); }
+  .ck-stickybar__info { flex-direction: row; align-items: baseline; flex-wrap: wrap; column-gap: var(--sp-3); }
+}
+/* WCAG 2.4.11: the sticky checkout bar must not cover the focused element → keep focus scrolls clear of it */
+@media (max-width: 899px) { html { scroll-padding-bottom: 96px; } }
 
 /* ---- Mini-cart drawer ----------------------------------------- */
 .ck-drawer { position: fixed; inset: 0; z-index: 200; visibility: hidden; }
 .ck-drawer.is-open { visibility: visible; }
 .ck-drawer__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s; }
 .ck-drawer.is-open .ck-drawer__backdrop { opacity: 1; }
-.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(420px,100%); background: var(--white); box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px,100%); background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
 .ck-drawer.is-open .ck-drawer__panel { transform: translateX(0); }
-.ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-5); border-bottom: 1px solid var(--graphite-100); }
-.ck-drawer__added { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-body-sm); color: var(--green); font-weight: 700; }
-.ck-drawer__added svg { width: 18px; height: 18px; }
-.ck-drawer__close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: var(--schwarz); }
-.ck-drawer__close:hover { background: var(--paper-white); }
-.ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
-.ck-mini { display: grid; grid-template-columns: 60px 1fr auto; gap: var(--sp-3); align-items: center; }
+/* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
+.ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
+.ck-drawer__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
+.ck-drawer__count { margin-left: 8px; font-size: var(--text-body-sm); font-weight: 400; letter-spacing: 0; color: var(--text-muted); }   /* tells how many items the list holds */
+/* DS Mini Cart close: 40px square, --radius (4px), graphite-100 hover / graphite-200 pressed — matches the header basket */
+.ck-drawer__close { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: var(--r-m); color: var(--schwarz); transition: background-color .15s; }
+.ck-drawer__close svg { width: 1.5rem; height: 1.5rem; }
+.ck-drawer__close:hover { background: var(--color-graphite-100); }
+.ck-drawer__close:active { background: var(--color-graphite-200); }
+/* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
+.ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+/* scroll cue: a soft white fade over the bottom edge while more items sit below (.has-more set by cart.js) */
+.ck-drawer__body::after { content: ""; flex: none; position: sticky; bottom: 0; height: 40px; margin-top: -52px;   /* −(40 + gap) → overlays, no extra space */
+  background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.ck-drawer__body.has-more::after { opacity: 1; }
+/* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
+   coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
+.alert { --a: var(--color-teal); --a-title: var(--color-teal);
+  --a-bg: color-mix(in srgb, var(--a) 7%, var(--color-white)); --a-line: color-mix(in srgb, var(--a) 28%, var(--color-white));
+  --a-chip: color-mix(in srgb, var(--a) 14%, var(--color-white));
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.875rem 0.75rem 0.75rem;
+  border: 0.0625rem solid var(--a-line); border-radius: var(--r-l); background: var(--a-bg); }
+.alert-success { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
+.alert__icon { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: var(--r-l); background: var(--a-chip); color: var(--a); }
+.alert__icon svg { width: 1.375rem; height: 1.375rem; }
+.alert__body { flex: 1 1 auto; min-width: 0; }
+.alert__title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--a-title); }
+.alert__text { margin: 0.125rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--color-graphite-800); }
+.alert--flat { box-shadow: none; }
+.alert[hidden] { display: none; }
+.alert--compact { padding: 0.5rem 0.875rem 0.5rem 0.5rem; gap: 0.625rem; }
+.alert--compact .alert__icon { width: 1.875rem; height: 1.875rem; border-radius: var(--r-m); }
+.alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
+.alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
+/* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
+.ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
+/* compact like the "hinzugefügt" alert (same icon box); the progress bar always shows — teal while it fills,
+   full and green once free shipping is reached, so customers can follow the threshold */
+.ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
+.ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
+.ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
+.ck-drawer__list { display: flex; flex-direction: column; }
+/* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.
+   Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in the narrow panel);
+   the Konfiguration box is the cart's own (light grey, 14px rows, 8px row padding). */
+.ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
+.ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
+/* every other line tinted, as the cart's entries (.ck-item:nth-of-type(even)); the rows run edge to edge
+   (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
+.ck-mini { margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
+.ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
-.ck-mini__name { font-size: var(--text-body-sm); font-weight: 600; color: var(--schwarz); line-height: 1.3; }
-.ck-mini__meta { font-size: var(--text-caption); color: var(--text-muted); margin-top: 2px; }
-.ck-mini__price { font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-drawer__foot { border-top: 1px solid var(--graphite-100); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
-.ck-drawer__sub { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-h4); font-weight: 700; color: var(--schwarz); }
-.ck-drawer__sub span:last-child { font-variant-numeric: tabular-nums; }
+/* only the name sits beside the image (centred on it; a long name starts level with the image top); Menge, notes,
+   Konfiguration and price run the full width under both, on the image's left edge — as the cart entry on phones */
+.ck-mini { row-gap: 4px; }
+.ck-mini__main { display: contents; }
+.ck-mini__media { grid-column: 1; grid-row: 1; }
+.ck-mini__name { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
+.ck-mini__main > :not(.ck-mini__name) { grid-column: 1 / -1; min-width: 0; }
+.ck-mini__meta { margin-top: var(--sp-2); }   /* 4 + 8 = 12px under the image row (= the image–name gap) */
+.ck-mini__cfg-toggle { justify-self: start; }
+.ck-mini .ck-engrave-note p { font-size: var(--text-body-sm); }
+.ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
+.ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-mini__cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }
+.ck-mini__cfg-toggle svg { width: 16px; height: 16px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
+.ck-mini__cfg-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.ck-mini__cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
+.ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); }
+.ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
+.ck-mini__price { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-top: 4px; }
+.ck-mini__price > span:first-child { font-size: var(--text-body-sm); color: var(--text-muted); }
+.ck-mini__price b { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-mini__price del { margin-left: 6px; font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* footer: Gesamtsumme (label vs amount hierarchy) + USt. + Versandkosten, then the two actions */
+.ck-drawer__foot { border-top: 1px solid var(--graphite-300); padding: var(--sp-4) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+/* Short screens (landscape phones, ≤560px high): head + fixed totals left ~55px for the products → the whole panel
+   scrolls as one page instead, the head stays pinned so "Schließen" is always in reach. */
+@media (max-height: 560px) {
+  .ck-drawer__panel { overflow-y: auto; overscroll-behavior: contain; }
+  .ck-drawer__head { position: sticky; top: 0; z-index: 2; background: var(--white); }
+  .ck-drawer__body { flex: none; overflow: visible; }
+  .ck-drawer__body::after { display: none; }
+}
+.ck-drawer__totals { display: flex; flex-direction: column; gap: 4px; }
+.ck-drawer__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+.ck-drawer__sub > span:first-child { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); }
+.ck-drawer__sub > span:last-child { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ck-drawer__line { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-drawer__actions { display: grid; gap: var(--sp-2); }
 
 /* ---- Responsive ----------------------------------------------- */
-@media (max-width: 560px) {
-  .ck-item { grid-template-columns: 76px 1fr; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4); }
-  .ck-item__media { width: 76px; height: 76px; }
-  .ck-item__head { flex-wrap: wrap; }
-  .ck-item__pricebox { text-align: left; }
-  .ck-items__head { padding: var(--sp-4); }
-  .ck-main { padding-bottom: 88px; }
+/* Tablet & below (< two-column breakpoint): the 5-across cross-sell grid can't
+   fit a full row without stretching the last card, so it becomes a horizontal
+   swipe carousel with fixed-width cards that peek the next one. */
+@media (max-width: 1023px) {
+  .ck-xsell__scroll {
+    display: flex;
+    grid-template-columns: none;
+    gap: var(--sp-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: var(--sp-4);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    /* let cards bleed to the screen edge, then pad back so the strip aligns with the page */
+    margin: 0 calc(-1 * var(--sp-4));
+    padding: 0 var(--sp-4) var(--sp-3);
+  }
+  .ck-xsell__scroll .pcard {
+    flex: 0 0 auto;
+    width: clamp(11rem, 62%, 15rem);   /* 176–240px cards, peek the next */
+    scroll-snap-align: start;
+  }
+  /* stepper/CTA arrangement follows the card width — see @container pcard */
 }
+
+/* Tablet/desktop entry grid: the price column sits on the right ALONGSIDE the first rows
+   (name, subtitle, chips) instead of stretching the name row — a 3-line price box (sale:
+   price · old price · unit price) no longer leaves an empty gap under the product name.
+   .ck-item__head becomes display:contents so name + price box join this grid. */
+@media (min-width: 561px) {
+  .ck-item__main { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-5); row-gap: var(--sp-4); align-items: start; }
+  .ck-item__head { display: contents; }
+  .ck-item__main > * { grid-column: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 1; }
+  /* one row grid for both columns (subgrid): row 1 = name line ↔ Ändern | Entfernen, row 2 = specs ↔ Stückpreis / Anzahl,
+     so "Stückpreis" sits on the "Artikelnummer" line and "Anzahl" on "Hersteller"; a two-line name moves both columns */
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 2; grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; align-content: start; }
+  /* centre the action buttons on the name's first line — derived from the type tokens, no magic numbers:
+     (name line − button height) / 2, name line = h4 × 1.3, button = body-sm × 1.3 + 2 × 8px padding */
+  .ck-item__pricebox > .ck-links { align-self: start; margin-block: calc((var(--text-h4) * 1.3 - (var(--text-body-sm) * 1.3 + 16px)) / 2); margin-inline: 0; }
+  .ck-item__pricebox > .ck-price { align-self: start; }
+  .ck-item__main > .ck-cfg, .ck-item__main > .ck-item__sum { grid-column: 1 / -1; }
+}
+
+/* Narrow two-column range (900–1023): the item column is only ~470px next to
+   the summary, so use an 80px image and stack the price under the name instead
+   of squeezing the name into ~180px beside it. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
+  .ck-item__media { width: 80px; height: 80px; }
+  .ck-item__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }   /* rows full width → one right edge */
+  .ck-item__head { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+  .ck-item__pricebox { text-align: left; }
+}
+
+/* Phone: compact item rows */
+@media (max-width: 560px) {
+  /* Image + name/price share the top row; meta, chips, stock and controls then
+     use the FULL card width (the old layout indented everything beside the
+     image, leaving ~130px of text column on a 320px phone). .ck-item__main
+     becomes display:contents so its children join the item's grid. */
+  .ck-item { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
+    align-items: start; padding: var(--sp-5) var(--sp-4); }
+  .ck-item__media { width: 64px; height: 64px; grid-column: 1; grid-row: 1; }
+  .ck-item__main { display: contents; }
+  .ck-item__main > * { grid-column: 1 / -1; }
+  /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,
+     so labels share one left edge and prices, actions and line total share the entry's right edge (= stacked view) */
+  .ck-item__main > .ck-item__head { display: contents; }
+  .ck-item__main > .ck-item__head > .ck-item__name { grid-column: 2; grid-row: 1; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 1 / -1; }
+  .ck-item__pricebox { text-align: left; }
+  .ck-price { min-width: 0; }
+  /* compact entry: tighter rhythm, 16px name, the configuration toggle stays on the controls row with a
+     short label ("Konfiguration"; full label kept as aria-label) — saves a full row per configured item */
+  .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
+  .ck-item__name { font-size: var(--text-body); }
+  .ck-item__total { font-size: var(--text-body); }
+  .ck-cfg-toggle__more { display: none; }
+  .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
+  .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
+  .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
+  /* undo notice: the message takes the full width next to ✕ (a long name no longer stacks five lines high),
+     "Rückgängig" goes under it, its text on the message's left edge */
+  .ck-undo { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sp-2); row-gap: 0;
+    padding: var(--sp-3) var(--sp-4); }
+  .ck-undo__msg { grid-column: 1; grid-row: 1; align-self: center; margin: 0; }
+  .ck-undo__close { grid-column: 2; grid-row: 1; }
+  .ck-undo__btn { grid-column: 1; grid-row: 2; justify-self: start; margin-left: calc(-1 * var(--sp-3)); }
+  .ck-summary { --ck-pad: var(--sp-4); }              /* summary inset = item inset on phones */
+  .ck-main { padding-bottom: 88px; }                  /* room for the sticky checkout bar */
+  /* let the total label + amount stack instead of forcing a min-width overflow
+     on very narrow screens (the full-bleed band otherwise can't shrink) */
+  .ck-total__main { flex-wrap: wrap; row-gap: var(--sp-1); }
+}
+
+/* Touch devices: grow the small controls to a comfortable ~44px tap target
+   (keeps the compact sizing on precise-pointer/desktop). */
+@media (pointer: coarse) {
+  .ck-links button { min-height: 44px; }
+  .ck-voucher__toggle { min-height: 44px; }
+  .ck-drawer__close { width: 44px; height: 44px; }
+  .ck-undo__btn { min-height: 44px; }
+  .ck-undo__close { width: 44px; height: 44px; }
+  .ck-cfg-toggle { min-height: 44px; }
+  .ck-price .ck-qty { height: 44px; }
+  .ck-price .ck-qty button { width: 44px; }
+  /* text links: taller hit area through inline padding — the line layout doesn't move */
+  .ck-ship-link, .ck-engrave-note a { padding-block: 0.5rem; }
+  /* iOS Safari zooms the page into any field under 16px on focus */
+  .ck-qty input, .ck-xqty input { font-size: 1rem; }
+}
+
+/* ---- Added cart-item motion (removal handled above via .is-removing) ---- */
+/* Added (or restored) line: slides in and HOLDS the exact DS tokens — background
+   --color-teal-50 (#F2F6F6, "subtle brand-tinted background, selected row") + 2px
+   --color-teal edge — for ~1.6 s, then a short 0.4 s fade back. (No long fade: in-between shades are not tokens.)
+   The slide is transform-only, so the row is never semi-transparent. */
+.ck-item { scroll-margin-block: 112px 24px; }        /* clear the sticky header when revealed */
+.ck-item.is-adding { animation: ck-item-in .4s cubic-bezier(.2,.8,.2,1), ck-item-flash 2s linear; }
+@keyframes ck-item-in { from { transform: translateY(-8px); } to { transform: none; } }
+@keyframes ck-item-flash {
+  0%, 80% { background-color: var(--teal-50); box-shadow: inset 2px 0 0 var(--teal); }
+  100% { box-shadow: inset 2px 0 0 rgba(1,82,83,0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ck-item.is-adding { animation: ck-item-flash 2s steps(1, end); }   /* highlight without motion */
+  .ck-undo { animation: none; }
+  .ck-undo.is-closing { transition: none; }
+  .ck-item.is-removing, .ck-stickybar, .ck-drawer__panel, .ck-drawer__backdrop,
+  .ck-cfg-toggle svg, .ck-mini__cfg-toggle svg, .ck-voucher__toggle svg, .ck-xqty, .ck-voucher__panel, .ck-voucher__inner, .ck-voucher__inner > * { transition: none !important; }
+}
+
+/* screen-reader-only text (spoken "statt" before struck prices, "Fehler:" prefixes, live region) */
+.ck-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* (kept last so it overrides the ≥561px entry grid placement above) */
+/* Entry too narrow for name + price side by side (e.g. 1024px laptop next to the summary): the price column moves
+   under the name and everything spans the full width, instead of squeezing the details into a strip. */
+@container ckmain (max-width: 33rem) {
+  .ck-item__main > *, .ck-item__main > .ck-item__head > .ck-item__name,
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { grid-column: 1 / -1; grid-row: auto; }
+  .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; display: block; }   /* stacked: no shared rows; prices, actions and line total share the entry's right edge */
+  .ck-item__pricebox > .ck-links { margin: -8px 0 var(--sp-2); }
+}
+
+/* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
+   drawer (zero specificity via :where, so component-specific focus styles still win). The quantity fields used
+   outline:none with no replacement — they now get an inset ring. */
+:where(.ck-main, .ck-drawer, .ck-stickybar) :where(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.ck-qty input:focus-visible, .ck-xqty input:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+/* ---- Empty cart -------------------------------------------------------------------------------------------------
+   Centered card: icon, heading, one sentence, primary "Weiter einkaufen", category links (DS secondary style, square
+   4px corners), help line. Mirrors the live shop's empty state. */
+.ck-layout[hidden], .ck-stickybar[hidden], .ck-empty[hidden] { display: none !important; }
+.ck-empty { margin-top: var(--sp-2); }
+.ck-empty__card { max-width: 40rem; margin: 0 auto; padding: var(--sp-10) var(--sp-6); text-align: center; background: var(--white);
+  border: 1px solid var(--graphite-300); border-radius: var(--r-xl); }
+.ck-empty__icon { display: inline-grid; place-items: center; width: 4rem; height: 4rem; margin-bottom: var(--sp-4); border-radius: 50%;
+  background: var(--teal-50); color: var(--teal); }
+.ck-empty__icon svg { width: 1.75rem; height: 1.75rem; }
+.ck-empty__title { margin: 0; font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); }
+.ck-empty__title:focus { outline: none; }
+.ck-empty__text { max-width: 28rem; margin: var(--sp-2) auto var(--sp-6); font-size: var(--text-body); line-height: 1.5; color: var(--graphite-700); }
+.ck-empty__cta { display: inline-flex; justify-content: center; box-sizing: border-box; min-width: min(14rem, 100%); max-width: 100%; }
+.ck-empty__cats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-8); padding-top: var(--sp-6);
+  border-top: 1px solid var(--graphite-300); }
+.ck-empty__cats a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--graphite-300);
+  border-radius: var(--r-m); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); text-decoration: none; transition: background-color .15s, border-color .15s; }
+.ck-empty__cats a:hover { background: var(--teal-5); border-color: var(--teal); }
+.ck-empty__help { margin: var(--sp-6) 0 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-empty__help a { font-weight: 600; color: var(--teal); }
+@media (max-width: 560px) { .ck-empty__card { padding: var(--sp-8) var(--sp-4); } .ck-empty__cta { width: 100%; } }
+
+/* drawer opened on an empty cart: message only, no totals / checkout */
+.ck-drawer__empty { margin: var(--sp-4) 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-drawer.is-empty #ckShip, .ck-drawer.is-empty .ck-drawer__totals, .ck-drawer.is-empty .ck-drawer__actions .btn--primary { display: none; }
+
+/* ---- DS Alert "Hinweis" helpers (shared) ---------------------------------------------------------------------- */
+.alert-info { --a: #0070E3; --a-title: color-mix(in srgb, #0070E3 80%, black); }   /* darker title for AA on the tint (6.1:1) */
+.alert[hidden] { display: none; }
+
+/* ---- Kit toast (Alerts · Toast + Position · Toast-Stapel) — "Im Prototyp nicht verbunden" -------------------------
+   Fixed top right on the page inset, max 26rem, newest on top, floating (kit --shadow-card), closable. While the drawer
+   is open (≥ 900px) the stack moves left of the panel so it never covers the drawer's ✕. */
+.ck-toasts { position: fixed; top: 1rem; right: 1.25rem; z-index: 1100; display: flex; flex-direction: column; gap: 0.75rem;
+  width: min(26rem, calc(100vw - 2.5rem)); }
+@media (min-width: 48rem) { .ck-toasts { right: 3.125rem; } }
+@media (min-width: 87.5625rem) { .ck-toasts { right: 6.25rem; } }
+@media (min-width: 900px) { .ck-drawer.is-open ~ .ck-toasts { right: calc(min(480px, 100%) + 1.25rem); } }
+.ck-toasts:empty { display: none; }
+.ck-toasts .alert { box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.08); animation: ck-toast-in .22s cubic-bezier(.4,0,.2,1); }
+@keyframes ck-toast-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+.alert__close { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; margin: 0 -0.375rem 0 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: var(--r-m); background: transparent; color: var(--color-graphite-600); cursor: pointer;
+  transition: background-color .15s, color .15s; }
+.alert__close svg { width: 0.875rem; height: 0.875rem; }
+.alert__close:hover { background: var(--a-chip); color: var(--a-title); }
+@media (prefers-reduced-motion: reduce) { .ck-toasts .alert { animation: none; } }
+
+/* ---- Applied voucher = kit filter chip (Components · Filter Chips) with its ✕ tile (NAV-03 in 1rem) ---------------
+   The chip replaces the field row while a code is active; the ✕ button's hit area reaches past the 1rem tile
+   (24px, 44px on touch) without changing the chip's 34px height. */
+.ck-voucher.has-code .ck-voucher__row { display: none; }
+.ck-voucher__applied[hidden] { display: none; }
+.filter-chip { display: inline-flex; align-items: center; gap: 0.3125rem; height: 2.125rem; padding: 0 0.625rem;
+  border: 0.0625rem solid var(--color-teal-100); border-radius: var(--r-m); background: var(--white); font-size: var(--text-body-sm); color: var(--schwarz); }
+.filter-chip b { color: var(--teal); font-weight: 700; }
+.ck-voucher__remove { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 -0.25rem 0 0.125rem; padding: 0;
+  border: 0; background: none; cursor: pointer; }
+.filter-chip__remove { display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 0.125rem;
+  background: var(--teal); color: var(--white); }
+.filter-chip__remove svg { display: block; width: 1rem; height: 1rem; }
+.ck-voucher__remove:hover .filter-chip__remove { background: var(--teal-600); }
+@media (pointer: coarse) {   /* touch: 44px hit areas, negative margins keep the toast and chip at their kit size */
+  .alert__close { width: 44px; height: 44px; margin: -0.5rem -0.75rem -0.5rem 0; }
+  .ck-voucher__remove { width: 44px; height: 44px; margin: -0.3125rem -0.75rem -0.3125rem -0.25rem; }
+  /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
+  .ck-price .ck-qty, .ck-xqty { height: 46px; }
+  .ck-xqty button { width: 44px; }
+  .ck-price .ck-qty input, .ck-xqty input { width: 44px; }
+  /* text controls: an invisible ::after stretches the hit area to ≥ 44px; the line layout doesn't move */
+  .ck-continue:not(.ck-continue--aside), .ck-mini__cfg-toggle { position: relative; }
+  .ck-continue::after { content: ""; position: absolute; inset: -4px 0; }
+  .ck-mini__cfg-toggle::after { content: ""; position: absolute; inset: -8px 0; }
+}
+
+/* ---- Drawer: voucher row above the Gesamtsumme (the total already includes it) — same look as the summary row */
+.ck-drawer__voucher[hidden] { display: none; }
+.ck-drawer__voucher { margin-bottom: var(--sp-1); }
+.ck-drawer__voucher > span:last-child { color: var(--green-text); font-weight: 700; }
+
+/* ---- Drawer: the line just added scrolls into view and lights up teal-50 for ~900 ms (cart.js revealMini) */
+.ck-mini { transition: background-color .3s ease; }
+.ck-mini.is-new { background: var(--teal-50); }
+@media (prefers-reduced-motion: reduce) { .ck-mini { transition: none; } }

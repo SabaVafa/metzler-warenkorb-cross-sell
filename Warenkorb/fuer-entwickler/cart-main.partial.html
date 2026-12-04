@@ -3,7 +3,7 @@
   <div class="container">
     <ol>
       <li><a href="#">Home</a></li>
-      <li aria-hidden="true"><svg><use href="#i-chevron-right"/></svg></li>
+      <li aria-hidden="true"><svg aria-hidden="true" data-icon="NAV-10-chevron-rechts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></li>
       <li><span aria-current="page">Warenkorb</span></li>
     </ol>
   </div>
@@ -19,13 +19,22 @@
       <div class="ck-head">
         <div class="ck-head__title">
           <h1>Warenkorb</h1>
-          <span class="ck-head__count" id="ckCount">3 Artikel</span>
         </div>
-        <a class="ck-continue" href="index.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
-          Weiter einkaufen
-        </a>
+        <a class="ck-continue" href="https://edelstahl-tuerklingel.de/"><svg aria-hidden="true" data-icon="NAV-08-pfeil-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10.5 6.5L5 12l5.5 5.5"/></svg><span>Weiter einkaufen</span></a>
       </div>
+
+      <!-- Empty cart (as on the live shop): message, continue shopping, categories, help. Shown by cart.js once the
+           last line is gone and its undo has run out; the item layout and the sticky bar are hidden then. -->
+      <section class="ck-empty" id="ckEmpty" aria-labelledby="ckEmptyTitle" hidden>
+        <div class="ck-empty__card">
+          <span class="ck-empty__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span>
+          <h2 class="ck-empty__title" id="ckEmptyTitle" tabindex="-1">Ihr Warenkorb ist leer</h2>
+          <p class="ck-empty__text">Stöbern Sie in unseren Kategorien und finden Sie das passende Produkt für Ihr Zuhause.</p>
+          <a class="btn btn--primary ck-empty__cta" href="https://edelstahl-tuerklingel.de/">Weiter einkaufen</a>
+          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="#">Briefkästen</a><a href="#">Sprechanlagen</a><a href="#">Mülltonnenboxen</a><a href="#">Paketboxen</a><a href="#">Türklingeln</a><a href="#">Hausnummern &amp; Schriftzüge</a><a href="#">Außenleuchten</a><a href="#">Garten &amp; Aufbewahrung</a><a href="#">Zubehör</a></nav>
+          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="#">Kontakt aufnehmen</a></p>
+        </div>
+      </section>
 
       <div class="ck-layout">
 
@@ -34,90 +43,122 @@
 
           <!-- Items -->
           <div class="ck-items" id="ckItems">
-            <div class="ck-items__head"><span class="ck-items__title">Artikel</span><span class="ck-items__count">3 Positionen</span></div>
+            <div class="ck-items__head"><h2 class="ck-items__title">Artikel</h2><span class="ck-items__count"><strong id="ckCount">6 Artikel</strong><span aria-hidden="true"> · </span><span id="ckPos">5 Positionen</span></span></div>
+            <!-- Engraved products with different fonts (cart.js shows it): the live configurator warns "Bereits in Ihrem
+                 Warenkorb: Produkt mit Schriftart …"; the cart repeats it where all lines are visible. DS Alert "Hinweis". -->
 
-            <!-- Item 1 — VDM10 (configured + engraving) -->
-            <article class="ck-item" data-price="699.00" data-qty="1">
+            <!-- Item 5 — Briefkasten-Anlage mit Video & Paketbox (Kombiprodukt: 2 Kategorien) -->
+            <article class="ck-item" data-base="899.00" data-price="1187.97" data-qty="1" data-cat="briefkasten sprechanlage" data-sku="22990-AN" data-model="siebert home" data-included="poe_switch4 reiniger" data-ship="2026-11-30/2026-12-02" data-ship-note="Anfertigung">
+              <div class="ck-item__media"><img src="Product%20Image/briefkasten-paketbox-video.png" alt="Metzler Briefkastenanlage, konfiguriert"></div>
+              <div class="ck-item__main">
+                <div class="ck-item__head">
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-briefkasten-rostfrei-und-massiv-ral7016-anthrazitgrau-mit-videosprechanlage-vdm10-20-modell-siebert">Metzler Briefkasten rostfrei und massiv, RAL7016 Anthrazitgrau mit Videosprechanlage VDM10 2.0, Modell Siebert</a></h3>
+                  <div class="ck-item__pricebox">
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">899,00 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">1</dd></div></dl>
+                  </div>
+                </div>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>36045</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div><div class="ck-live__row ck-live__row--group"><dt>Farbe:</dt><dd>RAL 7016 Anthrazitgrau</dd></div></dl>
+                <!-- engraving left empty in the configurator (optional step) → say what arrives, offer the fix -->
+                <div class="ck-engrave-note"><span class="ck-engrave-note__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="STA-04-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5" /><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none" /></svg></span><p>Ohne Gravur – Ihr Namensschild wird leer geliefert. <a href="https://edelstahl-tuerklingel.de/metzler-briefkasten-rostfrei-und-massiv-ral7016-anthrazitgrau-mit-videosprechanlage-vdm10-20-modell-siebert">Gravur hinzufügen</a></p></div>
+                <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22990-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis wie konfiguriert:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>1.187,97 €</span></span></span></div>
+                <div class="ck-cfg" id="ckCfg-22990-AN" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Anschluss: LAN / PoE</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Metzler Intercom Innenstation Home, 7 Zoll Touchscreen, LAN PoE, schwarz</span><span class="ck-cfg__p">199,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Intercom PoE+ Switch 4 x PoE</span><span class="ck-cfg__p">49,99 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Metzler Tischhalterung für Intercom Innenstation Home</span><span class="ck-cfg__p">29,99 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Metzler Reiniger für pulverbeschichtete Oberflächen &amp; Edelstahl</span><span class="ck-cfg__p">9,99 €</span></div></div>
+              </div>
+            </article>
+            <article class="ck-item" data-base="89.99" data-price="167.96" data-qty="2" data-cat="briefkasten" data-sku="29323" data-model="siebert" data-ship="2026-12-01/2026-12-03" data-ship-note="Gravur">
+              <div class="ck-item__media"><img src="Product%20Image/briefkasten-ohne-gravur.webp" alt="Metzler Briefkasten Siebert Anthrazit RAL 7016"></div>
+              <div class="ck-item__main">
+                <div class="ck-item__head">
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-briefkasten-anthrazit-ral-7016-hochwertiger-stahl-siebert">Metzler Briefkasten Anthrazit RAL 7016 hochwertiger Stahl | Siebert</a></h3>
+                  <div class="ck-item__pricebox">
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">89,99 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">2</dd></div></dl>
+                  </div>
+                </div>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>29323</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div><div class="ck-live__row ck-live__row--group"><dt>Schriftart:</dt><dd>Schriftart 99</dd></div><div class="ck-live__row"><dt>Farbe:</dt><dd>RAL 7016 Anthrazitgrau</dd></div><div class="ck-live__row ck-live__row--pair"><dt>Namensschild:</dt><dd>Familie Schneider</dd></div><div class="ck-live__row"><dt>Schriftgröße:</dt><dd>20,0</dd></div><div class="ck-live__row ck-live__row--pair"><dt>Straße:</dt><dd>Lindenstraße</dd></div><div class="ck-live__row"><dt>Schriftgröße:</dt><dd>20,8</dd></div><div class="ck-live__row ck-live__row--pair"><dt>Hausnummer:</dt><dd>12</dd></div><div class="ck-live__row"><dt>Schriftgröße:</dt><dd>68</dd></div></dl>
+                <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-29323" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis wie konfiguriert:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>335,92 €</span></span></span></div>
+                <div class="ck-cfg" id="ckCfg-29323" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Zustellbenachrichtigung Briefkasten</span><span class="ck-cfg__p">59,99 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkastenschild „Bitte keine Werbung“ – Edelstahl VA gebürstet, selbstklebend</span><span class="ck-cfg__p">8,99 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkastenschild „Bitte keine Werbung“ – Anthrazitgrau RAL 7016, pulverbeschichtet</span><span class="ck-cfg__p">8,99 €</span></div></div>
+              </div>
+            </article>
+
+            <!-- Item 1 — VDM10 (configured + engraving).
+                 data-model = product model for the accessories' data-fits; data-included = accessory keys already in the
+                 configuration (excluded from suggestions), e.g. the Siebert set above: data-included="poe_switch4 reiniger". -->
+            <article class="ck-item" data-base="649.00" data-price="699.00" data-qty="1" data-cat="sprechanlage" data-sku="31101-AN" data-model="colson" data-ship="2026-12-01/2026-12-03" data-ship-note="Gravur">
               <div class="ck-item__media"><img src="Product%20Image/Sprechanlage/video-station.png" alt="Metzler VDM10 2.0 Video-Türsprechanlage Colson"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
-                  <h3 class="ck-item__name"><a href="index.html">VDM10 2.0 Video-Türsprechanlage | Colson</a></h3>
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-vdm10-20-video-tuersprechanlage-1-klingeltaster-colson">Metzler VDM10 2.0 Video-Türsprechanlage | 1 Klingeltaster | Colson</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>699,00 €</span>
-                    <span class="ck-item__unit">699,00 € / Stück</span>
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">649,00 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">1</dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Metzler · Art-Nr. 31101-AN · 2-Draht-BUS · 1 Klingeltaster</p>
-                <div class="ck-specs">
-                  <span class="ck-chip"><span class="ck-chip__sw" style="background:#383e42"></span>Anthrazit RAL 7016</span>
-                  <span class="ck-chip ck-chip--engrave"><span class="ck-engrave-label">Gravur</span><span class="ck-engrave-text">Familie Weber</span></span>
-                </div>
-                <p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-edit">Ändern</button>
-                    <span class="ck-links__sep">·</span>
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>31101</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div><div class="ck-live__row ck-live__row--group"><dt>Schriftart:</dt><dd>Schriftart 7</dd></div><div class="ck-live__row"><dt>Farbe:</dt><dd>RAL 7016 Anthrazitgrau</dd></div><div class="ck-live__row ck-live__row--pair"><dt>Namensschild:</dt><dd>Familie Weber</dd></div><div class="ck-live__row"><dt>Schriftgröße:</dt><dd>14,6</dd></div></dl>
+                <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31101-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis wie konfiguriert:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>699,00 €</span></span></span></div>
+                <div class="ck-cfg" id="ckCfg-31101-AN" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Aufputz-Montagerahmen</span><span class="ck-cfg__p">25,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Netzteil 24 V</span><span class="ck-cfg__p">25,00 €</span></div></div>
               </div>
             </article>
 
             <!-- Item 2 — Innenstation -->
-            <article class="ck-item" data-price="349.00" data-qty="1">
-              <div class="ck-item__media"><img src="Product%20Image/Innenstation/metzler-intercom-innenstation-ultra-10-zoll-touchscreen-lan-poe-schwarz.webp" alt="Metzler Innenstation Ultra 10 Zoll"></div>
+            <article class="ck-item" data-price="329.00" data-qty="1" data-cat="innenstation" data-sku="39510-SW" data-model="ultra" data-ship="2026-11-27/2026-11-28">
+              <div class="ck-item__media"><img src="Product%20Image/Innenstation/metzler-intercom-innenstation-ultra-10-zoll-touchscreen-lan-poe-schwarz.webp" alt="Metzler Intercom Innenstation Ultra, schwarz"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
-                  <h3 class="ck-item__name"><a href="index.html">Innenstation Ultra | 10″ Touchscreen | LAN PoE</a></h3>
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-intercom-innenstation-ultra-10-zoll-touchscreen-lan-poe-schwarz">Metzler Intercom Innenstation Ultra, 10 Zoll Touchscreen, LAN PoE, schwarz</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>349,00 €</span>
-                    <span class="ck-item__unit">349,00 € / Stück</span>
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">329,00 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd><div class="ck-qty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div></dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Metzler · Art-Nr. 39510-SW · Schwarz · Wandmontage</p>
-                <p class="ck-item__avail">Auf Lager · Lieferung <b>Di, 25.–Do, 27. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="1" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
-                  </div>
-                </div>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>29407</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div></dl>
+                <div class="ck-item__sum"><span class="ck-item__sum-price"><span class="ck-item__sum-label">Zwischensumme:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>329,00 €</span></span></span></div>
               </div>
             </article>
 
             <!-- Item 3 — Briefkasten (sale) -->
-            <article class="ck-item" data-price="189.00" data-was="209.00" data-qty="2">
-              <div class="ck-item__media"><img src="Product%20Image/briefkasten-ohne-gravur.webp" alt="Metzler Briefkasten Lepo ohne Gravur"></div>
+            <article class="ck-item" data-base="189.00" data-price="189.00" data-was="209.00" data-qty="2" data-cat="briefkasten" data-sku="22140-AN" data-model="lepo" data-ship="2026-11-27/2026-11-28">
+              <div class="ck-item__media"><img src="Product%20Image/briefkasten-ohne-gravur.webp" alt="Metzler Briefkasten Lepo"></div>
               <div class="ck-item__main">
                 <div class="ck-item__head">
-                  <h3 class="ck-item__name"><a href="index.html">Briefkasten Lepo | ohne Gravur</a></h3>
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-briefkasten-aus-hochwertigem-stahl-pulverbeschichtet-lepo">Metzler Briefkasten aus hochwertigem Stahl pulverbeschichtet | Lepo</a></h3>
                   <div class="ck-item__pricebox">
-                    <span class="ck-item__total" data-line>378,00 €</span>
-                    <span class="ck-item__was">419,00 €</span>
-                    <span class="ck-item__unit">189,00 € / Stück</span>
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">189,00 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">2</dd></div></dl>
                   </div>
                 </div>
-                <p class="ck-item__meta">Metzler · Art-Nr. 22140-AN · Anthrazit RAL 7016 · Aufputz</p>
-                <p class="ck-item__avail">Auf Lager · Lieferung <b>Mo, 24.–Mi, 26. Aug.</b></p>
-                <div class="ck-item__controls">
-                  <div class="ck-qty" data-qty>
-                    <button type="button" data-dec aria-label="Menge verringern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-                    <input type="text" inputmode="numeric" value="2" aria-label="Menge">
-                    <button type="button" data-inc aria-label="Menge erhöhen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-                  </div>
-                  <div class="ck-links">
-                    <button type="button" class="ck-remove">Entfernen</button>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>42877</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div><div class="ck-live__row ck-live__row--group"><dt>Farbe:</dt><dd>RAL 7016 Anthrazitgrau</dd></div></dl>
+                <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-22140-AN" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis wie konfiguriert:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>378,00 €</span><span class="ck-item__was">418,00 €</span></span></span></div>
+                <div class="ck-cfg" id="ckCfg-22140-AN" hidden><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">Montage: Aufputz</span><span class="ck-cfg__p is-incl">inklusive</span></div></div>
+              </div>
+            </article>
+
+            <!-- Item 4 — Video-Türstation (2. Sprechanlagen-Position) -->
+            <article class="ck-item" data-base="849.00" data-price="899.00" data-qty="1" data-cat="sprechanlage" data-sku="31180-FR" data-model="sdm10x" data-ship="2026-11-27/2026-11-28">
+              <div class="ck-item__media"><img src="Product%20Image/Sprechanlage/metzler-video-tuerstation-gesichtserkennung.png" alt="Metzler Türsprechanlage SDM10X mit Gesichtserkennung"></div>
+              <div class="ck-item__main">
+                <div class="ck-item__head">
+                  <h3 class="ck-item__name"><a href="https://edelstahl-tuerklingel.de/metzler-tuersprechanlage-mit-kamera-gesichtserkennung-touch-display-live-hd-video-ein-und-mehrfamilien-sdm10x">Metzler Türsprechanlage mit Kamera | Gesichtserkennung | Touch-Display | Live-HD-Video | Ein- und Mehrfamilien | SDM10X</a></h3>
+                  <div class="ck-item__pricebox">
+                    <!-- actions on the whole product: on the name line, above the prices (kit Cart Page .nx-ci__acts) -->
+                    <div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div>
+                    <dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">849,00 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">1</dd></div></dl>
                   </div>
                 </div>
+                <!-- entry data as on the live cart: Artikelnummer · Hersteller, then label:value rows -->
+                <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>40132</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div></dl>
+                <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-31180-FR" aria-label="Konfiguration ansehen"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis wie konfiguriert:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>899,00 €</span></span></span></div>
+                <div class="ck-cfg" id="ckCfg-31180-FR" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">RFID-Kartenleser</span><span class="ck-cfg__p">50,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q"></span><span class="ck-cfg__n">System: IP</span><span class="ck-cfg__p is-incl">inklusive</span></div></div>
               </div>
             </article>
 
@@ -135,37 +176,56 @@
 
             <!-- Voucher -->
             <div class="ck-voucher" id="ckVoucher">
-              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle">
+              <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle" aria-expanded="false" aria-controls="ckVoucherPanel">
                 Gutschein einlösen
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
               </button>
-              <div class="ck-voucher__row">
-                <input type="text" id="ckVoucherInput" placeholder="Gutscheincode" aria-label="Gutscheincode">
-                <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
+              <!-- expands by animating its real height (grid rows 0fr → 1fr), not display:none -->
+              <div class="ck-voucher__panel" id="ckVoucherPanel">
+                <div class="ck-voucher__inner">
+                  <div class="ck-voucher__row">
+                    <!-- DS floating label: sits in the field like a placeholder, floats onto the border on focus / with a value -->
+                    <div class="ck-voucher__field">
+                      <input type="text" id="ckVoucherInput" placeholder=" " autocomplete="off" spellcheck="false">
+                      <label class="ck-voucher__label" for="ckVoucherInput">Gutscheincode</label>
+                    </div>
+                    <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
+                  </div>
+                  <!-- applied code: kit filter chip with ✕ (NAV-03 in the 1rem tile); the field row hides while it shows -->
+                  <div class="ck-voucher__applied" id="ckVoucherApplied" hidden><span class="filter-chip">Gutschein <b id="ckVoucherChipCode"></b><button type="button" class="ck-voucher__remove" id="ckVoucherRemove" aria-label="Gutschein entfernen"><span class="filter-chip__remove" aria-hidden="true"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></button></span></div>
+                  <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
+                </div>
               </div>
-              <p class="ck-voucher__msg" id="ckVoucherMsg" hidden></p>
             </div>
 
-            <hr class="ck-divider">
-
             <div class="ck-sum">
-              <div class="ck-sum__row"><span>Zwischensumme</span><span id="ckSub">1.466,00 €</span></div>
-              <div class="ck-sum__row is-discount"><span>Rabatt (Sale)</span><span id="ckDisc">−40,00 €</span></div>
-              <div class="ck-sum__row"><span>Versand</span><span class="ck-sum__free">Kostenlos</span></div>
-              <div class="ck-sum__row is-muted"><span>enthaltene MwSt. (19%)</span><span id="ckVat">227,68 €</span></div>
+              <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
             </div>
 
             <div class="ck-total">
-              <span class="ck-total__label">Gesamt</span>
-              <span class="ck-total__val">
+              <div class="ck-total__main">
+                <span class="ck-total__label">Gesamtsumme</span>
                 <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
-                <span class="ck-total__vat">inkl. MwSt. · Versand kostenlos</span>
-              </span>
+              </div>
+              <div class="ck-total__lines">
+                <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
+                <div class="ck-total__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
+              </div>
+              <!-- free-shipping progress right under "Versandkosten": explains its 0,00 € / what is missing (same component as in the drawer) -->
+              <div class="alert alert--flat alert--compact ck-shipalert"><span class="alert__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg></span><div class="alert__body"><p class="alert__title"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill"></div></div></div></div>
+              <!-- Savings callout — filled/hidden by recalc() in cart.js -->
+              <div class="ck-save" id="ckSave">
+                <span class="ck-save__ico" aria-hidden="true"><svg aria-hidden="true" data-icon="FEA-29-preisvorteil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H19a1.5 1.5 0 0 1 1.5 1.5v6.4a1.5 1.5 0 0 1-.44 1.06l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-6.4-6.4a1.5 1.5 0 0 1 0-2.12l7.6-7.6a1.5 1.5 0 0 1 1.06-.44z"/><circle cx="16.25" cy="7.75" r="1.5"/><path d="M9 12.5h5.5"/></svg></span>
+                <span class="ck-save__txt"><span class="ck-save__main">Sie sparen <strong id="ckSaveAmt">40,00 €</strong></span><span class="ck-save__sub" id="ckSaveSub">gegenüber dem regulären Preis</span></span>
+              </div>
             </div>
 
-            <a href="#" class="btn btn--primary btn--lg ck-checkout">
+            <a href="#" class="btn btn--primary btn--lg ck-checkout" data-ck-checkout>
               Zur Kasse
               </a>
+              <div class="ck-or"><span>oder</span></div>
+              <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
+
 
                                     <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
               <img src="Paymentshipping%20logos/payment/VISA.png" alt="Visa">
@@ -176,73 +236,194 @@
               <img src="Paymentshipping%20logos/payment/SEPA.png" alt="SEPA">
             </div>
           </div>
+          <!-- desktop: "Weiter einkaufen" travels with the sticky summary column (phones: link in the page head) -->
+          <a class="ck-continue ck-continue--aside" href="https://edelstahl-tuerklingel.de/"><svg aria-hidden="true" data-icon="NAV-08-pfeil-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10.5 6.5L5 12l5.5 5.5"/></svg><span>Weiter einkaufen</span></a>
         </aside>
 
       </div><!-- /.ck-layout -->
 
-      <!-- Passendes Zubehör – volle Breite -->
-      <section class="ck-xsell" aria-labelledby="ckXsellTitle">
+      <!-- Passendes Zubehör – volle Breite.
+           Die Karten werden von cart.js (getSuggestions/renderXsell) dynamisch aus
+           #ckXcatalog erzeugt, passend zu den Kategorien im Warenkorb und ohne bereits
+           konfigurierte oder bereits im Warenkorb liegende Positionen. -->
+      <section class="ck-xsell" aria-labelledby="ckXsellTitle" id="ckXsell" hidden>
             <div class="ck-xsell__head">
               <div>
                 <span class="ck-eyebrow">Empfohlen</span><h2 class="ck-xsell__title" id="ckXsellTitle">Passendes Zubehör</h2>
               </div>
             </div>
-            <div class="ck-xsell__scroll">
+            <!-- von renderXsell() befüllt -->
+            <div class="ck-xsell__scroll" id="ckXsellScroll"></div>
+          </section>
 
-              <article class="pcard ck-xcard" data-price="89.00" data-name="2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)" data-img="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp">
-                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp" alt="2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)" loading="lazy"></div>
+      <!-- ============ ZUBEHÖR-KATALOG (Datenquelle, nicht sichtbar) ============
+           Stammdaten aus dem Live-Shop (Name, Artikelnummer, Preis, Bild, Bewertung, Link; Stand 04.12.2026).
+           Jede Karte = ein Zubehör aus Liste_A_Zubehoer_Add-ons.
+           data-key   = kanonischer Schlüssel (verknüpft Regeln ↔ Karte ↔ Konfig-Ausschluss)
+           data-sku   = Artikelnummer (Ausschluss, wenn bereits als Position im Warenkorb)
+           data-fits  = Modelle, zu denen das Teil laut Produktseite passt (data-model der Position); fehlt = passt zu allen
+           data-multi = "1" bei Verbrauchsartikeln (Kabel o. Ä.) → bleibt trotz „im Warenkorb" empfohlen
+           Regeln Kategorie→Schlüssel liegen in cart.js (RULES). Im echten Shop kommt dieser
+           Katalog aus WaWi/DB statt aus dem DOM. -->
+      <div class="ck-xcatalog" id="ckXcatalog" hidden aria-hidden="true">
+
+              <article class="pcard ck-xcard" data-key="poe_switch4" data-attrs="Ports: 4 × PoE+" data-maker="Metzler" data-sku="30659" data-price="49.99" data-name="Intercom PoE+ Switch 4 x PoE" data-url="https://edelstahl-tuerklingel.de/intercom-poe-switch-4-x-poe" data-img="https://edelstahl-tuerklingel.de/media/image/product/30659/lg/intercom-poe-switch-4-x-poe.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/intercom-poe-switch-4-x-poe" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/30659/lg/intercom-poe-switch-4-x-poe.jpg" alt="" loading="lazy"></a>
                 <div class="pcard__body">
                   <div class="pcard__top">
                     <span class="pcard__brand">Metzler</span>
-                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(24)</span></span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(4)</span></span>
                   </div>
-                  <h3 class="pcard__title"><a href="#">2-Draht Video-/Audio-Verteiler + Transformator (4 Anschlüsse)</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">89,00 €</span></div>
-                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/intercom-poe-switch-4-x-poe">Intercom PoE+ Switch 4 x PoE</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">49,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="9.90" data-name="Patchkabel flach Cat6 – weiß, 3 m" data-img="Product%20Image/Anschluss/metzler-patchkabel-flach-cat6-weiss.webp">
-                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/Anschluss/metzler-patchkabel-flach-cat6-weiss.webp" alt="Patchkabel flach Cat6 – weiß, 3 m" loading="lazy"></div>
+              <article class="pcard ck-xcard" data-key="montagewinkel" data-attrs="Farbe: RAL 7016 Anthrazit" data-maker="Metzler" data-sku="45665" data-fits="colson kian horizon" data-price="69.99" data-name="VDM10 Montagewinkel aus Edelstahl | RAL 7016 Anthrazit" data-url="https://edelstahl-tuerklingel.de/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit" data-img="https://edelstahl-tuerklingel.de/media/image/product/40121/lg/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/40121/lg/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit.jpg" alt="" loading="lazy"></a>
                 <div class="pcard__body">
                   <div class="pcard__top">
                     <span class="pcard__brand">Metzler</span>
-                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(58)</span></span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(6)</span></span>
                   </div>
-                  <h3 class="pcard__title"><a href="#">Patchkabel flach Cat6 – weiß, 3 m</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,90 €</span></div>
-                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit">VDM10 Montagewinkel aus Edelstahl | RAL 7016 Anthrazit</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">69,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="199.00" data-name="HiLook Funk-Alarmanlage – Starter-Set" data-img="Product%20Image/hilook-alarm.webp">
-                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/hilook-alarm.webp" alt="HiLook Funk-Alarmanlage – Starter-Set" loading="lazy"></div>
+              <article class="pcard ck-xcard" data-key="rfid_karte" data-attrs="Farbe: Anthrazit" data-maker="Metzler" data-sku="35164" data-fits="sdm10x" data-price="9.99" data-name="Intercom RFID-Karte Anthrazit" data-url="https://edelstahl-tuerklingel.de/metzler-intercom-rfid-karte-anthrazit" data-img="https://edelstahl-tuerklingel.de/media/image/product/35164/lg/metzler-intercom-rfid-karte-anthrazit.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-intercom-rfid-karte-anthrazit" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/35164/lg/metzler-intercom-rfid-karte-anthrazit.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(5)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-intercom-rfid-karte-anthrazit">Intercom RFID-Karte Anthrazit</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="rfid_leder" data-attrs="Material: Leder" data-maker="Metzler" data-sku="35729" data-fits="sdm10x" data-price="19.99" data-name="Schlüsselanhänger RFID Leder" data-url="https://edelstahl-tuerklingel.de/metzler-schluesselanhaenger-rfid-leder" data-img="https://edelstahl-tuerklingel.de/media/image/product/35729/lg/metzler-schluesselanhaenger-rfid-leder.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-schluesselanhaenger-rfid-leder" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/35729/lg/metzler-schluesselanhaenger-rfid-leder.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(4)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-schluesselanhaenger-rfid-leder">Schlüsselanhänger RFID Leder</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="patchkabel" data-attrs="Farbe: Weiß" data-maker="Metzler" data-sku="41658" data-multi="1" data-price="3.99" data-name="Patchkabel flach | Cat.6 | weiß" data-url="https://edelstahl-tuerklingel.de/metzler-patchkabel-flach-cat6-weiss" data-img="https://edelstahl-tuerklingel.de/media/image/product/41658/lg/metzler-patchkabel-flach-cat6-weiss.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-patchkabel-flach-cat6-weiss" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/41658/lg/metzler-patchkabel-flach-cat6-weiss.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(2)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-patchkabel-flach-cat6-weiss">Patchkabel flach | Cat.6 | weiß</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">3,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="verteiler_vdm10" data-attrs="Anschlüsse: 6" data-maker="Metzler" data-sku="36028" data-price="169.00" data-name="VDM10 2.0 2-Draht Video-/Audio Verteiler + Transformator | 6 Anschlüsse" data-url="https://edelstahl-tuerklingel.de/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse" data-img="https://edelstahl-tuerklingel.de/media/image/product/36028/lg/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/36028/lg/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(19)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse">VDM10 2.0 2-Draht Video-/Audio Verteiler + Transformator | 6 Anschlüsse</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">169,00 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="nt_ultra" data-attrs="Kabellänge: 3 m" data-maker="Metzler" data-sku="35864" data-fits="home ultra" data-price="19.99" data-name="Netzteil mit 3 m Kabel für Home, Ultra Innenstation PoE" data-url="https://edelstahl-tuerklingel.de/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe" data-img="https://edelstahl-tuerklingel.de/media/image/product/35864/lg/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/35864/lg/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(2)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe">Netzteil mit 3 m Kabel für Home, Ultra Innenstation PoE</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="standfuss" data-attrs="Farbe: RAL 7016 Anthrazitgrau" data-maker="Metzler" data-sku="30449" data-price="89.99" data-name="Universal Briefkastenständer Standfuß Stahl RAL7016 Anthrazitgrau zum Verschrauben" data-url="https://edelstahl-tuerklingel.de/metzler-universal-briefkastenstaender-ral7016" data-img="https://edelstahl-tuerklingel.de/media/image/product/30449/lg/metzler-universal-briefkastenstaender-ral7016.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-universal-briefkastenstaender-ral7016" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/30449/lg/metzler-universal-briefkastenstaender-ral7016.jpg" alt="" loading="lazy"></a>
                 <div class="pcard__body">
                   <div class="pcard__top">
                     <span class="pcard__brand">Metzler</span>
                     <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(12)</span></span>
                   </div>
-                  <h3 class="pcard__title"><a href="#">HiLook Funk-Alarmanlage – Starter-Set</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">199,00 €</span></div>
-                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-universal-briefkastenstaender-ral7016">Universal Briefkastenständer Standfuß Stahl RAL7016 Anthrazitgrau zum Verschrauben</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">89,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
 
-              <article class="pcard ck-xcard" data-price="549.00" data-name="HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)" data-img="Product%20Image/%C3%9Cberwachungskamera/hilook-by-hikvision-4k-ueberwachungskamera-set-4-4k-turret-kamera-smart-hybrid-light-nvr-8-ch-2-tb-hdd-smartphone-app.webp">
-                <div class="pcard__media"><img class="pcard__img" src="Product%20Image/%C3%9Cberwachungskamera/hilook-by-hikvision-4k-ueberwachungskamera-set-4-4k-turret-kamera-smart-hybrid-light-nvr-8-ch-2-tb-hdd-smartphone-app.webp" alt="HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)" loading="lazy"></div>
+              <article class="pcard ck-xcard" data-key="zaun" data-attrs="Farbe: Anthrazit" data-maker="Metzler" data-sku="31993" data-price="32.99" data-name="Zaunbefestigung für Briefkästen in Anthrazit" data-url="https://edelstahl-tuerklingel.de/zaunbefestigung-fuer-briefkaesten-in-anthrazit" data-img="https://edelstahl-tuerklingel.de/media/image/product/31993/lg/zaunbefestigung-fuer-briefkaesten-in-anthrazit.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/zaunbefestigung-fuer-briefkaesten-in-anthrazit" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/31993/lg/zaunbefestigung-fuer-briefkaesten-in-anthrazit.jpg" alt="" loading="lazy"></a>
                 <div class="pcard__body">
                   <div class="pcard__top">
                     <span class="pcard__brand">Metzler</span>
-                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(31)</span></span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="4,5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-half">★</span></span><span class="pcard__reviews">(9)</span></span>
                   </div>
-                  <h3 class="pcard__title"><a href="#">HiLook 4K Überwachungskamera-Set (4 Kameras + NVR)</a></h3>
-                  <div class="pcard__pricerow"><span class="pcard__uvp">599,00 €</span> <span class="pcard__ab">ab</span> <span class="pcard__price pcard__price--sale">549,00 €</span></div>
-                  <div class="pcard__cart"><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/zaunbefestigung-fuer-briefkaesten-in-anthrazit">Zaunbefestigung für Briefkästen in Anthrazit</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">32,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
                 </div>
               </article>
 
-            </div>
-          </section>
+              <article class="pcard ck-xcard" data-key="reiniger" data-attrs="" data-maker="Metzler" data-sku="31215" data-price="9.99" data-name="Reiniger für pulverbeschichtete Oberflächen &amp; Edelstahl" data-url="https://edelstahl-tuerklingel.de/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl" data-img="https://edelstahl-tuerklingel.de/media/image/product/31215/lg/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/31215/lg/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(32)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl">Reiniger für pulverbeschichtete Oberflächen &amp; Edelstahl</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="namensschild" data-attrs="" data-maker="Metzler" data-sku="28699" data-fits="siebert ebenhard emma-2 albrecht avalon-2" data-price="15.99" data-name="Ersatz-Namensschild für Briefkasten Siebert, Ebenhard, Emma 2, Albrecht und Paketbox Avalon 2" data-url="https://edelstahl-tuerklingel.de/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2" data-img="https://edelstahl-tuerklingel.de/media/image/product/28699/lg/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/28699/lg/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(24)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2">Ersatz-Namensschild für Briefkasten Siebert, Ebenhard, Emma 2, Albrecht und Paketbox Avalon 2</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">15,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+              <article class="pcard ck-xcard" data-key="hebelschloss" data-attrs="Schlüssel: 2 Stück" data-maker="Metzler" data-sku="38967" data-fits="stencil siebert hermann zeppelin modell-g oltmann enno thobe neumann gustav asta anton cube svena-hoffmann ebenhard" data-price="19.99" data-name="Hebelschloss | Briefkastenschloss mit 2 Schlüsseln" data-url="https://edelstahl-tuerklingel.de/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln" data-img="https://edelstahl-tuerklingel.de/media/image/product/38967/lg/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln.jpg">
+                <a class="pcard__media" href="https://edelstahl-tuerklingel.de/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln" tabindex="-1" aria-hidden="true"><img class="pcard__img" src="https://edelstahl-tuerklingel.de/media/image/product/38967/lg/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln.jpg" alt="" loading="lazy"></a>
+                <div class="pcard__body">
+                  <div class="pcard__top">
+                    <span class="pcard__brand">Metzler</span>
+                    <span class="pcard__rating"><span class="pcard__stars" aria-label="5 von 5 Sternen"><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span><span class="star is-full">★</span></span><span class="pcard__reviews">(1)</span></span>
+                  </div>
+                  <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln">Hebelschloss | Briefkastenschloss mit 2 Schlüsseln</a></h3>
+                  <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                </div>
+              </article>
+
+      </div><!-- /#ckXcatalog -->
     </div><!-- /#cartFilled -->
     </div><!-- /.ck-inner -->
 
@@ -253,33 +434,35 @@
     <div class="ck-stickybar__info">
       <span class="ck-stickybar__label">Gesamt · 3 Artikel</span>
       <span class="ck-stickybar__total" id="ckStickyTotal">1.426,00 €</span>
+      <span class="ck-stickybar__save" id="ckStickySave"></span>
     </div>
-    <a href="#" class="btn btn--primary">Zur Kasse</a>
+    <a href="#" class="btn btn--primary" data-ck-checkout>Zur Kasse</a>
   </div>
 </main>
 
 <div class="ck-drawer" id="ckDrawer" aria-hidden="true">
   <div class="ck-drawer__backdrop" data-drawer-close></div>
-  <aside class="ck-drawer__panel" role="dialog" aria-modal="true" aria-label="Warenkorb">
+  <aside class="ck-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="ckDrawerTitle">
     <div class="ck-drawer__head">
-      <h2><span class="ck-drawer__added"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Zum Warenkorb hinzugefügt</span></h2>
-      <button type="button" class="ck-drawer__close" data-drawer-close aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 class="ck-drawer__title" id="ckDrawerTitle">Bestellübersicht<span class="ck-drawer__count" id="ckDrawerCount"></span></h2>
+      <button type="button" class="ck-drawer__close" data-drawer-close aria-label="Schließen"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     </div>
+    <!-- same data, same order as the live drawer: added → free shipping → all lines (cart-list order) → totals → actions -->
     <div class="ck-drawer__body">
-      <div class="ck-mini">
-        <div class="ck-mini__media"><img src="Product%20Image/Verteiler/metzler-2-draht-video-audio-verteiler-transformator-4-anschluesse-fuer-die-xdm10-serie.webp" alt=""></div>
-        <div>
-          <p class="ck-mini__name">2-Draht Video-/Audio-Verteiler + Transformator</p>
-          <p class="ck-mini__meta">Menge: 1</p>
-        </div>
-        <span class="ck-mini__price">89,00 €</span>
-      </div>
+      <div class="alert alert-success alert--flat alert--compact" id="ckDrawerAdded"><span class="alert__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="STA-15-hinzugefuegt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.25 12.25l2.5 2.5 5-5.25"/></svg></span><div class="alert__body"><p class="alert__title">Zum Warenkorb hinzugefügt!</p></div></div>
+      <div class="alert alert--flat alert--compact ck-shipalert" id="ckShip"><span class="alert__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg></span><div class="alert__body"><p class="alert__title" id="ckShipTitle"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill" id="ckShipFill"></div></div></div></div>
+      <div class="ck-drawer__list" id="ckDrawerList"><!-- rows are rebuilt from the cart by openDrawer() in cart.js --></div>
     </div>
     <div class="ck-drawer__foot">
-      <div class="ck-drawer__sub"><span>Zwischensumme</span><span id="ckDrawerSub">1.515,00 €</span></div>
+      <div class="ck-drawer__totals">
+        <div class="ck-drawer__line ck-drawer__voucher" hidden><span id="ckDrawerVoucherLabel">Gutschein</span><span id="ckDrawerVoucher">−0,00 €</span></div>
+        <div class="ck-drawer__sub"><span>Gesamtsumme</span><span id="ckDrawerSub">0,00 €</span></div>
+        <div class="ck-drawer__line"><span>inkl. 19% USt.</span><span id="ckDrawerVat">0,00 €</span></div>
+        <div class="ck-drawer__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span id="ckDrawerShipCost">0,00 €</span></div>
+      </div>
       <div class="ck-drawer__actions">
-        <a href="#" class="btn btn--primary" style="justify-content:center">Zur Kasse</a>
-        <button type="button" class="btn btn--secondary" style="justify-content:center;width:100%" data-drawer-close>Warenkorb ansehen</button>
+        <a href="#" class="btn btn--primary" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
+        <button type="button" class="btn btn--secondary" style="justify-content:center;width:100%" data-drawer-close>Zum Warenkorb</button>
       </div>
     </div>
   </aside>
