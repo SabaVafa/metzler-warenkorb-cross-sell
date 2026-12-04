@@ -52,6 +52,12 @@
 
     // summary — sale and voucher as separate rows
     discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
+    var dv = $('#ckDrawerVoucher');                         // the drawer total includes the voucher → show it there too
+    if (dv) {
+      dv.parentElement.hidden = voucherDisc < 0.005;
+      dv.textContent = '−' + euro(voucherDisc);
+      set('#ckDrawerVoucherLabel', voucher ? 'Gutschein (' + voucher.code + ')' : 'Gutschein');
+    }
     set('#ckVat', euro(vat));
     set('#ckTotal', euro(total));
     set('#ckStickyTotal', euro(total));
@@ -184,8 +190,9 @@
     var ed = $('.ck-edit', it);
     if (ed) {
       ed.addEventListener('click', function () {
-        var link = $('.ck-item__name a', it);
-        if (link && link.getAttribute('href')) window.location.href = link.getAttribute('href');
+        var link = $('.ck-item__name a', it), href = link && link.getAttribute('href');
+        if (href && href !== '#') window.location.href = href;
+        else toast('Im Prototyp nicht verbunden', 'Für diesen Artikel ist noch keine Produktseite hinterlegt.');
       });
     }
   }
@@ -311,13 +318,37 @@
         msg.className = 'ck-voucher__msg is-ok';
         msg.textContent = '✓ Gutschein „' + code + '" angewendet – 10 % Rabatt.';
         field.removeAttribute('aria-invalid');
+        showChip(code);
       } else if (!code) {
         err('Bitte einen Code eingeben.');
       } else {
         voucher = null;
+        // PROTOTYPE ONLY — remove the "Tipp: WILLKOMMEN10" hint before going live (it gives the test code away)
         err('Code ungültig. Bitte prüfen Sie die Schreibweise. Tipp: WILLKOMMEN10');
       }
       recalc();
+    });
+    // applied code → kit filter chip; its ✕ removes the voucher, restores the totals and returns to the field
+    var applied = $('#ckVoucherApplied'), removeBtn = $('#ckVoucherRemove');
+    function showChip(code) {
+      if (!applied) return;
+      set('#ckVoucherChipCode', code);
+      removeBtn.setAttribute('aria-label', 'Gutschein ' + code + ' entfernen');
+      applied.hidden = false;
+      wrap.classList.add('has-code');                        // the field row hides while a code is active
+      removeBtn.focus({ preventScroll: true });              // the field just disappeared → focus stays in the voucher block
+    }
+    if (removeBtn) removeBtn.addEventListener('click', function () {
+      var code = voucher ? voucher.code : '';
+      voucher = null;
+      applied.hidden = true;
+      wrap.classList.remove('has-code');
+      var field = $('#ckVoucherInput'), msg = $('#ckVoucherMsg');
+      field.value = ''; field.removeAttribute('aria-invalid');
+      msg.className = 'ck-voucher__msg'; msg.textContent = '';
+      recalc();
+      announce('Gutschein ' + code + ' entfernt.');
+      field.focus({ preventScroll: true });
     });
   }
 
@@ -707,6 +738,50 @@
     setTimeout(function () { liveEl.textContent = msg; }, 30);
   }
 
+  // Kit toast (Alerts · Toast, variant Hinweis) for targets the prototype doesn't connect yet.
+  // Stack fixed top right (.alert-stack), newest on top, closes itself after 5 s; it lives inside .ck-page for the
+  // cart tokens and stays outside the drawer's inert set, so it can be read and closed while the drawer is open.
+  var toastStack = null;
+  var INFO_ICON = '<svg aria-hidden="true" data-icon="STA-04-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5" /><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none" /></svg>';
+  var CLOSE_ICON = '<svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>';
+  function toast(title, text) {
+    if (!toastStack) {
+      toastStack = document.createElement('div');
+      toastStack.className = 'alert-stack ck-toasts';
+      toastStack.setAttribute('aria-live', 'polite');
+      ($('.ck-page') || document.body).appendChild(toastStack);
+    }
+    var t = document.createElement('div');
+    t.className = 'alert alert-info';
+    t.setAttribute('role', 'status');
+    t.innerHTML = '<span class="alert__icon" aria-hidden="true">' + INFO_ICON + '</span>' +
+      '<div class="alert__body"><p class="alert__title"></p>' + (text ? '<p class="alert__text"></p>' : '') + '</div>' +
+      '<button class="alert__close" type="button" aria-label="Schließen">' + CLOSE_ICON + '</button>';
+    $('.alert__title', t).textContent = title;
+    if (text) $('.alert__text', t).textContent = text;
+    var close = function () { clearTimeout(timer); if (t.isConnected) t.remove(); };
+    var timer = setTimeout(close, 5000);
+    $('.alert__close', t).addEventListener('click', close);
+    toastStack.insertBefore(t, toastStack.firstChild);
+  }
+
+  // "Zur Kasse" (summary, drawer, phone bar) share one target. The checkout isn't part of the prototype yet:
+  // with CHECKOUT_URL empty they show the toast instead of jumping to "#".
+  var CHECKOUT_URL = '';
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-ck-checkout]');
+    if (!a) return;
+    e.preventDefault();
+    if (CHECKOUT_URL) window.location.href = CHECKOUT_URL;
+    else toast('Im Prototyp nicht verbunden', 'Die Kasse ist im Prototyp noch nicht angebunden.');
+  });
+  // PayPal "Consent erteilen": the consent step belongs to the live PayPal integration
+  $$('.ck-paypal').forEach(function (b) {
+    b.addEventListener('click', function () {
+      toast('Im Prototyp nicht verbunden', 'Die PayPal-Zustimmung und Zahlung folgen im Live-Shop.');
+    });
+  });
+
   // ---- Mini-cart drawer ("Bestellübersicht") -----------------------------
   // Same data, same order as the live shop's drawer: added confirmation →
   // free-shipping bar (#ckShip, kept current by recalc) → every cart line,
@@ -758,15 +833,34 @@
     set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
     set('#ckDrawerCount', $('#ckCount').textContent);        // "7 Artikel" — same count as the cart head
     $('.ck-drawer__body', drawer).scrollTop = 0;
+    panel.scrollTop = 0;
     setTimeout(updateMore, 0);
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
+    var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'true');
     document.body.style.overflow = 'hidden';
     setInert(true);
+    if (sku) setTimeout(function () { revealMini(sku); }, 120);   // after the panel starts sliding in
     var closeBtn = $('.ck-drawer__close', drawer);
     if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
+  }
+  // The added line sits last in the list, usually below the fold: scroll whichever box scrolls (the list body, or the
+  // whole panel on short screens) just far enough to show it, then tint it teal-50 for ~900 ms.
+  function revealMini(sku) {
+    var row = $('#ckDrawerList .ck-mini[data-sku="' + sku + '"]'); if (!row) return;
+    var body = $('.ck-drawer__body', drawer), panel = $('.ck-drawer__panel', drawer);
+    var box = body.scrollHeight > body.clientHeight + 1 ? body : panel;
+    var r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+    var below = r.bottom - b.bottom + 16, above = r.top - b.top - 16;
+    var delta = below > 0 ? Math.min(below, above) : (above < 0 ? above : 0);
+    if (delta) {
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      box.scrollTo({ top: box.scrollTop + delta, behavior: calm ? 'auto' : 'smooth' });
+    }
+    row.classList.add('is-new');
+    setTimeout(function () { row.classList.remove('is-new'); updateMore(); }, 900);
   }
   // Scroll cue: fade the list's bottom edge while more items sit below it.
   function updateMore() {
@@ -780,6 +874,7 @@
     if (on) {
       $$('body > *').forEach(function (el) {
         if (el === drawer || el.contains(drawer) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName) || el.inert) return;
+        if (el === liveEl || el === toastStack) return;     // announcements and toasts must stay perceivable while it is open
         el.inert = true; inerted.push(el);
       });
     } else {
@@ -791,6 +886,7 @@
     if (!drawer.classList.contains('is-open')) return;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
+    var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
     setInert(false);                                         // before focus moves back to the page
     // the added line: replay its highlight now that it can be seen, and land focus on it
@@ -819,6 +915,7 @@
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
     var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
+    if (headCart) headCart.setAttribute('aria-expanded', 'false');
     if (headCart) headCart.addEventListener('click', function (e) { e.preventDefault(); openDrawer(null); lastFocus = headCart; });   // focus returns to the basket on close
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }

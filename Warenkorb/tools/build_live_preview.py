@@ -39,6 +39,10 @@ header = header.replace('<a href="https://edelstahl-tuerklingel.de/Warenkorb" cl
 header = re.sub(r'(class="basket-opener" id="ckHeadCart".*?</span>\s*</a>)',
                 lambda m: m.group(1)[:-len('</a>')] + '<sup class="badge"><em id="ckHeadBadge">0</em></sup></a>', header, count=1, flags=re.S)
 
+# the snapshot's hidden "Vergleichsliste" icon points at the live theme sprite on edelstahl-tuerklingel.de — a
+# cross-origin <use> the browser blocks (console error). Its menu is .hidden in the shop, so the reference is dropped.
+header = re.sub(r'<use xlink:href="https://edelstahl-tuerklingel\.de/[^"]*icons\.svg[^"]*"></use>', '', header)
+
 # 2 · cart parts from the prototype page
 wk = read(os.path.join(HERE, 'warenkorb.html'))
 head = wk[:wk.index('<body')]

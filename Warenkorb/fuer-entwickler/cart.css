@@ -14,7 +14,7 @@
   --schwarz:#1A171B; --green:#009951; --green-text:color-mix(in srgb, #009951 72%, black); /* DS success-title shade, 6.3:1 — green TEXT */ --red-default:#C90000; --red:#D42924; --red-600:#B52320; --color-metzler-rot:#D42924;
   --white:#FFFFFF; --paper-white:#F5F6FA;
   --graphite-100:#F0F0F0; --graphite-300:#DADADA; --graphite-500:#A1A1A1;--graphite-600:#6A6A6A; --graphite-700:#54545C; --graphite-800:#2E2E36; --graphite-900:#1A1A1F; --text-muted:#6A6A6A;
-  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-600:#6A6A6A; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
+  --ink-60:rgba(0,0,0,.6); --color-white:#FFFFFF; --color-teal-100:#E6EEEE; --color-green:#009951; --color-graphite-100:#F0F0F0; --color-graphite-600:#6A6A6A; --color-graphite-200:#E6E6E8; --color-graphite-800:#2E2E36; --color-teal:#015253; --color-graphite-500:#A1A1A1; --color-digital-black:#1A171B;
   --text-h1:1.875rem; --text-h3:1.25rem; --text-h4:1.125rem; --text-body:1rem; --text-body-sm:.875rem; --text-caption:.75rem;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-16:64px;
   --r-m:4px; --r-l:8px; --r-xl:12px; --r-pill:9999px;
@@ -506,6 +506,8 @@
 /* "Versandkosten" links to the shipping terms (Zahlung & Versand) — kit text link: teal, regular, underlined */
 .ck-ship-link { color: var(--teal); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ck-ship-link:hover { color: var(--teal-600); }
+/* the delivery partner after the link, as the live checkout names it ("DHL Paket") — plain muted text, not part of the link */
+.ck-ship-carrier { color: var(--text-muted); white-space: nowrap; }
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 /* "oder" separator between the two checkout CTAs */
@@ -548,7 +550,7 @@
 .ck-drawer.is-open { visibility: visible; }
 .ck-drawer__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s; }
 .ck-drawer.is-open .ck-drawer__backdrop { opacity: 1; }
-.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(420px,100%); background: var(--white); box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
+.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px,100%); background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
 .ck-drawer.is-open .ck-drawer__panel { transform: translateX(0); }
 /* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
@@ -593,7 +595,7 @@
 .ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.
-   Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in a 420px panel);
+   Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in the narrow panel);
    the Konfiguration box is the cart's own (light grey, 14px rows, 8px row padding). */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
 .ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
@@ -827,3 +829,58 @@
 /* ---- DS Alert "Hinweis" helpers (shared) ---------------------------------------------------------------------- */
 .alert-info { --a: #0070E3; --a-title: color-mix(in srgb, #0070E3 80%, black); }   /* darker title for AA on the tint (6.1:1) */
 .alert[hidden] { display: none; }
+
+/* ---- Kit toast (Alerts · Toast + Position · Toast-Stapel) — "Im Prototyp nicht verbunden" -------------------------
+   Fixed top right on the page inset, max 26rem, newest on top, floating (kit --shadow-card), closable. While the drawer
+   is open (≥ 900px) the stack moves left of the panel so it never covers the drawer's ✕. */
+.ck-toasts { position: fixed; top: 1rem; right: 1.25rem; z-index: 1100; display: flex; flex-direction: column; gap: 0.75rem;
+  width: min(26rem, calc(100vw - 2.5rem)); }
+@media (min-width: 48rem) { .ck-toasts { right: 3.125rem; } }
+@media (min-width: 87.5625rem) { .ck-toasts { right: 6.25rem; } }
+@media (min-width: 900px) { .ck-drawer.is-open ~ .ck-toasts { right: calc(min(480px, 100%) + 1.25rem); } }
+.ck-toasts:empty { display: none; }
+.ck-toasts .alert { box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.08); animation: ck-toast-in .22s cubic-bezier(.4,0,.2,1); }
+@keyframes ck-toast-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+.alert__close { flex: 0 0 auto; width: 1.75rem; height: 1.75rem; margin: 0 -0.375rem 0 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: var(--r-m); background: transparent; color: var(--color-graphite-600); cursor: pointer;
+  transition: background-color .15s, color .15s; }
+.alert__close svg { width: 0.875rem; height: 0.875rem; }
+.alert__close:hover { background: var(--a-chip); color: var(--a-title); }
+@media (prefers-reduced-motion: reduce) { .ck-toasts .alert { animation: none; } }
+
+/* ---- Applied voucher = kit filter chip (Components · Filter Chips) with its ✕ tile (NAV-03 in 1rem) ---------------
+   The chip replaces the field row while a code is active; the ✕ button's hit area reaches past the 1rem tile
+   (24px, 44px on touch) without changing the chip's 34px height. */
+.ck-voucher.has-code .ck-voucher__row { display: none; }
+.ck-voucher__applied[hidden] { display: none; }
+.filter-chip { display: inline-flex; align-items: center; gap: 0.3125rem; height: 2.125rem; padding: 0 0.625rem;
+  border: 0.0625rem solid var(--color-teal-100); border-radius: var(--r-m); background: var(--white); font-size: var(--text-body-sm); color: var(--schwarz); }
+.filter-chip b { color: var(--teal); font-weight: 700; }
+.ck-voucher__remove { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 -0.25rem 0 0.125rem; padding: 0;
+  border: 0; background: none; cursor: pointer; }
+.filter-chip__remove { display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 0.125rem;
+  background: var(--teal); color: var(--white); }
+.filter-chip__remove svg { display: block; width: 1rem; height: 1rem; }
+.ck-voucher__remove:hover .filter-chip__remove { background: var(--teal-600); }
+@media (pointer: coarse) {   /* touch: 44px hit areas, negative margins keep the toast and chip at their kit size */
+  .alert__close { width: 44px; height: 44px; margin: -0.5rem -0.75rem -0.5rem 0; }
+  .ck-voucher__remove { width: 44px; height: 44px; margin: -0.3125rem -0.75rem -0.3125rem -0.25rem; }
+  /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
+  .ck-price .ck-qty, .ck-xqty { height: 46px; }
+  .ck-xqty button { width: 44px; }
+  .ck-price .ck-qty input, .ck-xqty input { width: 44px; }
+  /* text controls: an invisible ::after stretches the hit area to ≥ 44px; the line layout doesn't move */
+  .ck-continue:not(.ck-continue--aside), .ck-mini__cfg-toggle { position: relative; }
+  .ck-continue::after { content: ""; position: absolute; inset: -4px 0; }
+  .ck-mini__cfg-toggle::after { content: ""; position: absolute; inset: -8px 0; }
+}
+
+/* ---- Drawer: voucher row above the Gesamtsumme (the total already includes it) — same look as the summary row */
+.ck-drawer__voucher[hidden] { display: none; }
+.ck-drawer__voucher { margin-bottom: var(--sp-1); }
+.ck-drawer__voucher > span:last-child { color: var(--green-text); font-weight: 700; }
+
+/* ---- Drawer: the line just added scrolls into view and lights up teal-50 for ~900 ms (cart.js revealMini) */
+.ck-mini { transition: background-color .3s ease; }
+.ck-mini.is-new { background: var(--teal-50); }
+@media (prefers-reduced-motion: reduce) { .ck-mini { transition: none; } }
