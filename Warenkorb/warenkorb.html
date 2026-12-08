@@ -3795,12 +3795,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-sum__row.is-discount span:last-child { color: var(--green-text); font-weight: 700; }
 
 /* ---- Sale & savings ------------------------------------------------------
-   DS language: metzler-rot badge marks the sale (red is reserved for sale
-   badges — the price itself stays black), savings amounts are green. */
+   No per-item sale badge (user: removed the "−X %" label) — a sale line shows its struck-through regular price
+   under the line total; savings amounts are green. */
 .ck-item__media { position: relative; }
-.ck-item__badge { position: absolute; z-index: 1; top: -0.625rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; white-space: nowrap;   /* straddles the frame's top edge, centred: never on the product, clear of the magnifier (top-left); sits in .ck-item__pic, outside the clipped frame */
-  padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
-  font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 /* Image magnifier (user: „must not cover the schield … easily overlooked“, then „a smart and creative solution“):
    1 · a round chip straddling the frame's top-right corner — off the photo, away from name plates and house numbers (they sit
        low on the products), always visible; teal on hover / keyboard focus. It is the keyboard and screen-reader button.
@@ -5382,7 +5379,6 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
-      decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
       var base = it.dataset.base ? parseFloat(it.dataset.base) : price;
       if (unitEl) unitEl.textContent = euro(base);       // Stückpreis = the product's own price (as live); paid extras are listed in
@@ -5548,18 +5544,6 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
   });
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
-
-  // Sale line item (data-was > data-price): red "−X %" badge on the image
-  // (removed again if the sale ends). The saving itself is shown only once,
-  // as the overall total in the summary (#ckSave) — not per item.
-  function decorateSale(it, price, was) {
-    var media = $('.ck-item__pic', it) || $('.ck-item__media', it);   // in the picture wrapper, outside the clipped frame: it straddles the top edge
-    var badge = media && $('.ck-item__badge', media);
-    if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
-    var pct = Math.round((was - price) / was * 100);
-    if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
-    if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
-  }
 
   // Free-shipping progress: every .ck-shipalert (order summary + drawer) shows the same state.
   function updateShip(total) {

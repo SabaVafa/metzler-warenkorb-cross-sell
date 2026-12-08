@@ -35,7 +35,6 @@
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
-      decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
       var base = it.dataset.base ? parseFloat(it.dataset.base) : price;
       if (unitEl) unitEl.textContent = euro(base);       // Stückpreis = the product's own price (as live); paid extras are listed in
@@ -201,18 +200,6 @@
   });
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
-
-  // Sale line item (data-was > data-price): red "−X %" badge on the image
-  // (removed again if the sale ends). The saving itself is shown only once,
-  // as the overall total in the summary (#ckSave) — not per item.
-  function decorateSale(it, price, was) {
-    var media = $('.ck-item__pic', it) || $('.ck-item__media', it);   // in the picture wrapper, outside the clipped frame: it straddles the top edge
-    var badge = media && $('.ck-item__badge', media);
-    if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
-    var pct = Math.round((was - price) / was * 100);
-    if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
-    if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
-  }
 
   // Free-shipping progress: every .ck-shipalert (order summary + drawer) shows the same state.
   function updateShip(total) {
