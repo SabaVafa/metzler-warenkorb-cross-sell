@@ -133,8 +133,9 @@
   }
   function decorateZoom(scope) {
     $$('.ck-item__media', scope).forEach(function (m) {
-      var img = $('img', m);
+      var img = $('img', m), item = m.closest('.ck-item');
       if (!img || m.hasAttribute('data-zoom')) return;
+      if (!item || !$('.ck-cfg', item)) return;   // only customizable products (they carry a configuration): plain items and accessories need no closer look
       m.setAttribute('data-zoom', '');
       if (!m.parentElement.classList.contains('ck-item__pic')) {   // a line without the wrapper: add it with the button
         var pic = document.createElement('div');
@@ -677,7 +678,7 @@
     var stepSvgMinus = '<svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg>';
     var stepSvgPlus  = '<svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg>';
     return '' +
-      '<div class="ck-item__pic"><div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' + zoomButton(name) + '</div>' +
+      '<div class="ck-item__pic"><div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div></div>' +   // accessory: not customizable → no magnifier
       '<div class="ck-item__main">' +
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="' + (url || '#') + '">' + name + '</a></h3>' +

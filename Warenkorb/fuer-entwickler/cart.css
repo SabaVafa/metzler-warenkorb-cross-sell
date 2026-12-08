@@ -900,15 +900,16 @@ html { scrollbar-gutter: stable; }
   .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; display: block; }   /* stacked: no shared rows; prices, actions and line total share the entry's right edge */
   .ck-item__pricebox > .ck-links { margin: -8px 0 var(--sp-2); }
 }
-/* Stacked entry (phones, narrow tablets): Stückpreis / Anzahl join the spec list's grid — same 7rem label column, values
-   on the same vertical line as Artikelnummer, Hersteller, Farbe … (were pushed to the right edge: two alignments in one block) */
+/* Stacked entry (phones, narrow tablets): one receipt-style list — labels left, every value (Stückpreis, Anzahl and the
+   stepper, Artikelnummer, Hersteller, configuration …) on the entry's right edge, the same edge as „Ändern / Entfernen“ and
+   the line total (user: right-align the values on mobile; before: two alignments, then one middle column) */
 @container ckmain (max-width: 33rem) {
-  .ck-price__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); }
-  .ck-price dd { justify-self: start; text-align: left; }
+  .ck-price__row, .ck-live__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); }
+  .ck-price dd, .ck-live dd { justify-self: end; text-align: right; }
 }
 @media (max-width: 560px) {
-  .ck-price__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); }
-  .ck-price dd { justify-self: start; text-align: left; }
+  .ck-price__row, .ck-live__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); }
+  .ck-price dd, .ck-live dd { justify-self: end; text-align: right; }
 }
 
 /* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
