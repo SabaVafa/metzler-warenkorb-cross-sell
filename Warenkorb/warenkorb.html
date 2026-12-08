@@ -3934,7 +3934,7 @@ html { scrollbar-gutter: stable; }
 .ck-drawer.is-open { visibility: visible; transition-delay: 0s; }
 .ck-drawer__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s cubic-bezier(.4,0,1,1); }
 .ck-drawer.is-open .ck-drawer__backdrop { opacity: 1; transition: opacity .42s cubic-bezier(.22,1,.36,1); }
-.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px,100%); background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: none; transform: translate3d(100%,0,0);
+.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px, calc(100% - 3rem));   /* never full screen: a 48px strip of the dimmed page stays visible (tap = close) */ background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: none; transform: translate3d(100%,0,0);
   transition: transform .3s cubic-bezier(.4,0,1,1), box-shadow .3s ease; display: flex; flex-direction: column; }
 .ck-drawer.is-open .ck-drawer__panel { transform: translate3d(0,0,0); box-shadow: var(--shadow-lg);
   transition: transform .42s cubic-bezier(.22,1,.36,1), box-shadow .42s ease; }
@@ -4145,7 +4145,6 @@ html { scrollbar-gutter: stable; }
   .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
   .ck-item__name { font-size: var(--text-body); }
   .ck-item__total { font-size: var(--text-body); }
-  .ck-cfg-toggle__more { display: none; }
   .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
@@ -4228,6 +4227,13 @@ html { scrollbar-gutter: stable; }
   .ck-price__row, .ck-live__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); }
   .ck-price dd, .ck-live dd { justify-self: end; text-align: right; }
   .ck-item__sum-price { flex: 1 0 100%; justify-content: space-between; margin-left: 0; }
+  /* order (user): divider → „Konfiguration ansehen“ → the opened breakdown → „Preis wie konfiguriert“ last.
+     The bottom row dissolves into the entry's grid (the main column already does), its divider becomes a ::before line,
+     and the line total moves behind the breakdown with order: 1. */
+  .ck-item__sum { display: contents; }
+  .ck-item__sum::before { content: ""; grid-column: 1 / -1; border-top: 1px solid var(--graphite-300); }
+  .ck-item__sum > .ck-cfg-toggle { grid-column: 1 / -1; justify-self: start; }
+  .ck-item__sum > .ck-item__sum-price { grid-column: 1 / -1; order: 1; }
 }
 
 /* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
