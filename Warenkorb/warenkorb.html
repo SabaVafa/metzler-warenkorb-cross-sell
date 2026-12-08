@@ -4242,7 +4242,7 @@ html { scrollbar-gutter: stable; }
    in --tb, notches of radius --n cut out), a white layer 1px inside it has the same notches 1px larger. So the line runs
    unbroken and equally thick along the edges and around both notches, in every state (default, hover, focus, applied),
    and the notches are see-through on any background. Notch centres sit on the dashed line (1px + stub − half the dash). */
-.ck-ticket { --stub: 4.5rem; --tb: var(--graphite-300); --n: 0.5rem; --nx: calc(var(--stub) + 0.5px);
+.ck-ticket { --stub: 4.5rem; --tb: var(--graphite-300); --n: 0.375rem;   /* notch 6px deep, 12px across: a perforation detail, not a feature (0.5rem drew the eye) */ --nx: calc(var(--stub) + 0.5px);
   --cut-o: radial-gradient(circle at var(--nx) 0, transparent calc(var(--n) - 0.25px), #000 calc(var(--n) + 0.25px)),
     radial-gradient(circle at var(--nx) 100%, transparent calc(var(--n) - 0.25px), #000 calc(var(--n) + 0.25px));
   position: relative; isolation: isolate;
