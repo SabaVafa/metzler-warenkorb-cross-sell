@@ -375,6 +375,14 @@
   }
 
   // ---- Voucher ------------------------------------------------------------
+  // phones: while a text field has focus the sticky „Zur Kasse“ bar steps aside — above the keyboard it would cover the field
+  function bindTyping() {
+    var isText = function (el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(el.type))); };
+    document.addEventListener('focusin', function (e) { if (isText(e.target)) document.documentElement.classList.add('ck-typing'); });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { if (!isText(document.activeElement)) document.documentElement.classList.remove('ck-typing'); }, 0);
+    });
+  }
   function bindVoucher() {
     var wrap = $('#ckVoucher'), toggle = $('#ckVoucherToggle');
     if (!wrap) return;
@@ -388,14 +396,36 @@
       if (other) { other.hidden = open; other.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     }
     setManual(!$('#ckVoucherCard'));
+    // phones: the keyboard covers the lower half of the screen, so the field (with its button and message) is scrolled into
+    // the part left above it — also once the keyboard has finished opening (visualViewport resize); desktop keeps the page still
+    function focusField() {
+      var field = $('#ckVoucherInput');
+      var phone = window.matchMedia('(max-width: 899px)').matches;
+      field.focus({ preventScroll: !phone });
+      if (!phone) return;
+      var vv = window.visualViewport;
+      var fit = function () {
+        if (document.activeElement !== field) return;
+        var r = (manual || field).getBoundingClientRect();
+        var top = vv ? vv.offsetTop : 0, bottom = top + (vv ? vv.height : window.innerHeight);
+        var pad = 16;
+        if (r.bottom + pad > bottom) window.scrollBy(0, r.bottom + pad - bottom);
+      };
+      fit();
+      setTimeout(fit, 350);
+      if (vv) {
+        vv.addEventListener('resize', fit);
+        field.addEventListener('blur', function () { vv.removeEventListener('resize', fit); }, { once: true });
+      }
+    }
     if (other) other.addEventListener('click', function () {
       setManual(true);
-      $('#ckVoucherInput').focus({ preventScroll: true });
+      focusField();
     });
     toggle.addEventListener('click', function () {
       var open = wrap.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && manual && !manual.hidden) setTimeout(function () { $('#ckVoucherInput').focus({ preventScroll: true }); }, 60);   // ready to type
+      if (open && manual && !manual.hidden) setTimeout(focusField, 60);   // ready to type
     });
     $('#ckVoucherInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
@@ -1114,6 +1144,6 @@
 
   // ---- init ---------------------------------------------------------------
   loadCatalog();                 // must run before the first recalc()/refreshXsell()
-  bindItems(); bindConfigToggles(); bindVoucher(); bindXsell(); bindSticky(); bindContinue();
+  bindItems(); bindConfigToggles(); bindVoucher(); bindTyping(); bindXsell(); bindSticky(); bindContinue();
   recalc();                      // computes totals AND renders the first suggestions
 })();

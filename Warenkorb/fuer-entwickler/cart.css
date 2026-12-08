@@ -465,7 +465,7 @@
 .ck-item__media[data-zoom] { cursor: zoom-in; }
 /* the chip: brand teal with a white icon, a 2 px white ring that lifts it off the frame, a soft teal-tinted shadow (user:
    „premium and stand out“); hover / keyboard focus = teal-600, nothing moves */
-.ck-item__zoom { position: absolute; top: -0.875rem; right: -0.875rem; z-index: 1; display: grid; place-items: center; width: 1.875rem; height: 1.875rem;
+.ck-item__zoom { position: absolute; top: -0.875rem; left: -0.875rem; z-index: 1; display: grid; place-items: center; width: 1.875rem; height: 1.875rem;
   padding: 0; border: 2px solid var(--white); border-radius: 50%; background: var(--teal); color: var(--white);
   box-shadow: 0 2px 6px rgba(1,82,83,.28), 0 0 0 1px rgba(1,82,83,.12); cursor: zoom-in;
   transition: background-color .15s ease, box-shadow .15s ease; }
@@ -552,6 +552,7 @@
 /* ---- Mobile sticky checkout bar ------------------------------- */
 .ck-stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--white); border-top: 1px solid var(--graphite-300); box-shadow: 0 -1px 6px rgba(0,0,0,.05); padding: var(--sp-3) var(--sp-4); display: flex; align-items: center; gap: var(--sp-4); transform: translateY(110%); transition: transform .28s ease; }
 .ck-stickybar.is-visible { transform: translateY(0); }
+html.ck-typing .ck-stickybar { transform: translateY(110%); }   /* typing (keyboard open): the bar steps aside, the field stays visible */
 .ck-stickybar__info { display: flex; flex-direction: column; }
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
@@ -774,7 +775,7 @@ html { scrollbar-gutter: stable; }
   .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
   .ck-item__pic { grid-column: 1; grid-row: 1; }
-  .ck-item__zoom { top: -0.625rem; right: -0.625rem; }   /* the gap to the name is 12 px here */
+  .ck-item__zoom { top: -0.625rem; left: -0.625rem; }
   .ck-item__media { width: 5.3125rem; height: 5.3125rem; }
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
