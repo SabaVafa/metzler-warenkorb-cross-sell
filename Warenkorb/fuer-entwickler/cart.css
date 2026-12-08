@@ -313,6 +313,16 @@
   /* on confirm, drop the stepper entirely so no empty row remains */
   .pcard.is-confirming .ck-xqty { display: none; }
 }
+/* Touch: the stepper's segments are 44px (3 × 44 + border ≈ 134px), so stepper + CTA side by side need ~280px.
+   Below that the CTA goes full width under the stepper — on a 430px iPhone „In den Warenkorb“ was squeezed to ~66px
+   and cut („Warenkorb“ did not fit even on two rows). cart.js reads the wrap and gives the label its one full line. */
+@media (pointer: coarse) {
+  @container pcard (max-width: 279px) {
+    .pcard__cart { flex-wrap: wrap; }
+    .pcard__cart .ck-xadd { flex-basis: 100%; }
+    .pcard.is-confirming .ck-xqty { display: none; }
+  }
+}
 
 /* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
    As tall as the button beside it (kit 2.625rem; stretches when the label takes two rows) + 8px radius; hairline-divided segments,
