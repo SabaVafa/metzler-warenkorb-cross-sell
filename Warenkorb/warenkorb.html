@@ -3423,10 +3423,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   font-size: var(--text-body-sm); font-weight: 700; color: var(--teal); text-decoration: underline; text-underline-offset: 3px;
   transition: background .15s ease; }
 .ck-undo__btn:hover { background: var(--teal-5); }
-.ck-undo__close { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
-  color: var(--graphite-700); margin-right: calc(-1 * var(--sp-2)); transition: background .15s ease; }
-.ck-undo__close:hover { background: var(--white); }
-.ck-undo__close svg { width: 16px; height: 16px; }
+/* ✕ = the kit popup close (.ps__x): transparent, grey icon; hover a square (kit radius) with a black icon —
+   graphite-200, one step darker than the kit's graphite-100, because the notice sits on the grey paper band */
+.ck-undo__close { flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border-radius: var(--r-m);
+  color: var(--color-graphite-600); margin-right: calc(-1 * var(--sp-2)); transition: background-color .15s, color .15s; }
+.ck-undo__close:hover { background: var(--color-graphite-200); color: var(--schwarz); }
+.ck-undo__close svg { width: 1.125rem; height: 1.125rem; }
 .ck-undo__btn:focus-visible, .ck-undo__close:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .ck-undo__timer { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--teal);
   opacity: .35; transform-origin: left; animation: ck-undo-timer linear forwards; }
