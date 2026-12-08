@@ -242,7 +242,7 @@
 /* Hidden catalog (data source) + collapsed section must stay hidden even though
    .pcard sets display:flex — [hidden] alone would be overridden. */
 .ck-xcatalog[hidden], .ck-xsell[hidden] { display: none !important; }
-.ck-xsell { margin-top: var(--sp-10); padding-top: var(--sp-8); border-top: 1px solid var(--graphite-300); }
+.ck-xsell { margin-top: calc(var(--sp-10) + var(--sp-4)); }   /* no divider (user: „extra divider“) — the space and the „Empfohlen“ heading separate it from the cart */
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
 .ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 4px; }
@@ -313,12 +313,24 @@
   /* on confirm, drop the stepper entirely so no empty row remains */
   .pcard.is-confirming .ck-xqty { display: none; }
 }
-/* Touch: the stepper's segments are 44px (≈ 134px in all), so stepper + „Hinzu“ side by side need ~280px —
-   narrower touch cards stack them like the narrow cards above (430px iPhone: the button was 64px, its icon cut off) */
+/* Touch (phones, tablets): stepper and „Hinzu“ share one row, both 44px tall (user: „Hinzu must align the quantity“).
+   The stepper's segments are 32px wide (≈ 98px in all, set in the touch block below), „Hinzu“ fills the rest; under 260px
+   card width „Hinzu“ drops its icon, and only the smallest cards (< 200px, 320px phones) still stack. Pointer devices
+   keep the rules above. */
 @media (pointer: coarse) {
-  @container pcard (max-width: 279px) {
+  @container pcard (max-width: 227px) {
+    .pcard__cart { flex-wrap: nowrap; }
+    .pcard__cart .ck-xadd { flex-basis: auto; }
+    .pcard.is-confirming .ck-xqty { display: inline-flex; }   /* collapses (max-width 0) as on wider cards */
+  }
+  @container pcard (max-width: 229px) {
+    .pcard__cart .ck-xadd { padding-inline: var(--sp-3); }
+    .pcard__cart .ck-xadd__icon { display: none; }
+  }
+  @container pcard (max-width: 199px) {
     .pcard__cart { flex-wrap: wrap; }
-    .pcard__cart .ck-xadd { flex-basis: 100%; }
+    .pcard__cart .ck-xadd { flex-basis: 100%; padding-inline: var(--sp-5); }
+    .pcard__cart .ck-xadd__icon { display: inline-flex; }
     .pcard.is-confirming .ck-xqty { display: none; }
   }
 }
@@ -583,7 +595,7 @@ html.ck-typing .ck-stickybar { transform: translateY(110%); }   /* typing (keybo
 .ck-stickybar__info { display: flex; flex-direction: column; }
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-stickybar .btn { margin-left: auto; flex: 1 1 auto; max-width: 22rem; justify-content: center; height: 2.75rem; font-weight: 600; }   /* the main action takes the room beside the total (capped on wide landscape phones) */   /* = the checkout's phone bar (kit Kaufleiste CTA: 2.75rem, 1rem / 600), so the bar keeps its size from cart to checkout */
+.ck-stickybar .btn { flex: 1 1 auto; justify-content: center; height: 2.75rem; font-weight: 600; }   /* the main action fills the free space beside the total — gap and edges both 16px (user: „full width of the free space“) */   /* = the checkout's phone bar (kit Kaufleiste CTA: 2.75rem, 1rem / 600), so the bar keeps its size from cart to checkout */
 @media (min-width: 900px) { .ck-stickybar { display: none; } }
 /* Phone in landscape (≤500px high): header + bar took ~45% of the screen — the bar becomes one slim row */
 @media (max-width: 899px) and (max-height: 500px) {
@@ -888,6 +900,16 @@ html { scrollbar-gutter: stable; }
   .ck-item__main > .ck-item__head > .ck-item__pricebox { width: 100%; display: block; }   /* stacked: no shared rows; prices, actions and line total share the entry's right edge */
   .ck-item__pricebox > .ck-links { margin: -8px 0 var(--sp-2); }
 }
+/* Stacked entry (phones, narrow tablets): Stückpreis / Anzahl join the spec list's grid — same 7rem label column, values
+   on the same vertical line as Artikelnummer, Hersteller, Farbe … (were pushed to the right edge: two alignments in one block) */
+@container ckmain (max-width: 33rem) {
+  .ck-price__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); }
+  .ck-price dd { justify-self: start; text-align: left; }
+}
+@media (max-width: 560px) {
+  .ck-price__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: var(--sp-3); }
+  .ck-price dd { justify-self: start; text-align: left; }
+}
 
 /* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
    drawer (zero specificity via :where, so component-specific focus styles still win). The quantity fields used
@@ -1023,9 +1045,9 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
   .ck-item__zoom::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* 30px magnifier → 44px tap area */
   .ck-drawer__actions .btn, .ck-empty__cta { min-height: 44px; }                               /* side-cart + empty-cart buttons: 42 → 44 */
   /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
-  .ck-xqty { height: 46px; }
-  .ck-xqty button { width: 44px; }
-  .ck-xqty input { width: 44px; }
+  .ck-xqty { height: 44px; }            /* = „Hinzu“ beside it */
+  .ck-xqty button { width: 32px; }      /* 32 × 44px segments: stepper + „Hinzu“ fit one row on phone cards (user's choice over 44px-wide) */
+  .ck-xqty input { width: 32px; }
   /* text controls: an invisible ::after stretches the hit area to ≥ 44px; the line layout doesn't move */
   .ck-continue:not(.ck-continue--aside), .ck-mini__cfg-toggle { position: relative; }
   .ck-continue::after { content: ""; position: absolute; inset: -4px 0; }
