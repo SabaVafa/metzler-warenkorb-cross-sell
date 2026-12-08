@@ -86,7 +86,7 @@
 .ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-items__count strong { font-weight: 600; color: var(--schwarz); }
 
-.ck-item { display: grid; grid-template-columns: 6.6875rem 1fr; gap: var(--sp-5);
+.ck-item { --ck-img: clamp(6.25rem, 7vw + 0.5rem, 7.875rem); display: grid; grid-template-columns: var(--ck-img) 1fr; gap: var(--sp-5);
   padding: var(--sp-6); transition: background .15s ease; }
 .ck-item + .ck-item { border-top: 1px solid var(--graphite-100); }
 .ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
@@ -120,8 +120,9 @@
 .ck-undo.is-closing { opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
   transition: opacity .15s ease, height .25s cubic-bezier(.4,0,.2,1) .05s, padding .25s cubic-bezier(.4,0,.2,1) .05s; }
 
-/* image = the live cart's 107 px (6.6875rem) at desktop, 85 px (5.3125rem) on phones */
-.ck-item__media { width: 6.6875rem; height: 6.6875rem; border-radius: var(--r-l); background: var(--white);
+/* image = the live cart's size: a sixth of the item row there — 101 px at 1280, 107 px at 1440, 126 px from 1600 (--ck-img follows
+   it within ~3 px); 80 px at 900–1023, 85 px on phones */
+.ck-item__media { width: var(--ck-img); height: var(--ck-img); border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
 
@@ -455,15 +456,17 @@
 .ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-/* Image magnifier: the image is a button (cart.js) with the kit NAV-19-zoom badge in its lower right corner; the whole image
-   opens the large view. Hover / keyboard focus = the badge in teal (kit: the hover look, no ring, no lift) */
+/* Image magnifier (user: „must not cover the schield … can be easily overlooked“): never on the photo — a teal „Vergrößern“ action
+   with the kit NAV-19-zoom icon right under the image, in the free space of the image column. The image opens the large view
+   too (mouse / touch); the button is the keyboard and screen-reader path. Hover / focus = teal-600 + underline, no ring. */
+.ck-item__pic { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; min-width: 0; }
 .ck-item__media[data-zoom] { cursor: zoom-in; }
-.ck-item__media[data-zoom]:focus-visible { outline: none; border-color: var(--teal); }
-.ck-item__zoom { position: absolute; right: 0.25rem; bottom: 0.25rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
-  border: 1px solid var(--graphite-300); border-radius: 50%; background: var(--white); color: var(--schwarz); pointer-events: none;
-  transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
-.ck-item__zoom svg { width: 1rem; height: 1rem; }
-.ck-item__media[data-zoom]:hover .ck-item__zoom, .ck-item__media[data-zoom]:focus-visible .ck-item__zoom { border-color: var(--teal); background: var(--teal); color: var(--white); }
+.ck-item__zoom { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 1.5rem; padding: 0 0.125rem;
+  border: 0; background: none; color: var(--teal); font-size: var(--text-body-sm); font-weight: 500; line-height: 1.2; white-space: nowrap;
+  cursor: pointer; transition: color .15s ease; }
+.ck-item__zoom svg { flex: none; width: 1rem; height: 1rem; }
+.ck-item__zoom:hover, .ck-item__zoom:focus-visible { outline: none; color: var(--teal-600); text-decoration: underline; text-underline-offset: 0.2em; }
+.ck-item__media[data-zoom]:hover + .ck-item__zoom { color: var(--teal-600); }
 /* large view = kit popup: white card (radius-xl), header with the product name and ✕, the photo on white up to the screen height */
 .ck-zoom { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 0; border-radius: var(--r-xl);
   background: var(--white); box-shadow: 0 1.5rem 4rem rgba(0,0,0,.25); }
@@ -738,6 +741,7 @@ html { scrollbar-gutter: stable; }
 @media (min-width: 900px) and (max-width: 1023px) {
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
+  .ck-item__zoom { font-size: var(--text-caption); }   /* 12 px: „Vergrößern“ fits under the 80 px image */
   .ck-item__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }   /* rows full width → one right edge */
   .ck-item__head { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
@@ -751,7 +755,9 @@ html { scrollbar-gutter: stable; }
      becomes display:contents so its children join the item's grid. */
   .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
-  .ck-item__media { width: 5.3125rem; height: 5.3125rem; grid-column: 1; grid-row: 1; }
+  .ck-item__pic { grid-column: 1; grid-row: 1; }
+  .ck-item__media { width: 5.3125rem; height: 5.3125rem; }
+  .ck-item__zoom { font-size: var(--text-caption); }   /* 12 px: „Vergrößern“ fits under the 85 px image */
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
   /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,

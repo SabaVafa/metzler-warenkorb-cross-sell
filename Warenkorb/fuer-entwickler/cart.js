@@ -109,8 +109,9 @@
     }
   }
 
-  // Image magnifier (user 2026-12-08: „we need a magnifier on the image“): every cart image is a button with the kit
-  // NAV-19-zoom badge; it opens the photo large in a dialog — ✕, Esc and the backdrop close it, focus returns to the image.
+  // Image magnifier (user 2026-12-08: „we need a magnifier on the image“, then „must not cover the schield … easily overlooked“):
+  // a teal „Vergrößern“ button under every cart image (in the markup; added here for lines built later) opens the photo large in a
+  // dialog — ✕, Esc and the backdrop close it, focus returns to the button. The image itself opens it too (mouse / touch).
   // Items added later (cross-sell) get it as well.
   var ZOOM_ICON = '<svg aria-hidden="true" data-icon="NAV-19-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8.5v5M8.5 11h5"/></svg>';
   var ZOOM_X = '<svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
@@ -126,37 +127,40 @@
     zoomDlg.addEventListener('click', function (e) { if (e.target === zoomDlg || e.target.closest('.ck-zoom__x')) zoomDlg.close(); });
     return zoomDlg;
   }
+  function zoomButton(alt) {
+    return '<button type="button" class="ck-item__zoom" aria-label="Bild vergrößern: ' + String(alt || 'Artikel').replace(/"/g, '&quot;') + '">' +
+      ZOOM_ICON + '<span aria-hidden="true">Vergrößern</span></button>';
+  }
   function decorateZoom(scope) {
     $$('.ck-item__media', scope).forEach(function (m) {
       var img = $('img', m);
       if (!img || m.hasAttribute('data-zoom')) return;
       m.setAttribute('data-zoom', '');
-      m.setAttribute('role', 'button');
-      m.tabIndex = 0;
-      m.setAttribute('aria-label', 'Bild vergrößern: ' + (img.alt || 'Artikel'));
-      var badge = document.createElement('span');
-      badge.className = 'ck-item__zoom';
-      badge.setAttribute('aria-hidden', 'true');
-      badge.innerHTML = ZOOM_ICON;
-      m.appendChild(badge);
+      if (!m.parentElement.classList.contains('ck-item__pic')) {   // a line without the wrapper: add it with the button
+        var pic = document.createElement('div');
+        pic.className = 'ck-item__pic';
+        m.parentNode.insertBefore(pic, m);
+        pic.appendChild(m);
+        pic.insertAdjacentHTML('beforeend', zoomButton(img.alt));
+      }
     });
   }
-  function openZoom(m) {
+  function openZoom(m, from) {
     var img = $('img', m), d = zoomDialog(), big = $('.ck-zoom__img', d);
     var item = m.closest('.ck-item'), name = item && $('.ck-item__name', item);
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
     $('.ck-zoom__t', d).textContent = (name ? name.textContent : img.alt).replace(/\s+/g, ' ').trim();
-    d.onclose = function () { if (m.isConnected) m.focus(); };
+    d.onclose = function () { if (from && from.isConnected) from.focus(); };
     d.showModal();
     d.focus();
   }
   document.addEventListener('click', function (e) {
-    var m = e.target.closest && e.target.closest('.ck-item__media[data-zoom]');
-    if (m) { e.preventDefault(); openZoom(m); }
-  });
-  document.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ck-item__media[data-zoom]')) { e.preventDefault(); openZoom(e.target); }
+    var t = e.target.closest && e.target.closest('.ck-item__zoom, .ck-item__media[data-zoom]');
+    if (!t) return;
+    var pic = t.closest('.ck-item__pic');
+    e.preventDefault();
+    openZoom(pic ? $('.ck-item__media', pic) : t, pic ? $('.ck-item__zoom', pic) : null);
   });
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
@@ -619,7 +623,7 @@
     var stepSvgMinus = '<svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg>';
     var stepSvgPlus  = '<svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg>';
     return '' +
-      '<div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' +
+      '<div class="ck-item__pic"><div class="ck-item__media"><img src="' + img + '" alt="' + name + '"></div>' + zoomButton(name) + '</div>' +
       '<div class="ck-item__main">' +
         '<div class="ck-item__head">' +
           '<h3 class="ck-item__name"><a href="' + (url || '#') + '">' + name + '</a></h3>' +
