@@ -31,8 +31,8 @@
           <h2 class="ck-empty__title" id="ckEmptyTitle" tabindex="-1">Ihr Warenkorb ist leer</h2>
           <p class="ck-empty__text">Stöbern Sie in unseren Kategorien und finden Sie das passende Produkt für Ihr Zuhause.</p>
           <a class="btn btn--primary ck-empty__cta" href="https://edelstahl-tuerklingel.de/">Weiter einkaufen</a>
-          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="#">Briefkästen</a><a href="#">Sprechanlagen</a><a href="#">Mülltonnenboxen</a><a href="#">Paketboxen</a><a href="#">Türklingeln</a><a href="#">Hausnummern &amp; Schriftzüge</a><a href="#">Außenleuchten</a><a href="#">Garten &amp; Aufbewahrung</a><a href="#">Zubehör</a></nav>
-          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="#">Kontakt aufnehmen</a></p>
+          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="https://edelstahl-tuerklingel.de/briefkasten">Briefkästen</a><a href="https://edelstahl-tuerklingel.de/tuersprechanlagen">Sprechanlagen</a><a href="https://edelstahl-tuerklingel.de/muelltonnenbox">Mülltonnenboxen</a><a href="https://edelstahl-tuerklingel.de/paketboxen">Paketboxen</a><a href="https://edelstahl-tuerklingel.de/tuerklingel">Türklingeln</a><a href="https://edelstahl-tuerklingel.de/hausnummern-schilder-schriftzuege">Hausnummern &amp; Schriftzüge</a><a href="https://edelstahl-tuerklingel.de/beleuchtung">Außenleuchten</a><a href="https://edelstahl-tuerklingel.de/garten">Garten &amp; Aufbewahrung</a><a href="https://edelstahl-tuerklingel.de/zubehoer">Zubehör</a></nav>
+          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="https://edelstahl-tuerklingel.de/kontakt">Kontakt aufnehmen</a></p>
         </div>
       </section>
 
@@ -177,13 +177,19 @@
             <!-- Voucher -->
             <div class="ck-voucher" id="ckVoucher">
               <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle" aria-expanded="false" aria-controls="ckVoucherPanel">
-                Gutschein einlösen
+                <span class="ck-voucher__tlabel">Gutschein einlösen <span class="ck-voucher__count">1 verfügbar</span></span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
               </button>
               <!-- expands by animating its real height (grid rows 0fr → 1fr), not display:none -->
               <div class="ck-voucher__panel" id="ckVoucherPanel">
                 <div class="ck-voucher__inner">
-                  <div class="ck-voucher__row">
+                  <!-- available voucher (only when the shop knows one for this customer: account, newsletter link; the prototype
+                       seeds the welcome code). The whole ticket is the button. -->
+                  <button type="button" class="ck-ticket" id="ckVoucherCard" data-code="WILLKOMMEN10" data-pct="0.10" aria-label="Willkommensrabatt 10 % einlösen, gültig bis 31.12.2026"><span class="ck-ticket__stub"><b>10 %</b><small>Rabatt</small></span><span class="ck-ticket__body"><span class="ck-ticket__title">Willkommensrabatt</span><span class="ck-ticket__meta">Gültig bis 31.12.2026</span></span><span class="ck-ticket__act">Einlösen</span></button>
+                  <!-- typing a code is secondary: it opens on demand; without an available voucher cart.js shows it directly -->
+                  <button type="button" class="ck-voucher__other" id="ckVoucherOther" aria-expanded="false" aria-controls="ckVoucherManual">Anderen Gutscheincode eingeben</button>
+                  <div class="ck-voucher__manual" id="ckVoucherManual" hidden>
+                    <div class="ck-voucher__row">
                     <!-- DS floating label: sits in the field like a placeholder, floats onto the border on focus / with a value -->
                     <div class="ck-voucher__field">
                       <input type="text" id="ckVoucherInput" placeholder=" " autocomplete="off" spellcheck="false">
@@ -191,15 +197,12 @@
                     </div>
                     <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
                   </div>
-                  <!-- applied code: kit filter chip with ✕ (NAV-03 in the 1rem tile); the field row hides while it shows -->
-                  <div class="ck-voucher__applied" id="ckVoucherApplied" hidden><span class="filter-chip">Gutschein <b id="ckVoucherChipCode"></b><button type="button" class="ck-voucher__remove" id="ckVoucherRemove" aria-label="Gutschein entfernen"><span class="filter-chip__remove" aria-hidden="true"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></button></span></div>
-                  <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
+                    <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div class="ck-sum">
-              <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
+              <!-- applied voucher: the same ticket in green replaces toggle and panel — code, amount and "Entfernen" in one place -->
+              <div class="ck-ticket is-applied" id="ckVoucherApplied" hidden><span class="ck-ticket__stub"><b>10 %</b></span><span class="ck-ticket__body"><span class="ck-ticket__title">Willkommensrabatt</span><span class="ck-ticket__meta">Sie sparen <b id="ckVoucherAppliedAmt">0,00 €</b></span><span class="ck-ticket__meta"><span id="ckVoucherChipCode">WILLKOMMEN10</span> · eingelöst</span></span><span class="ck-ticket__end"><button type="button" class="ck-ticket__remove" id="ckVoucherRemove" aria-label="Gutschein entfernen"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></span></div>
             </div>
 
             <div class="ck-total">
@@ -208,33 +211,23 @@
                 <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
               </div>
               <div class="ck-total__lines">
+                <!-- savings first under the total, short and bold (kit .nx-csum__row--save); the reason is read out only — filled / hidden by recalc() -->
+                <div class="ck-total__line ck-total__line--save" id="ckSave"><span>Sie sparen<span class="ck-sr"> <span id="ckSaveSub">gegenüber dem regulären Preis</span></span></span><span id="ckSaveAmt">40,00 €</span></div>
                 <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
                 <div class="ck-total__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
               </div>
               <!-- free-shipping progress right under "Versandkosten": explains its 0,00 € / what is missing (same component as in the drawer) -->
               <div class="alert alert--flat alert--compact ck-shipalert"><span class="alert__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg></span><div class="alert__body"><p class="alert__title"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill"></div></div></div></div>
-              <!-- Savings callout — filled/hidden by recalc() in cart.js -->
-              <div class="ck-save" id="ckSave">
-                <span class="ck-save__ico" aria-hidden="true"><svg aria-hidden="true" data-icon="FEA-29-preisvorteil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H19a1.5 1.5 0 0 1 1.5 1.5v6.4a1.5 1.5 0 0 1-.44 1.06l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-6.4-6.4a1.5 1.5 0 0 1 0-2.12l7.6-7.6a1.5 1.5 0 0 1 1.06-.44z"/><circle cx="16.25" cy="7.75" r="1.5"/><path d="M9 12.5h5.5"/></svg></span>
-                <span class="ck-save__txt"><span class="ck-save__main">Sie sparen <strong id="ckSaveAmt">40,00 €</strong></span><span class="ck-save__sub" id="ckSaveSub">gegenüber dem regulären Preis</span></span>
-              </div>
             </div>
 
             <a href="#" class="btn btn--primary btn--lg ck-checkout" data-ck-checkout>
               Zur Kasse
               </a>
               <div class="ck-or"><span>oder</span></div>
-              <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
-
-
-                                    <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
-              <img src="Paymentshipping%20logos/payment/VISA.png" alt="Visa">
-              <img src="Paymentshipping%20logos/payment/MASTER%20CARD.png" alt="Mastercard">
-              <img src="Paymentshipping%20logos/payment/PAYPAL.png" alt="PayPal">
-              <img src="Paymentshipping%20logos/payment/KLARNA.png" alt="Klarna">
-              <img src="Paymentshipping%20logos/payment/APPLE%20PAY.png" alt="Apple Pay">
-              <img src="Paymentshipping%20logos/payment/SEPA.png" alt="SEPA">
-            </div>
+              <div class="ck-paypal-row">
+                <button type="button" class="ck-paypal" data-pp="direkt" aria-label="Direkt zu PayPal"><span class="ck-paypal__txt">Direkt zu</span><span class="ck-paypal__logo" aria-hidden="true"><span class="pp1">Pay</span><span class="pp2">Pal</span></span></button>
+                <button type="button" class="ck-paypal" data-pp="spaeter" aria-label="Mit PayPal später bezahlen"><span class="ck-paypal__mark" aria-hidden="true">P</span><span class="ck-paypal__txt">Später bezahlen</span></button>
+              </div>
           </div>
           <!-- desktop: "Weiter einkaufen" travels with the sticky summary column (phones: link in the page head) -->
           <a class="ck-continue ck-continue--aside" href="https://edelstahl-tuerklingel.de/"><svg aria-hidden="true" data-icon="NAV-08-pfeil-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10.5 6.5L5 12l5.5 5.5"/></svg><span>Weiter einkaufen</span></a>
@@ -276,7 +269,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/intercom-poe-switch-4-x-poe">Intercom PoE+ Switch 4 x PoE</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">49,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -289,7 +282,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit">VDM10 Montagewinkel aus Edelstahl | RAL 7016 Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">69,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -302,7 +295,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-intercom-rfid-karte-anthrazit">Intercom RFID-Karte Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -315,7 +308,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-schluesselanhaenger-rfid-leder">Schlüsselanhänger RFID Leder</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -328,7 +321,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-patchkabel-flach-cat6-weiss">Patchkabel flach | Cat.6 | weiß</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">3,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -341,7 +334,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse">VDM10 2.0 2-Draht Video-/Audio Verteiler + Transformator | 6 Anschlüsse</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">169,00 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -354,7 +347,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe">Netzteil mit 3 m Kabel für Home, Ultra Innenstation PoE</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -367,7 +360,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-universal-briefkastenstaender-ral7016">Universal Briefkastenständer Standfuß Stahl RAL7016 Anthrazitgrau zum Verschrauben</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">89,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -380,7 +373,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/zaunbefestigung-fuer-briefkaesten-in-anthrazit">Zaunbefestigung für Briefkästen in Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">32,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -393,7 +386,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl">Reiniger für pulverbeschichtete Oberflächen &amp; Edelstahl</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -406,7 +399,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2">Ersatz-Namensschild für Briefkasten Siebert, Ebenhard, Emma 2, Albrecht und Paketbox Avalon 2</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">15,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -419,7 +412,7 @@
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln">Hebelschloss | Briefkastenschloss mit 2 Schlüsseln</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -461,9 +454,11 @@
         <div class="ck-drawer__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span id="ckDrawerShipCost">0,00 €</span></div>
       </div>
       <div class="ck-drawer__actions">
-        <a href="#" class="btn btn--primary" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
+        <a href="#" class="btn btn--primary btn--lg" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
         <button type="button" class="btn btn--secondary" style="justify-content:center;width:100%" data-drawer-close>Zum Warenkorb</button>
       </div>
+      <!-- legal links at the foot of the side cart, as at the foot of every shop page (open in a new tab, the cart stays) -->
+      <nav class="ck-drawer__legal" aria-label="Rechtliches"><a href="https://edelstahl-tuerklingel.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-drawer__legal-sep" aria-hidden="true">·</span><a href="https://edelstahl-tuerklingel.de/impressum" target="_blank" rel="noopener">Impressum<span class="ck-sr"> (öffnet in neuem Tab)</span></a></nav>
     </div>
   </aside>
 </div>

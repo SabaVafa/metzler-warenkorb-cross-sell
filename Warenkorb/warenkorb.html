@@ -196,17 +196,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   max-width: 56ch;
 }
 
-/* ── Buttons (per design system) ── */
+/* ── Buttons (per design system) — kit .btn 1:1: one height for every button, 2.625rem (42px), 1rem / 500 ── */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 48px;
-  padding: 0 var(--sp-6);
+  gap: 0.5rem;
+  height: 2.625rem;
+  padding: 0 1.2rem;
   border-radius: var(--r-m);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: 1;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   white-space: nowrap;
 }
@@ -215,7 +215,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .btn--secondary {
   background: transparent;
   color: var(--color-teal);
-  border: 1.5px solid var(--color-teal);
+  border: 0.125rem solid var(--color-teal);
 }
 .btn--secondary:hover { background: var(--teal-5); }
 .btn--secondary-light {
@@ -226,7 +226,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .btn--secondary-light:hover { background: rgba(255, 255, 255, 0.08); }
 .btn--arrow { padding-right: var(--sp-5); }
 .btn--arrow svg { width: 9px; height: 16px; }
-.btn--lg { height: 56px; padding-inline: var(--sp-8); font-size: var(--text-h4); }
+/* kit Button › Sizes: large = 50 px (3.125rem), the main action of a step — „Zur Kasse“ here, the order buttons in the checkout
+   (user's choice of the kit README over the bundle CSS, which leaves .btn-lg at 42 px; text 1.125rem = body-lg, as in the checkout) */
+.btn--lg { height: 3.125rem; font-size: 1.125rem; font-weight: 600; }
 
 /* Text link with underline accent */
 .tlink {
@@ -3399,7 +3401,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-items__count { font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-items__count strong { font-weight: 600; color: var(--schwarz); }
 
-.ck-item { display: grid; grid-template-columns: 104px 1fr; gap: var(--sp-5);
+.ck-item { display: grid; grid-template-columns: 6.6875rem 1fr; gap: var(--sp-5);
   padding: var(--sp-6); transition: background .15s ease; }
 .ck-item + .ck-item { border-top: 1px solid var(--graphite-100); }
 .ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
@@ -3433,7 +3435,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-undo.is-closing { opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
   transition: opacity .15s ease, height .25s cubic-bezier(.4,0,.2,1) .05s, padding .25s cubic-bezier(.4,0,.2,1) .05s; }
 
-.ck-item__media { width: 104px; height: 104px; border-radius: var(--r-l); background: var(--white);
+/* image = the live cart's 107 px (6.6875rem) at desktop, 85 px (5.3125rem) on phones */
+.ck-item__media { width: 6.6875rem; height: 6.6875rem; border-radius: var(--r-l); background: var(--white);
   border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-item__media img { width: 100%; height: 100%; object-fit: contain; }
 
@@ -3626,9 +3629,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 }
 
 /* Quantity stepper — the SECONDARY control (soft fill) next to the solid CTA.
-   44px tall + 8px radius so it pairs with the button; hairline-divided segments,
+   As tall as the button beside it (kit 2.625rem; stretches when the label takes two rows) + 8px radius; hairline-divided segments,
    real hover/active/disabled/focus states. */
-.ck-xqty { display: inline-flex; align-items: center; flex: none; height: 44px;
+.ck-xqty { display: inline-flex; align-items: center; flex: none; min-height: 2.625rem;
   border: 1px solid var(--graphite-300); border-radius: var(--r-m);
   background: var(--paper-white); overflow: hidden;
   transition: border-color .15s ease, box-shadow .15s ease; }
@@ -3649,39 +3652,23 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-xqty.is-bump input { animation: ck-num-pop .22s ease; }
 @keyframes ck-num-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ck-xqty.is-bump input { animation: none; } .ck-xqty button:active:not(:disabled) { transform: none; } }
-/* Cross-sell "Hinzu" — premium add-to-cart button.
-   Design intent: calm at rest (flat teal, no shadow), responsive on hover
-   (darken to teal-600 + 1px lift + soft directional shadow), one elegant
-   icon turn as the signature. Cohesive with the design-system primary. */
-.ck-xadd { position: relative;
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 var(--sp-5); border: 0;
-  border-radius: var(--r-m);
+/* Cross-sell add button = kit primary button (.btn .btn-primary): 2.625rem, 1rem / 500, text only, „In den Warenkorb“ in full
+   (kit Button › Buy buttons v1.97 / v2.16: no cart icon, never a short form). Where one line does not fit, the label wraps into
+   two balanced rows at 0.875rem inside the button (.is-two-rows, set by cart.js against the row's narrowest state, so it never
+   flips on hover). Hover / keyboard focus = teal-600, pressed = teal-700; no lift, no shadow, no focus ring (kit v2.33). */
+.ck-xadd { display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.625rem; padding: 0 1.2rem; border: 0; border-radius: var(--r-m);
   background: var(--teal); color: #fff;
-  font-size: var(--text-body-sm); font-weight: 700; letter-spacing: .02em;
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background .15s ease, box-shadow .15s ease, transform .15s ease; }
-.ck-xadd__icon { display: inline-flex; margin-left: -2px; }
-.ck-xadd__icon svg { width: 18px; height: 18px; display: block;
-  transition: transform .32s cubic-bezier(.2,.8,.2,1); }
-/* DS: hover changes colour/shadow only — no lift, no scale ("no jumping") */
-.ck-xadd:hover { background: var(--teal-600); box-shadow: 0 6px 16px -8px rgba(1,82,83,.5); }
-.ck-xadd:active { transform: translateY(0) scale(.98);
-  box-shadow: 0 4px 12px -6px rgba(1,82,83,.5); }
-.ck-xadd:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(92,219,211,.6); }
+  font-size: 1rem; font-weight: 500; line-height: 1.2; text-align: center; white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease; }
+.ck-xadd:hover, .ck-xadd:focus-visible { outline: none; background: var(--teal-600); }
+.ck-xadd:active { background: var(--color-teal-700, #01292A); }
 .ck-xadd[aria-disabled="true"] { cursor: default; }
+.ck-xadd.is-two-rows { min-height: 2.75rem; white-space: normal; text-wrap: balance; font-size: 0.875rem; line-height: 1.15; padding: 0.3125rem 0.625rem; }   /* kit: two rows sit in the 2.75rem button — same height at rest and when the stepper reveals (no jump) */
 @keyframes ck-pop { 0% { transform: scale(1); } 45% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-/* Add → done: teal→green settle, gentle button pop, icon springs in and the
-   checkmark draws itself, label crossfades to "Hinzugefügt". */
-.ck-xadd.is-added { background: var(--green);
-  box-shadow: 0 10px 22px -8px rgba(0,153,81,.55);
-  animation: ck-pop .34s cubic-bezier(.2,.8,.2,1); }
-.ck-xadd.is-added .ck-xadd__icon { animation: ck-badge-in .34s cubic-bezier(.34,1.56,.64,1) both; }
-.ck-xadd.is-added .ck-xadd__icon svg { transform: none; }
-.ck-xadd.is-added .ck-xadd__icon svg path { stroke-dasharray: 26; stroke-dashoffset: 26;
-  animation: ck-check .42s .08s cubic-bezier(.65,0,.35,1) forwards; }
-.ck-xadd.is-added .ck-xadd__label { animation: ck-fade-up .3s .05s ease both; }
+/* Added: the kit success green with „Hinzugefügt“ — text only, no pop (kit: buttons never jump) */
+.ck-xadd.is-added, .ck-xadd.is-added:hover { background: var(--green); }
 @keyframes ck-badge-in { from { transform: scale(.4); opacity: .3; } to { transform: scale(1); opacity: 1; } }
 @keyframes ck-check { to { stroke-dashoffset: 0; } }
 @keyframes ck-fade-up { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -3693,12 +3680,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 @keyframes ck-card-out { to { opacity: 0; transform: scale(.94); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ck-xadd, .ck-xadd__icon svg { transition: background .2s ease; }
-  .ck-xadd:hover, .ck-xadd:active { transform: none; }
-  .ck-xadd:hover .ck-xadd__icon svg { transform: none; }
-  .ck-xadd.is-added, .ck-xadd.is-added .ck-xadd__icon,
-  .ck-xadd.is-added .ck-xadd__label, .ck-xcard.is-entering, .ck-xcard.is-leaving { animation: none; }
-  .ck-xadd.is-added .ck-xadd__icon svg path { animation: none; stroke-dashoffset: 0; } }
+  .ck-xcard.is-entering, .ck-xcard.is-leaving { animation: none; } }
 
 /* ---- Order summary (sticky, premium) -------------------------- */
 .ck-aside { position: relative; }
@@ -3722,7 +3704,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 
 .ck-voucher { margin-bottom: 0; }
 /* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
-   the same content edges as "Zur Kasse", PayPal and the payment logos (browser default was 6px in) */
+   the same content edges as "Zur Kasse" and PayPal (browser default was 6px in) */
 .ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
 /* chevron = DS Icons page "chevron-right" rotated 90° (points down, flips up when open, as in the DS flat accordion), sized
    to the 14px label and in the label's teal so both read as one control. -4px = the icon's own inset, so the glyph meets
@@ -3788,20 +3770,34 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+/* Image magnifier: the image is a button (cart.js) with the kit NAV-19-zoom badge in its lower right corner; the whole image
+   opens the large view. Hover / keyboard focus = the badge in teal (kit: the hover look, no ring, no lift) */
+.ck-item__media[data-zoom] { cursor: zoom-in; }
+.ck-item__media[data-zoom]:focus-visible { outline: none; border-color: var(--teal); }
+.ck-item__zoom { position: absolute; right: 0.25rem; bottom: 0.25rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem;
+  border: 1px solid var(--graphite-300); border-radius: 50%; background: var(--white); color: var(--schwarz); pointer-events: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.ck-item__zoom svg { width: 1rem; height: 1rem; }
+.ck-item__media[data-zoom]:hover .ck-item__zoom, .ck-item__media[data-zoom]:focus-visible .ck-item__zoom { border-color: var(--teal); background: var(--teal); color: var(--white); }
+/* large view = kit popup: white card (radius-xl), header with the product name and ✕, the photo on white up to the screen height */
+.ck-zoom { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 0; border-radius: var(--r-xl);
+  background: var(--white); box-shadow: 0 1.5rem 4rem rgba(0,0,0,.25); }
+.ck-zoom::backdrop { background: rgba(26,23,27,.5); }
+.ck-zoom:focus { outline: none; }
+.ck-zoom__hd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: 0.75rem 0.75rem 0.75rem 1.5rem; border-bottom: 1px solid var(--graphite-100); }
+.ck-zoom__t { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--schwarz); }
+.ck-zoom__x { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--schwarz); cursor: pointer; }
+.ck-zoom__x:hover, .ck-zoom__x:focus-visible { outline: none; background: var(--graphite-100); }
+.ck-zoom__x svg { width: 1.5rem; height: 1.5rem; }
+.ck-zoom__bd { display: grid; place-items: center; padding: 1.5rem; }
+.ck-zoom__img { display: block; max-width: 100%; max-height: calc(100vh - 10rem); object-fit: contain; }
+@media (max-width: 560px) { .ck-zoom__hd { padding-left: 1.25rem; } .ck-zoom__bd { padding: 1.25rem; } }
 
-/* Savings callout in the total band — the last thing read before "Zur Kasse". Same box as the compact shipping alert
-   above it (padding, icon box, radius, 1px line — no accent stripe, kit v2.23) so both icons and texts share one left
-   edge; 8px under the alert = the two notices read as one group, 16px above them (.ck-shipalert) parts them from the lines. */
-.ck-save { display: flex; align-items: center; gap: 0.625rem; margin-top: var(--sp-2); padding: 0.5rem 0.875rem 0.5rem 0.5rem;
-  background: var(--white); border: 1px solid rgba(0,153,81,.25); border-radius: var(--r-l); }
-.ck-save[hidden] { display: none; }
-.ck-save__ico { flex: none; width: 1.875rem; height: 1.875rem; display: grid; place-items: center; border-radius: var(--r-m);
-  background: rgba(0,153,81,.10); color: var(--green); }
-.ck-save__ico svg { width: 1.125rem; height: 1.125rem; }
-.ck-save__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ck-save__main { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
-.ck-save__main strong { color: var(--green-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ck-save__sub { font-size: var(--text-caption); color: var(--text-muted); }
+/* Savings: one short line right under „Gesamtsumme“ (kit CartPage .nx-csum__row--save; user: „not a card“, then „too much text …
+   not noticeable at the first glance“) — „Sie sparen“ and the amount in bold green at 16 px, a step above the 14 px price lines */
+.ck-total__line.ck-total__line--save { font-size: var(--text-body); font-weight: 500; color: var(--color-graphite-800); }   /* the label one step darker than the grey 14 px lines and quieter than „Gesamtsumme“ (black 700), so the eye goes total → green amount (lead designer, user: „apply the best color“) */
+.ck-total__line.ck-total__line--save > span:last-child { color: var(--green-text); font-weight: 700; white-space: nowrap; }
+.ck-total__line--save[hidden] { display: none; }
 .ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green-text); }
 .ck-stickybar__save:empty { display: none; }
 .ck-sum__free { color: var(--green-text); font-weight: 700; }
@@ -3830,8 +3826,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-or { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-3) 0; color: var(--text-muted); font-size: var(--text-body-sm); }
 .ck-or::before, .ck-or::after { content: ""; flex: 1; height: 1px; background: var(--graphite-300); }
 
-/* Universal PayPal express button (secondary checkout) */
-.ck-paypal { width: 100%; height: 48px; border: 0; border-radius: var(--r-m);
+/* PayPal express buttons (secondary checkout) — the live shop's pair: „Direkt zu PayPal“ + „Später bezahlen“, side by side,
+   stacked when the column is too narrow for both labels; kit .nx-pay: 2.75rem, 1rem / 600 */
+.ck-paypal-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.25rem, 1fr)); gap: var(--sp-2); }
+.ck-paypal-row .ck-paypal { padding-inline: var(--sp-2); }
+.ck-paypal { width: 100%; height: 2.75rem; border: 0; border-radius: var(--r-m);
   background: #FFC439; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
   transition: background .15s ease, box-shadow .15s ease; }
 .ck-paypal:hover { background: #F0B72A; }
@@ -3840,10 +3839,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-paypal__logo { font-family: Verdana, Arial, sans-serif; font-weight: 800; font-style: italic; font-size: 16px; letter-spacing: -.3px; pointer-events: none; }
 .ck-paypal__logo .pp1 { color: #003087; }
 .ck-paypal__logo .pp2 { color: #009cde; }
-.ck-paypal__txt { font-size: var(--text-body-sm); font-weight: 600; color: #4b5563; pointer-events: none; }
+.ck-paypal__txt { font-size: 1rem; font-weight: 600; color: var(--schwarz); pointer-events: none; white-space: nowrap; }
+/* the PayPal „P“ mark: dark P with the light P offset over it (stand-in drawn like the wordmark above) */
+.ck-paypal__mark { position: relative; font-family: Verdana, Arial, sans-serif; font-weight: 800; font-style: italic; font-size: 1.125rem; line-height: 1; color: #003087; pointer-events: none; }
+.ck-paypal__mark::after { content: "P"; position: absolute; left: 0.14em; top: 0.12em; color: #009cde; mix-blend-mode: multiply; }
 
-.ck-paylogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: var(--sp-4); }
-.ck-paylogos img { height: 22px; width: auto; border: 1px solid var(--graphite-100); border-radius: 3px; }
 
 /* ---- Mobile sticky checkout bar ------------------------------- */
 .ck-stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--white); border-top: 1px solid var(--graphite-300); box-shadow: 0 -1px 6px rgba(0,0,0,.05); padding: var(--sp-3) var(--sp-4); display: flex; align-items: center; gap: var(--sp-4); transform: translateY(110%); transition: transform .28s ease; }
@@ -3851,7 +3851,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-stickybar__info { display: flex; flex-direction: column; }
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
-.ck-stickybar .btn { margin-left: auto; flex: none; }
+.ck-stickybar .btn { margin-left: auto; flex: none; height: 2.75rem; font-weight: 600; }   /* = the checkout's phone bar (kit Kaufleiste CTA: 2.75rem, 1rem / 600), so the bar keeps its size from cart to checkout */
 @media (min-width: 900px) { .ck-stickybar { display: none; } }
 /* Phone in landscape (≤500px high): header + bar took ~45% of the screen — the bar becomes one slim row */
 @media (max-width: 899px) and (max-height: 500px) {
@@ -3879,9 +3879,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-drawer__close:active { background: var(--color-graphite-200); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
-/* scroll cue: a soft white fade over the bottom edge while more items sit below (.has-more set by cart.js) */
+/* scroll cue: a soft fade over the bottom edge while more items sit below (.has-more set by cart.js). It fades into the
+   price section's paper grey, so the list runs into the checkout zone instead of a white haze over the last row. */
 .ck-drawer__body::after { content: ""; flex: none; position: sticky; bottom: 0; height: 40px; margin-top: -52px;   /* −(40 + gap) → overlays, no extra space */
-  background: linear-gradient(to bottom, rgba(255,255,255,0), var(--white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
+  background: linear-gradient(to bottom, rgba(245,246,250,0), var(--paper-white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
 .ck-drawer__body.has-more::after { opacity: 1; }
 /* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
    coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
@@ -3904,6 +3905,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
 /* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
+.ck-shipalert { background: var(--white); }
+.ck-shipalert__where { color: var(--schwarz); }   /* the countries in black, the status in green (user: „make the marked section black“) */   /* white box on the tinted total band, like the savings box under it (user: „make the background white“); border, icon tile and bar keep the status colour */
 /* compact like the "hinzugefügt" alert (same icon box); the progress bar always shows — teal while it fills,
    full and green once free shipping is reached, so customers can follow the threshold */
 .ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
@@ -3946,7 +3949,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-mini__price b { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ck-mini__price del { margin-left: 6px; font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* footer: Gesamtsumme (label vs amount hierarchy) + USt. + Versandkosten, then the two actions */
-.ck-drawer__foot { border-top: 1px solid var(--graphite-300); padding: var(--sp-4) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+/* sticky price section: the whole foot (totals, buttons, legal links) on paper grey (#F5F6FA) under the hairline,
+   so it reads as its own zone against the white product list */
+.ck-drawer__foot { border-top: 1px solid var(--graphite-300); padding: var(--sp-4) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4);
+  background: var(--paper-white); }
 /* Short screens (landscape phones, ≤560px high): head + fixed totals left ~55px for the products → the whole panel
    scrolls as one page instead, the head stays pinned so "Schließen" is always in reach. */
 @media (max-height: 560px) {
@@ -3954,6 +3960,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-drawer__head { position: sticky; top: 0; z-index: 2; background: var(--white); }
   .ck-drawer__body { flex: none; overflow: visible; }
   .ck-drawer__body::after { display: none; }
+  /* …but the price section stays in reach (audit: "Zur Kasse" sat ~1,500px down): it sticks to the bottom,
+     compact — tighter padding, the two buttons side by side, legal links in caption size */
+  .ck-drawer__foot { position: sticky; bottom: 0; z-index: 2; padding: var(--sp-3) var(--sp-5); gap: var(--sp-2); }
+  .ck-drawer__actions { grid-template-columns: 1fr 1fr; }
+  .ck-drawer__legal { font-size: var(--text-caption); }
 }
 .ck-drawer__totals { display: flex; flex-direction: column; gap: 4px; }
 .ck-drawer__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
@@ -3961,6 +3972,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-drawer__sub > span:last-child { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .ck-drawer__line { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-drawer__actions { display: grid; gap: var(--sp-2); }
+/* legal links: quiet, centred under the buttons */
+.ck-drawer__legal { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--sp-2); font-size: var(--text-body-sm); }
+.ck-drawer__legal a { color: var(--text-muted); text-decoration: none; }
+.ck-drawer__legal a:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 0.2em; }
+.ck-drawer__legal a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.ck-drawer__legal-sep { color: var(--graphite-500); }
 
 /* ---- Responsive ----------------------------------------------- */
 /* Tablet & below (< two-column breakpoint): the 5-across cross-sell grid can't
@@ -4024,9 +4041,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
      use the FULL card width (the old layout indented everything beside the
      image, leaving ~130px of text column on a 320px phone). .ck-item__main
      becomes display:contents so its children join the item's grid. */
-  .ck-item { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
+  .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
-  .ck-item__media { width: 64px; height: 64px; grid-column: 1; grid-row: 1; }
+  .ck-item__media { width: 5.3125rem; height: 5.3125rem; grid-column: 1; grid-row: 1; }
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
   /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,
@@ -4070,8 +4087,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   .ck-cfg-toggle { min-height: 44px; }
   .ck-price .ck-qty { height: 44px; }
   .ck-price .ck-qty button { width: 44px; }
-  /* text links: taller hit area through inline padding — the line layout doesn't move */
-  .ck-ship-link, .ck-engrave-note a { padding-block: 0.5rem; }
+  /* text links: an invisible ::after stretches the hit area to ≥ 44px tall — the line layout doesn't move */
+  .ck-ship-link, .ck-engrave-note a, .ck-drawer__legal a, .ck-empty__help a, .ck-item__name a { position: relative; }
+  .ck-ship-link::after, .ck-engrave-note a::after, .ck-drawer__legal a::after, .ck-empty__help a::after { content: ""; position: absolute; inset: -14px -4px; }
+  .ck-item__name a::after { content: ""; position: absolute; inset: -2px 0; }   /* two-line names measured 43px */
+  .ck-empty .ck-empty__cats a { min-height: 44px; }                           /* beats the base rule further down */
   /* iOS Safari zooms the page into any field under 16px on focus */
   .ck-qty input, .ck-xqty input { font-size: 1rem; }
 }
@@ -4164,23 +4184,71 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .alert__close:hover { background: var(--a-chip); color: var(--a-title); }
 @media (prefers-reduced-motion: reduce) { .ck-toasts .alert { animation: none; } }
 
-/* ---- Applied voucher = kit filter chip (Components · Filter Chips) with its ✕ tile (NAV-03 in 1rem) ---------------
-   The chip replaces the field row while a code is active; the ✕ button's hit area reaches past the 1rem tile
-   (24px, 44px on touch) without changing the chip's 34px height. */
-.ck-voucher.has-code .ck-voucher__row { display: none; }
-.ck-voucher__applied[hidden] { display: none; }
-.filter-chip { display: inline-flex; align-items: center; gap: 0.3125rem; height: 2.125rem; padding: 0 0.625rem;
-  border: 0.0625rem solid var(--color-teal-100); border-radius: var(--r-m); background: var(--white); font-size: var(--text-body-sm); color: var(--schwarz); }
-.filter-chip b { color: var(--teal); font-weight: 700; }
-.ck-voucher__remove { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 -0.25rem 0 0.125rem; padding: 0;
-  border: 0; background: none; cursor: pointer; }
-.filter-chip__remove { display: grid; place-items: center; width: 1rem; height: 1rem; border-radius: 0.125rem;
-  background: var(--teal); color: var(--white); }
-.filter-chip__remove svg { display: block; width: 1rem; height: 1rem; }
-.ck-voucher__remove:hover .filter-chip__remove { background: var(--teal-600); }
+/* ---- Voucher ticket -----------------------------------------------------------------------------------------------
+   One object for the voucher: the value on a stub, a perforated divider (dashed line + two notches cut out by a mask),
+   then name and saving. Available: the whole ticket is the button ("Einlösen"). Applied: the same ticket in green takes
+   the place of toggle, field and summary row — code, amount and "Entfernen" in one place. */
+.ck-voucher.has-code .ck-voucher__toggle, .ck-voucher.has-code .ck-voucher__panel { display: none; }
+.ck-voucher__tlabel { display: inline-flex; align-items: center; gap: var(--sp-2); }
+/* "1 verfügbar": same language as the "Sie sparen" box (white, green hairline) */
+.ck-voucher__count { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.5rem;
+  border: 1px solid rgba(0,153,81,.35); border-radius: 999px; background: var(--white);
+  color: var(--green-text); font-size: var(--text-caption); font-weight: 600; line-height: 1; white-space: nowrap; }
+.ck-ticket { --stub: 4.5rem; --tb: var(--graphite-300); --hole: var(--paper-white);   /* --tb outline (ticket + notches), --hole = summary background */
+  display: grid; grid-template-columns: var(--stub) minmax(0, 1fr) auto; align-items: stretch;
+  width: 100%; min-height: 4.25rem; margin-top: var(--sp-3); padding: 0;
+  border: 1px solid var(--tb); border-radius: var(--r-l); background: var(--white);
+  color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease; }
+.ck-ticket[hidden] { display: none; }
+.ck-ticket__stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border-radius: calc(var(--r-l) - 1px) 0 0 calc(var(--r-l) - 1px);   /* tint follows the ticket's rounded corners */
+  background: var(--teal-50); color: var(--teal); border-right: 1px dashed var(--tb); }
+/* perforation notches: half-circles in the summary background, outlined like the ticket, centred on the dashed line */
+.ck-ticket__stub::before, .ck-ticket__stub::after { content: ""; position: absolute; right: -8px; width: 14px; height: 14px;
+  border: 1px solid var(--tb); border-radius: 50%; background: var(--hole); transition: border-color .15s ease; }
+.ck-ticket__stub::before { top: -9px; clip-path: inset(50% -1px -1px -1px); }
+.ck-ticket__stub::after { bottom: -9px; clip-path: inset(-1px -1px 50% -1px); }
+.ck-ticket__stub b { font-size: var(--text-body-lg); font-weight: 800; line-height: 1; white-space: nowrap; }
+.ck-ticket__stub small { font-size: var(--text-caption); font-weight: 600; line-height: 1; }
+.ck-ticket__stub svg { width: 1.25rem; height: 1.25rem; }
+.ck-ticket__body { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); }
+.ck-ticket__title { font-size: var(--text-body-sm); font-weight: 700; line-height: 1.35; color: var(--schwarz); }
+.ck-ticket__meta { font-size: var(--text-caption); line-height: 1.4; color: var(--text-muted); }
+.ck-ticket__meta b { color: var(--green-text); font-weight: 700; white-space: nowrap; }
+.ck-ticket__act { align-self: center; margin-right: var(--sp-4); font-size: var(--text-body-sm); font-weight: 600; color: var(--teal);
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; text-decoration-color: rgba(1,82,83,.3);
+  transition: text-decoration-color .15s ease; }
+button.ck-ticket:hover { --tb: var(--teal); }
+button.ck-ticket:hover .ck-ticket__act { text-decoration-color: currentColor; }
+button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); }   /* inside: the panel clips outer rings */
+.ck-voucher__inner .ck-ticket { margin-top: 0; }   /* the available voucher leads the panel */
+/* typing a code is secondary: a small action link opens the field */
+.ck-voucher__other { display: inline-block; margin-top: var(--sp-3); padding: 0; border: 0; background: none; font: inherit;
+  font-size: var(--text-body-sm); font-weight: 500; color: var(--teal); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.ck-voucher__other:hover { color: var(--teal-600); }
+.ck-voucher__other:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+.ck-voucher__other[hidden], .ck-voucher__manual[hidden] { display: none; }
+.ck-voucher__manual { margin-top: var(--sp-4); }   /* room for the floated label above the field */
+/* applied */
+.ck-ticket.is-applied { --tb: rgba(0,153,81,.35); position: relative; grid-template-columns: var(--stub) minmax(0, 1fr); margin-top: 0; cursor: default; }
+.ck-ticket.is-applied .ck-ticket__stub { background: rgba(0,153,81,.08); color: var(--green-text); }
+.ck-ticket.is-applied .ck-ticket__body { padding-right: 2.5rem; }   /* room for the corner close */
+/* remove = close for the whole ticket: a round button in the ticket's top-right corner, outlined in the ticket's colour.
+   Hovering or focusing it lights up the entire outline (notches included), so it reads as "this voucher goes". */
+.ck-ticket__end { position: absolute; top: 0.5rem; right: 0.5rem; }
+.ck-ticket__remove { position: relative; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--tb); border-radius: 50%; background: var(--white); color: var(--text-muted); cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
+.ck-ticket__remove svg { width: 0.875rem; height: 0.875rem; }
+.ck-ticket__remove:hover, .ck-ticket__remove:focus-visible { background: var(--teal); border-color: var(--teal); color: var(--white); outline: none; }
+.ck-ticket.is-applied:has(.ck-ticket__remove:hover), .ck-ticket.is-applied:has(.ck-ticket__remove:focus-visible) { --tb: var(--teal); }
+@media (prefers-reduced-motion: reduce) { .ck-ticket, .ck-ticket__act, .ck-ticket__stub::before, .ck-ticket__stub::after { transition: none; } }
 @media (pointer: coarse) {   /* touch: 44px hit areas, negative margins keep the toast and chip at their kit size */
   .alert__close { width: 44px; height: 44px; margin: -0.5rem -0.75rem -0.5rem 0; }
-  .ck-voucher__remove { width: 44px; height: 44px; margin: -0.3125rem -0.75rem -0.3125rem -0.25rem; }
+  .ck-ticket__remove::after { content: ""; position: absolute; inset: -10px; }   /* 24px close → 44px tap area */
+  .ck-voucher__other { position: relative; }
+  .ck-voucher__other::after { content: ""; position: absolute; inset: -12px 0; }   /* link → 44px tap area */
   /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
   .ck-price .ck-qty, .ck-xqty { height: 46px; }
   .ck-xqty button { width: 44px; }
@@ -4478,8 +4546,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
           <h2 class="ck-empty__title" id="ckEmptyTitle" tabindex="-1">Ihr Warenkorb ist leer</h2>
           <p class="ck-empty__text">Stöbern Sie in unseren Kategorien und finden Sie das passende Produkt für Ihr Zuhause.</p>
           <a class="btn btn--primary ck-empty__cta" href="https://edelstahl-tuerklingel.de/">Weiter einkaufen</a>
-          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="#">Briefkästen</a><a href="#">Sprechanlagen</a><a href="#">Mülltonnenboxen</a><a href="#">Paketboxen</a><a href="#">Türklingeln</a><a href="#">Hausnummern &amp; Schriftzüge</a><a href="#">Außenleuchten</a><a href="#">Garten &amp; Aufbewahrung</a><a href="#">Zubehör</a></nav>
-          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="#">Kontakt aufnehmen</a></p>
+          <nav class="ck-empty__cats" aria-label="Kategorien"><a href="https://edelstahl-tuerklingel.de/briefkasten">Briefkästen</a><a href="https://edelstahl-tuerklingel.de/tuersprechanlagen">Sprechanlagen</a><a href="https://edelstahl-tuerklingel.de/muelltonnenbox">Mülltonnenboxen</a><a href="https://edelstahl-tuerklingel.de/paketboxen">Paketboxen</a><a href="https://edelstahl-tuerklingel.de/tuerklingel">Türklingeln</a><a href="https://edelstahl-tuerklingel.de/hausnummern-schilder-schriftzuege">Hausnummern &amp; Schriftzüge</a><a href="https://edelstahl-tuerklingel.de/beleuchtung">Außenleuchten</a><a href="https://edelstahl-tuerklingel.de/garten">Garten &amp; Aufbewahrung</a><a href="https://edelstahl-tuerklingel.de/zubehoer">Zubehör</a></nav>
+          <p class="ck-empty__help">Können wir Ihnen helfen? Unser Kundenservice ist gern für Sie da. <a href="https://edelstahl-tuerklingel.de/kontakt">Kontakt aufnehmen</a></p>
         </div>
       </section>
 
@@ -4623,13 +4691,19 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
             <!-- Voucher -->
             <div class="ck-voucher" id="ckVoucher">
               <button type="button" class="ck-voucher__toggle" id="ckVoucherToggle" aria-expanded="false" aria-controls="ckVoucherPanel">
-                Gutschein einlösen
+                <span class="ck-voucher__tlabel">Gutschein einlösen <span class="ck-voucher__count">1 verfügbar</span></span>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
               </button>
               <!-- expands by animating its real height (grid rows 0fr → 1fr), not display:none -->
               <div class="ck-voucher__panel" id="ckVoucherPanel">
                 <div class="ck-voucher__inner">
-                  <div class="ck-voucher__row">
+                  <!-- available voucher (only when the shop knows one for this customer: account, newsletter link; the prototype
+                       seeds the welcome code). The whole ticket is the button. -->
+                  <button type="button" class="ck-ticket" id="ckVoucherCard" data-code="WILLKOMMEN10" data-pct="0.10" aria-label="Willkommensrabatt 10 % einlösen, gültig bis 31.12.2026"><span class="ck-ticket__stub"><b>10 %</b><small>Rabatt</small></span><span class="ck-ticket__body"><span class="ck-ticket__title">Willkommensrabatt</span><span class="ck-ticket__meta">Gültig bis 31.12.2026</span></span><span class="ck-ticket__act">Einlösen</span></button>
+                  <!-- typing a code is secondary: it opens on demand; without an available voucher cart.js shows it directly -->
+                  <button type="button" class="ck-voucher__other" id="ckVoucherOther" aria-expanded="false" aria-controls="ckVoucherManual">Anderen Gutscheincode eingeben</button>
+                  <div class="ck-voucher__manual" id="ckVoucherManual" hidden>
+                    <div class="ck-voucher__row">
                     <!-- DS floating label: sits in the field like a placeholder, floats onto the border on focus / with a value -->
                     <div class="ck-voucher__field">
                       <input type="text" id="ckVoucherInput" placeholder=" " autocomplete="off" spellcheck="false">
@@ -4637,15 +4711,12 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                     </div>
                     <button type="button" class="ck-voucher__apply" id="ckVoucherApply">Einlösen</button>
                   </div>
-                  <!-- applied code: kit filter chip with ✕ (NAV-03 in the 1rem tile); the field row hides while it shows -->
-                  <div class="ck-voucher__applied" id="ckVoucherApplied" hidden><span class="filter-chip">Gutschein <b id="ckVoucherChipCode"></b><button type="button" class="ck-voucher__remove" id="ckVoucherRemove" aria-label="Gutschein entfernen"><span class="filter-chip__remove" aria-hidden="true"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></span></button></span></div>
-                  <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
+                    <p class="ck-voucher__msg" id="ckVoucherMsg" role="status"></p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div class="ck-sum">
-              <div class="ck-sum__row is-discount" hidden><span>Gutschein</span><span id="ckVoucherDisc">−0,00 €</span></div>
+              <!-- applied voucher: the same ticket in green replaces toggle and panel — code, amount and "Entfernen" in one place -->
+              <div class="ck-ticket is-applied" id="ckVoucherApplied" hidden><span class="ck-ticket__stub"><b>10 %</b></span><span class="ck-ticket__body"><span class="ck-ticket__title">Willkommensrabatt</span><span class="ck-ticket__meta">Sie sparen <b id="ckVoucherAppliedAmt">0,00 €</b></span><span class="ck-ticket__meta"><span id="ckVoucherChipCode">WILLKOMMEN10</span> · eingelöst</span></span><span class="ck-ticket__end"><button type="button" class="ck-ticket__remove" id="ckVoucherRemove" aria-label="Gutschein entfernen"><svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></span></div>
             </div>
 
             <div class="ck-total">
@@ -4654,33 +4725,23 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                 <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
               </div>
               <div class="ck-total__lines">
+                <!-- savings first under the total, short and bold (kit .nx-csum__row--save); the reason is read out only — filled / hidden by recalc() -->
+                <div class="ck-total__line ck-total__line--save" id="ckSave"><span>Sie sparen<span class="ck-sr"> <span id="ckSaveSub">gegenüber dem regulären Preis</span></span></span><span id="ckSaveAmt">40,00 €</span></div>
                 <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
                 <div class="ck-total__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
               </div>
               <!-- free-shipping progress right under "Versandkosten": explains its 0,00 € / what is missing (same component as in the drawer) -->
               <div class="alert alert--flat alert--compact ck-shipalert"><span class="alert__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg></span><div class="alert__body"><p class="alert__title"></p><div class="ck-shipalert__track"><div class="ck-shipalert__fill"></div></div></div></div>
-              <!-- Savings callout — filled/hidden by recalc() in cart.js -->
-              <div class="ck-save" id="ckSave">
-                <span class="ck-save__ico" aria-hidden="true"><svg aria-hidden="true" data-icon="FEA-29-preisvorteil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H19a1.5 1.5 0 0 1 1.5 1.5v6.4a1.5 1.5 0 0 1-.44 1.06l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-6.4-6.4a1.5 1.5 0 0 1 0-2.12l7.6-7.6a1.5 1.5 0 0 1 1.06-.44z"/><circle cx="16.25" cy="7.75" r="1.5"/><path d="M9 12.5h5.5"/></svg></span>
-                <span class="ck-save__txt"><span class="ck-save__main">Sie sparen <strong id="ckSaveAmt">40,00 €</strong></span><span class="ck-save__sub" id="ckSaveSub">gegenüber dem regulären Preis</span></span>
-              </div>
             </div>
 
             <a href="#" class="btn btn--primary btn--lg ck-checkout" data-ck-checkout>
               Zur Kasse
               </a>
               <div class="ck-or"><span>oder</span></div>
-              <button type="button" class="ck-paypal" aria-label="Mit PayPal fortfahren – Consent erteilen"><span class="ck-paypal__logo"><span class="pp1">Pay</span><span class="pp2">Pal</span></span><span class="ck-paypal__txt">Consent erteilen</span></button>
-
-
-                                    <div class="ck-paylogos" aria-label="Akzeptierte Zahlungsarten">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABG5JREFUeAHtWF1MU2cYfgotAYv8XbRmW9VisuiAyRLdqD/7EadcbBoSIfNiCwlcbVmoJEvIbsaNy3aDmrnFC5a5qyVinBvJNhgqJiag4h8CGqOAFn/gQooBMbZQv/dr39PvO7ZYjBe28Uma852333nP+7w/zzmtBQSvdzmC1t9gsZSKszwkI0I4imBgFw7sHbFIQrO2C99VbM7zfrgReYuykGzwP5zBwTO92HWkzY9A4J10rN1wcE/lttLGLZuQabMhGUFxly1fBgtCmV1DN0vTAMv2mrI1SAXUi04TIFJiiLKSr+ViIcIjLw0piFekkgXWWMbg7WOYHTkKZOToX9gWI6PoK1jEUUXL31cxOHxfrt9wZKNh59s4dOwGevrHNBvjwXRAXHMF3f334Bubkrbc7AwUuQvQVLcGOfaMuP4JtZ+uQlFhPhZEyvp6OdId7yI42onAwM8IPbxjfJe26DXY3vzCOPeNTaOp5axxXl1eKI+tx2+g+3KYlKfYCURIka32+y5B7LF2z9HxaQwMTYiAV4qACww7JUf1T3jLnT8vqbjtR9WwuSsR/Ogf7O/bYNjnJq9q+yjbKhp2rpZHCpDBAVACzIRy7Db5ie4t0PxRcswYHJ7AfLDiGaBW6J3bgc//X4ZfPjiM3Amd1K+ijRhUEWo1CloNnGxyb9ugZm/d/TE8JUvkmtrQHCwlgautIpZNRUJCQZk+M7YUX57cgTl/lBRVY0AJpLp8RdhuCq7IHa7UpKnlXM7FyjobW8tc2vfNf1wy1p5ih7H2jU891b4qEiK19b2l8kjEfhKtyMRalCq5HHZUMamh+9r13FKuSMUYZXVHROB9cp7MoKDbT/uM86a6tZqAqO39XKSoUuxwf99G+G7flevu/mgbeEqcxnp0fMpY03V8bd22VaIV7ZpvqkbVtx1o7/Fp9v/EOVeDEkaJ4YpLUsN64hZMioJSHR4+Z5VBqMGzQIRvqIiEch35ad29BVWbCjX/1E4kIOqsUAUZtSIZ0peiePPNVcIPX7XfO85PykwyWCAYsZSPQbOzx7teioS5atzO1AFqwioi9/YULzFsapeY8Uz1M4JzR6WWVEkNnAWCEE/5zCDV69j3iZirP439fDzUqcs47TGD9hLxWP4TrhTNDM+GGrQqEIR4ykftpA4+79V8Oe0yYbGeTbEwEOd5lXClCNRm5sC43xkPpnSpZeVr77llSDS3nVn1aC5VReV7qqD54+u6L98Tyqw/BggLI1XyNKkK07NFVSVV+dSsmsnQG0XDZ6tlK6mzSq9czfXrtb1EuqmlN+xz6AVUisSifR6BkAhFs8tVohZrrl+HVvEe51MEIFcQpkxXb14h/ZCiUTu7IpWkF1czaLbZv/nFN4qvvwmlEojPqx+JyYKUJeX3z8wgFcA8iNTFfV2nkAr4/TRJfeivdKx7/2TXtes1+VlZmSudDvFv54JU/qWAf+YRfuw8gca2f8XfztZKi7R6G8X/6bN7xWo7khN+8bmEQHoNDvww8gS4q6M/QFIwygAAAABJRU5ErkJggg==" alt="Visa">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABOVJREFUeAHVWF1MHFUU/u7OLj/u7LqtaWjRh7pgAI0LpvWnkBhN+vNgtLb2wQds8UUMiQkGob4RSEwMCQmpKewmJi0tPNJi9KmlaaIBQ2I1QGSlLUs1FiE+sOyPC+zsjPdcuimrw+7sJTTlS25m7p1z7znfOef+zGUgNDfvh2a/AMZqeM2DnQgDw9CSn8Lfc48JQinHL+7pSY96Owhbcg07DbqjAPH9ZViuORhGMvmSHSl7j2fqZ49rZhqGYUAWLt71APdHqcbE+4zDwLwC3Lb/X7ZyH1DFyzO7mKgH5w2MzwHRFUiBAuG6E4ThcHgiL1Rf4CrZcfX3EGRRmgIaYwzvJGym3+cVA37VwLfFBg5XMTTUMbzqZaayQ7d0fHXDwP0wpKDe+Q2cVI3woy2ZhEyM3k4wtEYoMmxTmdIUQ+cyw0evx1F5wpl1vPcO2DhhA198Z2AkmL9FD6aOxwZJvLlKxtqyEkrD9VoYNa4wHNNLOWUpJfs+4OSezT3uZpAiRSn3WcSa0uKKGAq9cfGuzP8D5Y+4pX699dxhRZCCFCmaQ5RWucAKdBRVZJKwhyJgWu7UchdDzD8ZSJE6uGZNWcHTK1BULaONaTpsfycs9W+olZsdefcSy3bKGilHyappu21pFVZA0aral3+08ibl0q0rUdSUaTtLaLAK2s/yRd6k3PL7sxQiEhty3qRm7NZZ6THFtN2wK7CK6KMgRUefqMUM1Jbspu36nkJYQYSvJ+MhiU0YeSLKe9wssqZoZc4Jw2Sl1HdZIzUyLZfrUmtmgJ/lrETLWLMhMaNmtGleF4xiO6yAzoEykCJFh9SAqluSJVLakkO8Gy4HJ+W21I/Of3+GHyEpwqDTEBHLBYpW9Pvd/DfnCaz5dsMKKEIXx6w5zQzSpAh+Hq33n9LF4rEZKE17mQLvD26cG1NwP8uZdnzOQP3XOs7dkCdEsJbcWUA/g2/tSaEiycRpo0Jbn2y0oNzi334qJGLrESVjL47S/xTwCj+F04mBEPzL4EVupTPDlkmlQeRmxNTJblhkxcD1afCyfbv4ltIvG5xOJ7YTZWVl8PJihm0hVbJ3L9o7O7Gd8JaXC2JmME2/2ro61J8+Ld5n795FGR/Aqaq4OjSEH0dH0dLWBpXXY7EYhnkbJdKJU6eg8uj4e3tx5Ngx0aeruxvdXV2iTmOSfEd7Oz5uahJeprEWFxZQf+aM0EWyvupqIZvWPXD5Ms77/QiFQhjo7xd2kW66JBq+csU6KSIwxhUOXLqE3kBAGEJeOXz0KGgZoG80ICkgWSIQi0YF6cmJCSwuLqKkpARtLS3C+EPcyKtc3ufzoba2VugIcPIkSwY3NTYizglTHx8fk+oU7ZbWViEbmp0VYx3h+qkP2ZV2uhlyph95l7xJT/IQ4b9Pis7ItWvCw++ePJnxLR5/+OdL3qayEWk5AcYe1k2u6zJks4BIhXWHI6ORvJY2hryeJkflOjfe+yC1KAokR16jKFI0pyYnhRMIFGUCpdkhHiEqC/wbjZ9GoK8P7R0d6B8cFIsLZcF53q/l7FmhL62bsFE3pelGhxHoUlP4Bp+03nwyOPWG+9eJLV1mPg6IPldJt7Tf2KAoHy5XvRiOllfSDSd2IsjuyPM+Tuhlfu1sb17f/ps/5/fpqR7+dhw7E3SnO4Gk0gD/l/f+BTz698zEtPAOAAAAAElFTkSuQmCC" alt="Mastercard">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABKZJREFUeAHtWF9QVFUc/lZ22YXYP0j8WRFhGkiotYBSSUOYRAMfWvChoZdAX2xSCB8ygod6IZCXVGoGeyC1ZsQeMMdGa6IJympwKHSGUUTGQbGgMWTZRRb23+33O/sndu/SjDMywzJ+M2fPveeePfd85/t+v3vuVYBRV5cBl/JzKBS5dGZAJELC13A5D6L9yKhCEHKrBj4oLTHUFRfCEBuDSINl1o4Tl/txsOu8BU5nXhQ2vnzi44rXcut3vgKNSoVIBM+7ICMdCkianlu3c1cBCnN1wYtYCXiHnEZgUhREMZFnuXDw8TCswgrEY1KRAmVog21mDtdvTsg6bsrLQKRARupYRw9OfdUn66jValC7pwhvvl6A5Q6Z/f4cnw7b0WabQ1tHr1ByuUNOasLiPfC44ZmzBpXpKQuRtmC5Q2a/IV88SR4XpHlb0DWJSvONBziZJR/IvOd44L+Mil25aKx9Fdo4DR4Gjb9N4PjgVODclKDBFzvXIi0u/G7nQO84fhl/gIHKzEBbkFILE4TkdsgGcKWuxaVJt6zdSpZkQqkpBlSUPS/qsxeu4Pufh/CwGJycF/UbWXpBZHByDq399/6nvx366GDDBSkVFC+e4Ml7dDrM7qCVhxx+S+ZkJaOlsRxvv39G2JjJXR4YRRcR1GljkGrUw0qxWbItWywCZ1Tuc31kAt0/DWFHYbYgYUpQo614DU4PW1BDSujUUaTGLDpvWKCnY1bvjs2BfRsSxCLsStcuTuraAqVcxhS4Y9Xi2J2YCEfOs5DUanFDGSlfHFpn5vHRse/wAynEk+WJ83k2kbXZ5kU/HdlxM5GpbzqHA3uLUbO3CPtpEdjb27c/h2mHB7p5D1p/v4fOm96kxfc0f3MbOlJEHx2F9sH7oj1NqwpcX5RUIEkQZsrKIEUH+5gHbStag1D4bcs1j7EpLx0NtaXY33AGJYXr8WlzpbDoxtLDRDBFFI41VvGTDkko3dxgxpTKO7lphxuniRDbqumlZHQOTwsr9ux+ipRaheKuWxizubDOF2emJzWLkwokCSLjJ8RENpDcptUaVK7XY51WFYbU36L+sq1KTDiwSDTZnEzvud/aOXSd1WKyZy9eFcSq6Nm3mxLLhVFvYnrvhUTsM60OjMPKMBkuYzNOWEnNNK0Sg/e98cfqLUqK7cNwxf/38ht6g3CwzdhFvZAQgxXrJiuWU2a863NBaoreey0/Q5Bim9bQQ53B8cTgmFkIThqtf/yD/M4RkYHHbE4RRxxX4foHkdLFqcVERuKTYPW1hf4hHHiXURVmp9HSUI4+UoKtx3HECWFzboa49pcvuTQ3msVuhbHFGEv2NsrueYgWluOHbbnV+IQvmWgEOa5Dsx9Q864UioZfx6WEz66JcsfqkB417o5PSU9v/VBqOvqt9KjBfJThVv5QfhLeMiWI4zTtErzik4dOUfw9k5mCpUBYUv6gXCqkGg2iLBUevyRGClYsKYvFbsdKgJ8Hk7pytOcSVgJO9vXTr3QuClu29fYMj1THx8RospOT6GunEpEGi30Oh7t/RP35i/TZWVmhEK119fQ93X2EjsyITPD25CqcUdVobxn9F3dWg6YeGtrLAAAAAElFTkSuQmCC" alt="PayPal">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAzlJREFUeAHtmEtME1EUhs/QEspzYFMiBCKoGx5JDRqFogvUBcSKLAjVhZIosAJqAgnhkZgAhqgLkA0WjRoTxbhQxOhGTIy00YVRA2wriUICG9vKK2mx3nPoHYe+y4pp+iXDzJx75nL/ex7TjACIybQf3OoHIAg6dpcJSsQDL8HtugZjwwsCCdpK/NqRnp/ZkpYLYoIalIbjrxsm1pahz2mzg8t1WAVHKx/2iwd07el5oBESQInguo8kZbBggcbqXtUxFUKtMTUbYgHMNIaOQiMKyku5QHhLJ1OZ+RaGuCilEBelFIKK0nado8Nqm5VsE1+myVZn7qb78+Yeukf7XiKqSHGBGcmpsJeJSpTFNkfn6qLjIf1+/l4B5+YaREuo53AMj0iI+K17891TmjQvSwsVhaUBfTANe6fuSQvTMz8Li66+sAQ6Tl+ktMXncVOsbIP6DVclW35WNvkixrJTNCZqUmFuyQZ9r+9LY+jLxa0Mvdq9KFyo2bI9QXOlgS1A6+czt/QD2p6P0HUFE4FYZPXIwQXhXHmyOdDm2Fij51Asbg6OG8uq4PLjGzTO57R6syUUYUXNssVyQdXFx6BFXxvQ79b0Ezr3G65IPj1T4zBumfLzxY3pZJHDjUBEVqPTbSO0WZgRt9mB9cuj0sAiN1rfTr64UXWsQYUibE2V5hRAk95A12/nP+/ohnIcG+t0rikql2w1xeV+fihg4GwTpRanZF+BFH29LLV5mum9UfIdD0ZEjWLQ0ATF7B8jrSzFHAGKmS/q7sx2VLGuzDOTfn4Zmsg7J/d9JntlYCTDEXGjeHSpG6pGTLR7vSytRutNO8abWTTfzH+iVOXvrd10QDnYMHA+7LoHr1+gKEfSAYNGCvNZXszYnTrPGMnGiznf6yNq0qAkpxDetw9TQXMxDazQcRzfa2JyirfL/Z+T2+TvPbkNRbxoHqR5EN5MfNfmiwCtnZ6V3BMQK2gXP8Z/0CqGuCilELOi7A6PG2IB/KiJoKhv5j+LEAtMrC+zv55JFVSc/GDdtDeKKrXmUGIKJCnwK62TZdqd1V8w4Fxgn53VdQJZTV3se/rWMLuqBWViZ8d3cKkaYWxo4R/mTjaJdcP38wAAAABJRU5ErkJggg==" alt="Klarna">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAz5JREFUeAHtWL2OElEUPrM/yWKzY6MllHYLiSYboy4xxljJ8gQLD2CAwoQO6LQCu+2AFxDIFjYmQGKj2QRsjRF4AqYSE3ZzPd/NXjKMw52ZTSBA/JILc3/mzv3O+c65d8YgIJuN0NVelQwjyjWTNhGCmnQ1zdF5ZWhIQtf7vcKrF2Y2/pTMOyHaNFi/J1T7dkm5jxcWTaexXXr0pFZOvo7mXz6ng/192kRg3ceRMBkkDjq/RtEdIiOROn5I24AMK40BUhxEoc2TnBtueJg7tIXYSlJ7dAuUSiXq9/vUaDRc+0ej0T9t4XCYVoc3b0UQVKtVwXeJcrns2j8YDGS/s0QiEVEsFsWyAT6BPdVqtXhry8qiA5OgVCo1q9dqNWJSZFkWsUFoufDwVKfTEfF4XESjUcGLFM1mU/7D8mhnCc6NV55Cnx3j8ViYpin7cL0sgI+WFAiRi5TIISv7IheRAmAM9LXbbVmvVCpyHMgqo2EuFGU0JzDOrd1OSpv9IBcv8AKJF0V+AOkpINkoCeOfFyslmkwm5XyQLxt1LulA+khQGKuHxlPk4SU3iy3ylPI6PKC8dnp6OjcG99CNPFVCgjednsYzdJ7SklIxQBrpLSKl+lVBHfM5Y3A4HErCiFVFCm0qBu3GwTyQnw6epDCBl7dYMq6k1IJQ4BGW2JyF4QG70XCt6iAF4B7lOeVp5/MCk8K+4kWKbIFvJ6ULZjUGlu/1erN2kLeTwrxKgoqgTnqKlDZRZDIZX0kAQR0EKviZxCzomYhMAnawYeTzWZqyoO7nWVpSmLBQKOiGyP6gpI6OjuTc7AFKp9OUy+UoFou5GhCZEVkQpO2buQ6eJwpMilRcr9elZbGgbrcrrXp2duZ6soBFdWkXi2fZSTJYMIyCcySu0Xd4eDgbe3JyMrtOJBLkDwHPfqsGsiKvUqZzP7jV2W9VgBKw2WJDBrzCwI61fZ8CKXWi4Y04UNyuraeQFPwmBif+v85vCkDKsiYT2gYoHiDV/9D5QtuA+tdL/hWtXXr8rNv58TN1NxQ6eHD/Hn/tXNvcsRDW5A+9/9ym/MUn/uy8lzRkazbP39OvK3zld8teN+Dt8ztNd1N0/m74F8OQzQzczeUEAAAAAElFTkSuQmCC" alt="Apple Pay">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAAeCAYAAACMjVaFAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAABf1JREFUeAHdWF1Mk1cYfioQwUU/iFETB6XGJUOZA8xkOpkW59wyg8CSXbioqxfLdM4AJosdN8DFRK+ALRvcLIAusMSFnxlclkwppu4HncUwf7LpRotDp0vaj7mhAdad55Tz0ULbWJIlgyc5nPOd837veZ/35xz6mUCUllowFt8IkylbPCVjNsKPDoyNlqGhdsAkCY0nuCpe3ppcan0eyQuSMNvg+3sETb0XUdZ2yofR0Zw4rMtrqinekW3ftgWJCQmYjaDd6y3pMMGf6PjFnT0PMBXa1j+DuYASkWkCJCWKKGn2pVw4TPBInoc5iPhoi/XHL+H8hVvQ/3wYMr8mYwn27V4L8+OLpr3T/+PP0P5qBe5fhpY0IhLeAl3bB/PKp6W+hhOusHtR186iTLxetFo+e34bRoHt5LR9P/1wB2ZMqry6B/UnLoVdc/beQv+1ezjV/FrIvH71GMzuKmgLRqCbMsQxawH+6IBZr4fn9iF4hgqkseHAeerVhx9i/54cOIUzp8pyjQ7WFs7HjEi1dFwxxjuF91RUGo67pGLnRATVBp4fPoB52A49aRU85s9kZAyDxZo+1BtiDL3+lGjEeUHGMxQgcPrMDUmKvYJ5+SK5zv3ozLzcVMyIVHDKfXzkpZB5KjYMdnugjX8H/FoFXdxxnoWHoD1ww3PFPakscQXM1reA45ORf+WFlbAf2CDHzt5BkWqfB/RNkGPUFI68Z8Wug1/IcdfZGzMnRa8qYgfKv0KaiBSjlbcuTeR9pvS0JHmuSKSbC9riwHtrxt4E7obq8vzzKrTMgkhbCb1ayLPzwqCx98Z1qWLPVMOe1varqLZbMSNS9GRrx1U5bpnog7FdrB+hckulqJcmmOPa0T9WDm35s9Nkw80NCwODUy4YNDx4H23RfOlElfKMYrRoRSTFlKOHFCEW7eDQZOF2nbkpieet8MmTDsLZ5vnd0O9cD9Gj+1fBnDn9xKoXtck2FWmifmi8Ql5umuy5l5pnPyNSfNGcqqFa5LNKNeJtkYoqgizwvIRaYMwrn7Xxb6F7U0L0aBk2PCqYYvv3rDXqhyg/6pA9Tz4FRtZ+YD1iJlXwxkljo3Ntu4zTzxQkw9PLvD1Q/J4ucW+xtjIPQ1t1OESX7v09cGcFgVmwccLb3INt+9Yn0NJ+JUQu+MBQ6L9+T2ZOuHsyKilGhy8zh7Ne/CSCzFJjrOW2QnflQ7tjF7XSCywuAhLEr5j7gqjeAOS2CKnJI52E1OkXjNNnbxrjfbtzQrKEKa/Wu+TRvxYxkTosNiyvdhjFPBU7C1eH5LW25Elg0zfwOA+JQ6MN8LZNCi+xyv8sgNuIBnUBK9jf2RBytzEyitRpQTBmUjx1aHT/tbsyWiqnAyfR0vChF4abt7YF0g3XAsfywmxoKcsCOrc8Ji9SIjjKCiTw0fvbJvZJnPafA99R69Fx8F1/ODQ1NckWK7q7u/0ul+uR5W02W9T1oqIi2be3t8sxdTc2Nvq9Xm9YefKJGKmBgYFpcz6fD52dnUhOTkZhYaGc6+npkbKbN2+W883NzbBYLLIRlM/KykJ2drYhTz2co4zD4UBfXx/cbrehk8+6rkuZ0tJSQw91cI+6ujqkpKQY8lMR00+P/Px80BkdHR1SMQ2srKyUc2VlZQZx5RAlzzUaKiKP2tpauV5cXGzopT42ynEtJydHylKXiKTsld7gcSTEIwbQIG6uFNOT7Bkdbk4v0puMAMdWq1WuqTkaXVNTI5+DvUzH0EEkQlBWpJixHqxX9SIVI9oZNVI0mGnBRlBRRUWFNJagt/hMA0hYyal3ubmoMYM4DeKYUJH9LxCRVHp6ukwZRoBNjZk2HLMWaDRzfe/evdLzfIfRYzQJUcwyBUmE6yUlJaiqqpLpxRokKE9ommbUnXJa8Ji62QjqUrUWHhFOv9kK8pmT3yhIyucbGcFcgOJBUn11DifmApq/vyj++jvj8NymHsdPN2wpSUmJGcuWiq+dMZ3y/wv4Rh7g2NfdsJ/6Unx2ji8O/JIotYvv6ePihxEKMTvBe+IyRuNsaDg68C9IHUg+x2inrgAAAABJRU5ErkJggg==" alt="SEPA">
-            </div>
+              <div class="ck-paypal-row">
+                <button type="button" class="ck-paypal" data-pp="direkt" aria-label="Direkt zu PayPal"><span class="ck-paypal__txt">Direkt zu</span><span class="ck-paypal__logo" aria-hidden="true"><span class="pp1">Pay</span><span class="pp2">Pal</span></span></button>
+                <button type="button" class="ck-paypal" data-pp="spaeter" aria-label="Mit PayPal später bezahlen"><span class="ck-paypal__mark" aria-hidden="true">P</span><span class="ck-paypal__txt">Später bezahlen</span></button>
+              </div>
           </div>
           <!-- desktop: "Weiter einkaufen" travels with the sticky summary column (phones: link in the page head) -->
           <a class="ck-continue ck-continue--aside" href="https://edelstahl-tuerklingel.de/"><svg aria-hidden="true" data-icon="NAV-08-pfeil-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M10.5 6.5L5 12l5.5 5.5"/></svg><span>Weiter einkaufen</span></a>
@@ -4719,7 +4780,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/intercom-poe-switch-4-x-poe">Intercom PoE+ Switch 4 x PoE</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">49,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4732,7 +4793,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-vdm10-montagewinkel-aus-edelstahl-ral-7016-anthrazit">VDM10 Montagewinkel aus Edelstahl | RAL 7016 Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">69,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4745,7 +4806,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-intercom-rfid-karte-anthrazit">Intercom RFID-Karte Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4758,7 +4819,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-schluesselanhaenger-rfid-leder">Schlüsselanhänger RFID Leder</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4771,7 +4832,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-patchkabel-flach-cat6-weiss">Patchkabel flach | Cat.6 | weiß</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">3,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4784,7 +4845,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/vdm10-20-2-draht-video-audio-verteiler-transformator-6-anschluesse">VDM10 2.0 2-Draht Video-/Audio Verteiler + Transformator | 6 Anschlüsse</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">169,00 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4797,7 +4858,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-netzteil-mit-3-m-kabel-fuer-home-ultra-innenstation-poe">Netzteil mit 3 m Kabel für Home, Ultra Innenstation PoE</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4810,7 +4871,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-universal-briefkastenstaender-ral7016">Universal Briefkastenständer Standfuß Stahl RAL7016 Anthrazitgrau zum Verschrauben</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">89,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4823,7 +4884,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/zaunbefestigung-fuer-briefkaesten-in-anthrazit">Zaunbefestigung für Briefkästen in Anthrazit</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">32,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4836,7 +4897,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-reiniger-fuer-pulverbeschichtete-oberflaechen-edelstahl">Reiniger für pulverbeschichtete Oberflächen &amp; Edelstahl</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">9,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4849,7 +4910,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-ersatz-namensschild-fuer-briefkasten-siebert-ebenhard-emma-2-albrecht-und-paketbox-avalon-2">Ersatz-Namensschild für Briefkasten Siebert, Ebenhard, Emma 2, Albrecht und Paketbox Avalon 2</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">15,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4862,7 +4923,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
                   </div>
                   <h3 class="pcard__title"><a href="https://edelstahl-tuerklingel.de/metzler-hebelschloss-briefkastenschloss-mit-2-schluesseln">Hebelschloss | Briefkastenschloss mit 2 Schlüsseln</a></h3>
                   <div class="pcard__pricerow"><span class="pcard__ab">ab</span> <span class="pcard__price">19,99 €</span></div>
-                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span><span class="ck-xadd__label">Hinzu</span></button></div>
+                  <div class="pcard__cart"><div class="ck-xqty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="1" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div><button type="button" class="ck-xadd"><span class="ck-xadd__label">In den Warenkorb</span></button></div>
                 </div>
               </article>
 
@@ -4905,9 +4966,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
         <div class="ck-drawer__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span id="ckDrawerShipCost">0,00 €</span></div>
       </div>
       <div class="ck-drawer__actions">
-        <a href="#" class="btn btn--primary" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
+        <a href="#" class="btn btn--primary btn--lg" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
         <button type="button" class="btn btn--secondary" style="justify-content:center;width:100%" data-drawer-close>Zum Warenkorb</button>
       </div>
+      <!-- legal links at the foot of the side cart, as at the foot of every shop page (open in a new tab, the cart stays) -->
+      <nav class="ck-drawer__legal" aria-label="Rechtliches"><a href="https://edelstahl-tuerklingel.de/datenschutz" target="_blank" rel="noopener">Datenschutzerklärung<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-drawer__legal-sep" aria-hidden="true">·</span><a href="https://edelstahl-tuerklingel.de/impressum" target="_blank" rel="noopener">Impressum<span class="ck-sr"> (öffnet in neuem Tab)</span></a></nav>
     </div>
   </aside>
 </div>
@@ -5220,8 +5283,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     var total   = payable + ship;
     var vat = total - total / (1 + VAT_RATE);
 
-    // summary — sale and voucher as separate rows
-    discountRow('#ckVoucherDisc', voucherDisc, voucher ? 'Gutschein (' + voucher.code + ')' : null);
+    // applied voucher ticket: the saving it brings on the current cart
+    set('#ckVoucherAppliedAmt', euro(voucherDisc));
     var dv = $('#ckDrawerVoucher');                         // the drawer total includes the voucher → show it there too
     if (dv) {
       dv.parentElement.hidden = voucherDisc < 0.005;
@@ -5279,14 +5342,57 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     }
   }
 
-  // Summary discount row: hidden when nothing is saved, amount shown as "−x,xx €".
-  function discountRow(sel, amount, label) {
-    var el = $(sel); if (!el) return;
-    var row = el.closest('.ck-sum__row');
-    row.hidden = amount < 0.005;
-    el.textContent = '−' + euro(amount);
-    if (label) row.querySelector('span:first-child').textContent = label;
+  // Image magnifier (user 2026-12-08: „we need a magnifier on the image“): every cart image is a button with the kit
+  // NAV-19-zoom badge; it opens the photo large in a dialog — ✕, Esc and the backdrop close it, focus returns to the image.
+  // Items added later (cross-sell) get it as well.
+  var ZOOM_ICON = '<svg aria-hidden="true" data-icon="NAV-19-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8.5v5M8.5 11h5"/></svg>';
+  var ZOOM_X = '<svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+  var zoomDlg;
+  function zoomDialog() {
+    if (zoomDlg) return zoomDlg;
+    zoomDlg = document.createElement('dialog');
+    zoomDlg.className = 'ck-zoom';
+    zoomDlg.setAttribute('aria-labelledby', 'ckZoomT');
+    zoomDlg.innerHTML = '<div class="ck-zoom__hd"><p class="ck-zoom__t" id="ckZoomT"></p><button type="button" class="ck-zoom__x" aria-label="Schließen">' + ZOOM_X + '</button></div>' +
+      '<div class="ck-zoom__bd"><img class="ck-zoom__img" alt=""></div>';
+    document.body.appendChild(zoomDlg);
+    zoomDlg.addEventListener('click', function (e) { if (e.target === zoomDlg || e.target.closest('.ck-zoom__x')) zoomDlg.close(); });
+    return zoomDlg;
   }
+  function decorateZoom(scope) {
+    $$('.ck-item__media', scope).forEach(function (m) {
+      var img = $('img', m);
+      if (!img || m.hasAttribute('data-zoom')) return;
+      m.setAttribute('data-zoom', '');
+      m.setAttribute('role', 'button');
+      m.tabIndex = 0;
+      m.setAttribute('aria-label', 'Bild vergrößern: ' + (img.alt || 'Artikel'));
+      var badge = document.createElement('span');
+      badge.className = 'ck-item__zoom';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = ZOOM_ICON;
+      m.appendChild(badge);
+    });
+  }
+  function openZoom(m) {
+    var img = $('img', m), d = zoomDialog(), big = $('.ck-zoom__img', d);
+    var item = m.closest('.ck-item'), name = item && $('.ck-item__name', item);
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    $('.ck-zoom__t', d).textContent = (name ? name.textContent : img.alt).replace(/\s+/g, ' ').trim();
+    d.onclose = function () { if (m.isConnected) m.focus(); };
+    d.showModal();
+    d.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('.ck-item__media[data-zoom]');
+    if (m) { e.preventDefault(); openZoom(m); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.ck-item__media[data-zoom]')) { e.preventDefault(); openZoom(e.target); }
+  });
+  decorateZoom(document);
+  new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
 
   // Sale line item (data-was > data-price): red "−X %" badge on the image
   // (removed again if the sale ends). The saving itself is shown only once,
@@ -5306,7 +5412,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     $$('.ck-shipalert').forEach(function (ship) {
       ship.classList.toggle('is-reached', reached);
       $('.ck-shipalert__fill', ship).style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
-      $('.alert__title', ship).textContent = reached ? 'Gratis Versand (DE + AT)' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
+      $('.alert__title', ship).innerHTML = reached ? 'Gratis Versand <span class="ck-shipalert__where">(DE + AT)</span>' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
     });
   }
 
@@ -5465,10 +5571,23 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
     var wrap = $('#ckVoucher'), toggle = $('#ckVoucherToggle');
     if (!wrap) return;
     toggle.setAttribute('aria-expanded', 'false');
+    // typing a code is secondary to the available voucher: the field opens via "Anderen Gutscheincode eingeben";
+    // without an available voucher it shows straight away and the link goes
+    var manual = $('#ckVoucherManual'), other = $('#ckVoucherOther');
+    function setManual(open) {
+      if (!manual) return;
+      manual.hidden = !open;
+      if (other) { other.hidden = open; other.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    }
+    setManual(!$('#ckVoucherCard'));
+    if (other) other.addEventListener('click', function () {
+      setManual(true);
+      $('#ckVoucherInput').focus({ preventScroll: true });
+    });
     toggle.addEventListener('click', function () {
       var open = wrap.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) setTimeout(function () { $('#ckVoucherInput').focus({ preventScroll: true }); }, 60);   // ready to type
+      if (open && manual && !manual.hidden) setTimeout(function () { $('#ckVoucherInput').focus({ preventScroll: true }); }, 60);   // ready to type
     });
     $('#ckVoucherInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
@@ -5485,40 +5604,48 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       field.setAttribute('aria-describedby', 'ckVoucherMsg');
       if (code === 'WILLKOMMEN10') {
         voucher = { code: code, pct: 0.10 };
-        msg.className = 'ck-voucher__msg is-ok';
-        msg.textContent = '✓ Gutschein „' + code + '" angewendet – 10 % Rabatt.';
+        msg.className = 'ck-voucher__msg'; msg.textContent = '';   // the green ticket says it; screen readers hear it below
         field.removeAttribute('aria-invalid');
         showChip(code);
+        announce('Gutschein ' + code + ' eingelöst, 10 % Rabatt.');
       } else if (!code) {
         err('Bitte einen Code eingeben.');
       } else {
         voucher = null;
-        // PROTOTYPE ONLY — remove the "Tipp: WILLKOMMEN10" hint before going live (it gives the test code away)
-        err('Code ungültig. Bitte prüfen Sie die Schreibweise. Tipp: WILLKOMMEN10');
+        err('Code ungültig. Bitte prüfen Sie die Schreibweise.');
       }
       recalc();
     });
-    // applied code → kit filter chip; its ✕ removes the voucher, restores the totals and returns to the field
+    // available ticket: one tap applies its code through the same path as a typed one (totals, drawer)
+    var cardApply = $('#ckVoucherCard');
+    if (cardApply) cardApply.addEventListener('click', function () {
+      $('#ckVoucherInput').value = cardApply.dataset.code;
+      $('#ckVoucherApply').click();
+    });
+    // applied code → the green ticket replaces toggle + panel; "Entfernen" restores the totals and returns to the field
     var applied = $('#ckVoucherApplied'), removeBtn = $('#ckVoucherRemove');
     function showChip(code) {
       if (!applied) return;
       set('#ckVoucherChipCode', code);
       removeBtn.setAttribute('aria-label', 'Gutschein ' + code + ' entfernen');
+      removeBtn.title = 'Gutschein ' + code + ' entfernen';  // mouse users: the corner ✕ says what it removes
       applied.hidden = false;
-      wrap.classList.add('has-code');                        // the field row hides while a code is active
-      removeBtn.focus({ preventScroll: true });              // the field just disappeared → focus stays in the voucher block
+      wrap.classList.add('has-code');
+      removeBtn.focus({ preventScroll: true });              // toggle and field just disappeared → focus stays in the voucher block
     }
     if (removeBtn) removeBtn.addEventListener('click', function () {
       var code = voucher ? voucher.code : '';
       voucher = null;
       applied.hidden = true;
       wrap.classList.remove('has-code');
-      var field = $('#ckVoucherInput'), msg = $('#ckVoucherMsg');
+      wrap.classList.add('is-open'); toggle.setAttribute('aria-expanded', 'true');   // back to the open panel with the available ticket
+      var field = $('#ckVoucherInput'), msg = $('#ckVoucherMsg'), card = $('#ckVoucherCard');
       field.value = ''; field.removeAttribute('aria-invalid');
       msg.className = 'ck-voucher__msg'; msg.textContent = '';
+      setManual(!card);                                      // the code field folds back behind its link
       recalc();
       announce('Gutschein ' + code + ' entfernt.');
-      field.focus({ preventScroll: true });
+      (card || field).focus({ preventScroll: true });
     });
   }
 
@@ -5791,10 +5918,28 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   }
 
   // ---- Cross-sell add → accessible success state + open drawer -----------
-  var ICON_PLUS  = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="NAV-05-warenkorb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 3.75h12.65l1.4 16.5H4.25z"/><path d="M8.25 6.9v2.7a1.95 1.95 0 0 0 1.95 1.95h3.6a1.95 1.95 0 0 0 1.95-1.95V6.9"/></svg></span>';
-  var ICON_CHECK = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  // kit Button › Buy buttons: „In den Warenkorb“ always in full — one line where it fits, else two balanced rows
+  // (.is-two-rows). Measured against the row's narrowest state (the stepper shown beside the button), so the label
+  // never flips when the stepper reveals on hover.
+  var fitCtx;
+  function fitXadd(scope) {
+    fitCtx = fitCtx || document.createElement('canvas').getContext('2d');
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    $$('.ck-xadd', scope).forEach(function (btn) {
+      var row = btn.parentElement, qty = row && row.querySelector('.ck-xqty');
+      if (!row || !row.clientWidth) return;
+      fitCtx.font = '500 ' + rem + 'px ' + getComputedStyle(btn).fontFamily;
+      var need = fitCtx.measureText(btn.textContent.trim()).width + 2 * 1.2 * rem + 2;
+      var rs = getComputedStyle(row), beside = qty && rs.flexWrap !== 'wrap';
+      var avail = row.clientWidth - (beside ? qty.scrollWidth + (parseFloat(rs.columnGap) || 0) : 0);
+      btn.classList.toggle('is-two-rows', need > avail);
+    });
+  }
+  var fitTimer;
+  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { fitXadd(document); }, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitXadd(document); });
 
-  // Set button label/aria on freshly rendered cards (markup already carries the + icon).
+  // Set button label/aria on freshly rendered cards.
   function decorateXadd(scope) {
     $$('.ck-xadd', scope).forEach(function (btn) {
       var card = btn.closest('.ck-xcard');
@@ -5812,6 +5957,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       $$('input', wrap).forEach(function (i) { i.setAttribute('aria-label', 'Menge' + (cardName ? ': ' + cardName : '')); });
       clampXqty(wrap.closest('.ck-xcard'), false);
     });
+    fitXadd(scope);
   }
 
   // One delegated handler — survives re-renders of the strip.
@@ -5851,7 +5997,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
       btn.classList.add('is-added');
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
-      btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
+      btn.innerHTML = '<span class="ck-xadd__label">Hinzugefügt</span>';
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker, card.dataset.url);   // real line item + live totals
       // As on the live shop, the "Bestellübersicht" drawer slides in; the new
       // line is highlighted in the cart once the drawer closes.
@@ -5956,7 +6102,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   // PayPal "Consent erteilen": the consent step belongs to the live PayPal integration
   $$('.ck-paypal').forEach(function (b) {
     b.addEventListener('click', function () {
-      toast('Im Prototyp nicht verbunden', 'Die PayPal-Zustimmung und Zahlung folgen im Live-Shop.');
+      toast('Im Prototyp nicht verbunden', b.getAttribute('data-pp') === 'spaeter'
+        ? 'Die Zahlung „Später bezahlen“ mit PayPal folgt im Live-Shop.'
+        : 'Die Zahlung mit PayPal folgt im Live-Shop.');
     });
   });
 
