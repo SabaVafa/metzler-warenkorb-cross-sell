@@ -456,17 +456,33 @@
 .ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-/* Image magnifier (user: „must not cover the schield … can be easily overlooked“): never on the photo — a teal „Vergrößern“ action
-   with the kit NAV-19-zoom icon right under the image, in the free space of the image column. The image opens the large view
-   too (mouse / touch); the button is the keyboard and screen-reader path. Hover / focus = teal-600 + underline, no ring. */
-.ck-item__pic { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; min-width: 0; }
+/* Image magnifier (user: „must not cover the schield … easily overlooked“, then „a smart and creative solution“):
+   1 · a round chip straddling the frame's top-right corner — off the photo, away from name plates and house numbers (they sit
+       low on the products), always visible; teal on hover / keyboard focus. It is the keyboard and screen-reader button.
+   2 · hover peek (pointer devices, cart.js): resting on a thumbnail shows it large beside it — inspect without a click; a click
+       anywhere on the image or the chip opens the full view. */
+.ck-item__pic { position: relative; min-width: 0; }
 .ck-item__media[data-zoom] { cursor: zoom-in; }
-.ck-item__zoom { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 1.5rem; padding: 0 0.125rem;
-  border: 0; background: none; color: var(--teal); font-size: var(--text-body-sm); font-weight: 500; line-height: 1.2; white-space: nowrap;
-  cursor: pointer; transition: color .15s ease; }
-.ck-item__zoom svg { flex: none; width: 1rem; height: 1rem; }
-.ck-item__zoom:hover, .ck-item__zoom:focus-visible { outline: none; color: var(--teal-600); text-decoration: underline; text-underline-offset: 0.2em; }
-.ck-item__media[data-zoom]:hover + .ck-item__zoom { color: var(--teal-600); }
+/* the chip: brand teal with a white icon, a 2 px white ring that lifts it off the frame, a soft teal-tinted shadow (user:
+   „premium and stand out“); hover / keyboard focus = teal-600, nothing moves */
+.ck-item__zoom { position: absolute; top: -0.875rem; right: -0.875rem; z-index: 1; display: grid; place-items: center; width: 1.875rem; height: 1.875rem;
+  padding: 0; border: 2px solid var(--white); border-radius: 50%; background: var(--teal); color: var(--white);
+  box-shadow: 0 2px 6px rgba(1,82,83,.28), 0 0 0 1px rgba(1,82,83,.12); cursor: zoom-in;
+  transition: background-color .15s ease, box-shadow .15s ease; }
+.ck-item__zoom svg { width: 1rem; height: 1rem; stroke-width: 2; }
+.ck-item__zoom:hover, .ck-item__zoom:focus-visible, .ck-item__pic:hover .ck-item__zoom { outline: none; background: var(--teal-600);
+  box-shadow: 0 3px 10px rgba(1,82,83,.36), 0 0 0 1px rgba(1,82,83,.18); }
+/* hover peek: a white card with the photo large, beside the thumbnail (left of it when the right side is too narrow) */
+.ck-peek { position: fixed; z-index: 150; width: 16rem; padding: 0.75rem; border: 1px solid var(--graphite-300); border-radius: var(--r-xl);
+  background: var(--white); box-shadow: var(--shadow-lg); pointer-events: none; opacity: 0; transform: scale(.96); transform-origin: left center;
+  transition: opacity .16s ease, transform .22s cubic-bezier(.22,1,.36,1); }
+.ck-peek.is-left { transform-origin: right center; }
+.ck-peek.is-on { opacity: 1; transform: none; }
+.ck-peek img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.ck-peek__hint { display: flex; align-items: center; justify-content: center; gap: 0.25rem; margin: 0.5rem 0 0; font-size: var(--text-caption); color: var(--text-muted); }
+.ck-peek__hint svg { width: 0.875rem; height: 0.875rem; color: var(--teal); }
+@media (hover: none) { .ck-peek { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ck-peek { transform: none; transition: opacity .1s ease; } }
 /* large view = kit popup: white card (radius-xl), header with the product name and ✕, the photo on white up to the screen height */
 .ck-zoom { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 0; border-radius: var(--r-xl);
   background: var(--white); box-shadow: 0 1.5rem 4rem rgba(0,0,0,.25); }
@@ -741,7 +757,6 @@ html { scrollbar-gutter: stable; }
 @media (min-width: 900px) and (max-width: 1023px) {
   .ck-item { grid-template-columns: 80px minmax(0, 1fr); gap: var(--sp-4); }
   .ck-item__media { width: 80px; height: 80px; }
-  .ck-item__zoom { font-size: var(--text-caption); }   /* 12 px: „Vergrößern“ fits under the 80 px image */
   .ck-item__main { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }   /* rows full width → one right edge */
   .ck-item__head { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .ck-item__pricebox { text-align: left; }
@@ -756,8 +771,8 @@ html { scrollbar-gutter: stable; }
   .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
   .ck-item__pic { grid-column: 1; grid-row: 1; }
+  .ck-item__zoom { top: -0.625rem; right: -0.625rem; }   /* the gap to the name is 12 px here */
   .ck-item__media { width: 5.3125rem; height: 5.3125rem; }
-  .ck-item__zoom { font-size: var(--text-caption); }   /* 12 px: „Vergrößern“ fits under the 85 px image */
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
   /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,

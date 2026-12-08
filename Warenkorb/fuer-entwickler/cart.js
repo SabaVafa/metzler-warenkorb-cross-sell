@@ -109,9 +109,10 @@
     }
   }
 
-  // Image magnifier (user 2026-12-08: „we need a magnifier on the image“, then „must not cover the schield … easily overlooked“):
-  // a teal „Vergrößern“ button under every cart image (in the markup; added here for lines built later) opens the photo large in a
-  // dialog — ✕, Esc and the backdrop close it, focus returns to the button. The image itself opens it too (mouse / touch).
+  // Image magnifier (user 2026-12-08: „we need a magnifier on the image“ … „a smart and creative solution“): a round chip on the
+  // frame's top-right corner (in the markup; added here for lines built later) and the image itself open the photo large in a
+  // dialog — ✕, Esc and the backdrop close it, focus returns to the chip. On pointer devices, resting on a thumbnail shows a
+  // peek card beside it (no click needed to inspect).
   // Items added later (cross-sell) get it as well.
   var ZOOM_ICON = '<svg aria-hidden="true" data-icon="NAV-19-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8.5v5M8.5 11h5"/></svg>';
   var ZOOM_X = '<svg aria-hidden="true" data-icon="NAV-03-schliessen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
@@ -129,7 +130,7 @@
   }
   function zoomButton(alt) {
     return '<button type="button" class="ck-item__zoom" aria-label="Bild vergrößern: ' + String(alt || 'Artikel').replace(/"/g, '&quot;') + '">' +
-      ZOOM_ICON + '<span aria-hidden="true">Vergrößern</span></button>';
+      ZOOM_ICON + '</button>';
   }
   function decorateZoom(scope) {
     $$('.ck-item__media', scope).forEach(function (m) {
@@ -146,6 +147,7 @@
     });
   }
   function openZoom(m, from) {
+    hidePeek();
     var img = $('img', m), d = zoomDialog(), big = $('.ck-zoom__img', d);
     var item = m.closest('.ck-item'), name = item && $('.ck-item__name', item);
     big.src = img.currentSrc || img.src;
@@ -154,6 +156,41 @@
     d.onclose = function () { if (from && from.isConnected) from.focus(); };
     d.showModal();
     d.focus();
+  }
+  var peek, peekT;
+  function peekEl() {
+    if (!peek) {
+      peek = document.createElement('div');
+      peek.className = 'ck-peek';
+      peek.setAttribute('aria-hidden', 'true');
+      peek.innerHTML = '<img alt=""><p class="ck-peek__hint">' + ZOOM_ICON + 'Klicken zum Vergrößern</p>';
+      document.body.appendChild(peek);
+    }
+    return peek;
+  }
+  function showPeek(m) {
+    var p = peekEl(), img = $('img', m), r = m.getBoundingClientRect();
+    $('img', p).src = img.currentSrc || img.src;
+    var w = p.offsetWidth, h = p.offsetHeight, left = r.right + 16, onLeft = false;
+    if (left + w > window.innerWidth - 12) { left = r.left - 16 - w; onLeft = true; }
+    p.style.left = Math.max(12, left) + 'px';
+    p.style.top = Math.max(12, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 12)) + 'px';
+    p.classList.toggle('is-left', onLeft);
+    p.classList.add('is-on');
+  }
+  function hidePeek() { clearTimeout(peekT); if (peek) peek.classList.remove('is-on'); }
+  if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('pointerover', function (e) {
+      var m = e.target.closest && e.target.closest('.ck-item__media[data-zoom]');
+      if (!m || (e.relatedTarget && m.contains(e.relatedTarget))) return;
+      clearTimeout(peekT);
+      peekT = setTimeout(function () { showPeek(m); }, 250);   // a short rest, so passing over a thumbnail never flashes it
+    });
+    document.addEventListener('pointerout', function (e) {
+      var m = e.target.closest && e.target.closest('.ck-item__media[data-zoom]');
+      if (m && !(e.relatedTarget && m.contains(e.relatedTarget))) hidePeek();
+    });
+    window.addEventListener('scroll', hidePeek, { passive: true });
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.ck-item__zoom, .ck-item__media[data-zoom]');
