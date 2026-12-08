@@ -3523,6 +3523,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* base row = "Grundgerät" (no repeat of the product name, no "1×"), same weight as every other row */
 .ck-cfg__q { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .ck-cfg__p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* only included options (no row has a quantity): drop the empty quantity column so the names start at the box edge */
+.ck-cfg:not(:has(.ck-cfg__q:not(:empty))) .ck-cfg__row { grid-template-columns: minmax(0, 1fr) auto; }
+.ck-cfg:not(:has(.ck-cfg__q:not(:empty))) .ck-cfg__q { display: none; }
 .ck-cfg__p del { margin-left: 4px; font-size: var(--text-caption); font-weight: 400; color: var(--text-muted); }
 .ck-cfg__p.is-incl { font-size: var(--text-caption); font-weight: 600; color: var(--green-text); }
 /* Edit / remove act on the WHOLE product → they sit on the product-name line, right-aligned at the top of the price
@@ -4145,7 +4148,7 @@ html { scrollbar-gutter: stable; }
   .ck-item { row-gap: var(--sp-2); padding-block: var(--sp-4); }
   .ck-item__name { font-size: var(--text-body); }
   .ck-item__total { font-size: var(--text-body); }
-  .ck-cfg { padding: 0 var(--sp-3) var(--sp-2); }
+  .ck-cfg { padding: 0 var(--sp-3); }
   .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
   .ck-items__head { padding: var(--sp-4); }           /* = item padding → one left edge */
   /* undo notice: the message takes the full width next to ✕ (a long name no longer stacks five lines high),
