@@ -3798,10 +3798,9 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    DS language: metzler-rot badge marks the sale (red is reserved for sale
    badges — the price itself stays black), savings amounts are green. */
 .ck-item__media { position: relative; }
-.ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
+.ck-item__badge { position: absolute; z-index: 1; top: -0.625rem; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; white-space: nowrap;   /* straddles the frame's top edge, centred: never on the product, clear of the magnifier (top-left); sits in .ck-item__pic, outside the clipped frame */
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.ck-item__pic:has(.ck-item__zoom) .ck-item__badge { left: 1.25rem; }   /* clears the magnifier on the top-left corner */
 /* Image magnifier (user: „must not cover the schield … easily overlooked“, then „a smart and creative solution“):
    1 · a round chip straddling the frame's top-right corner — off the photo, away from name plates and house numbers (they sit
        low on the products), always visible; teal on hover / keyboard focus. It is the keyboard and screen-reader button.
@@ -4118,11 +4117,11 @@ html { scrollbar-gutter: stable; }
      use the FULL card width (the old layout indented everything beside the
      image, leaving ~130px of text column on a 320px phone). .ck-item__main
      becomes display:contents so its children join the item's grid. */
-  .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
+  .ck-item { grid-template-columns: 6rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
   .ck-item__pic { grid-column: 1; grid-row: 1; }
   .ck-item__zoom { top: -0.625rem; left: -0.625rem; }
-  .ck-item__media { width: 5.3125rem; height: 5.3125rem; }
+  .ck-item__media { width: 6rem; height: 6rem; }   /* 96px: wide products (Intercom Ultra) no longer read as a thin strip */
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
   /* only the name sits beside the image; actions + Stückpreis / Anzahl span the full width like the specs below,
@@ -4164,8 +4163,8 @@ html { scrollbar-gutter: stable; }
   .ck-undo__btn { min-height: 44px; }
   .ck-undo__close { width: 44px; height: 44px; }
   .ck-cfg-toggle { min-height: 44px; }
-  .ck-price .ck-qty { height: 44px; }
-  .ck-price .ck-qty button { width: 44px; }
+  .ck-price .ck-qty { height: 40px; }   /* user trade-off: 40px (base height) instead of 44 — the 44px stepper dominated the 14px row */
+  .ck-price .ck-qty button { width: 40px; }
   /* text links: an invisible ::after stretches the hit area to ≥ 44px tall — the line layout doesn't move */
   .ck-ship-link, .ck-engrave-note a, .ck-drawer__legal a, .ck-empty__help a, .ck-item__name a { position: relative; }
   .ck-ship-link::after, .ck-engrave-note a::after, .ck-drawer__legal a::after, .ck-empty__help a::after { content: ""; position: absolute; inset: -14px -4px; }
@@ -4342,9 +4341,9 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
   .ck-item__zoom::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* 30px magnifier → 44px tap area */
   .ck-drawer__actions .btn, .ck-empty__cta { min-height: 44px; }                               /* side-cart + empty-cart buttons: 42 → 44 */
   /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
-  .ck-price .ck-qty, .ck-xqty { height: 46px; }
+  .ck-xqty { height: 46px; }
   .ck-xqty button { width: 44px; }
-  .ck-price .ck-qty input, .ck-xqty input { width: 44px; }
+  .ck-xqty input { width: 44px; }
   /* text controls: an invisible ::after stretches the hit area to ≥ 44px; the line layout doesn't move */
   .ck-continue:not(.ck-continue--aside), .ck-mini__cfg-toggle { position: relative; }
   .ck-continue::after { content: ""; position: absolute; inset: -4px 0; }
@@ -5554,7 +5553,7 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
   // (removed again if the sale ends). The saving itself is shown only once,
   // as the overall total in the summary (#ckSave) — not per item.
   function decorateSale(it, price, was) {
-    var media = $('.ck-item__media', it);
+    var media = $('.ck-item__pic', it) || $('.ck-item__media', it);   // in the picture wrapper, outside the clipped frame: it straddles the top edge
     var badge = media && $('.ck-item__badge', media);
     if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
     var pct = Math.round((was - price) / was * 100);

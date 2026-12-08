@@ -206,7 +206,7 @@
   // (removed again if the sale ends). The saving itself is shown only once,
   // as the overall total in the summary (#ckSave) — not per item.
   function decorateSale(it, price, was) {
-    var media = $('.ck-item__media', it);
+    var media = $('.ck-item__pic', it) || $('.ck-item__media', it);   // in the picture wrapper, outside the clipped frame: it straddles the top edge
     var badge = media && $('.ck-item__badge', media);
     if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
     var pct = Math.round((was - price) / was * 100);
