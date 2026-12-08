@@ -930,14 +930,35 @@
     setTimeout(updateMore, 0);
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
-    drawer.classList.add('is-open');
+    // rows fade up one after another once the panel lands (CSS reads --i; capped, so a long cart never waits)
+    $$('#ckDrawerList .ck-mini', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
     drawer.setAttribute('aria-hidden', 'false');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';      // locked on html, which keeps its scrollbar gutter → the page behind doesn't shift
     setInert(true);
-    if (sku) setTimeout(function () { revealMini(sku); }, 120);   // after the panel starts sliding in
+    // the list was just rebuilt: it lays out in this frame, the glide starts in the next one — the motion's first frame
+    // never pays for the rebuild
+    void panel.offsetHeight;
     var closeBtn = $('.ck-drawer__close', drawer);
-    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
+    var opened = false;
+    var start = function () {
+      if (opened) return;
+      opened = true;
+      drawer.classList.add('is-open');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });   // keyboard/screen-reader users land in the dialog
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(start); });
+    setTimeout(start, 60);                                     // frames paused (background tab): open anyway
+    // a just-added line is scrolled into view once the panel has landed — one motion at a time
+    if (sku) onPanelIn(function () { revealMini(sku); });
+  }
+  // Runs fn once the panel's glide has finished (or after 520 ms: reduced motion has no transform transition).
+  function onPanelIn(fn) {
+    var panel = $('.ck-drawer__panel', drawer), done = false;
+    var end = function (e) { if (e.target === panel && e.propertyName === 'transform') go(); };
+    var go = function () { if (done) return; done = true; panel.removeEventListener('transitionend', end); fn(); };
+    panel.addEventListener('transitionend', end);
+    setTimeout(go, 520);
   }
   // The added line sits last in the list, usually below the fold: scroll whichever box scrolls (the list body, or the
   // whole panel on short screens) just far enough to show it, then tint it teal-50 for ~900 ms.
@@ -959,6 +980,7 @@
   function updateMore() {
     var b = $('.ck-drawer__body', drawer); if (!b) return;
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+    b.classList.toggle('is-scrolled', b.scrollTop > 2);   // top shadow under the head once the list has moved
   }
   var lastFocus = null;
   // aria-modal is only true if the page behind is really unreachable → make it inert while open
@@ -980,7 +1002,7 @@
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
     setInert(false);                                         // before focus moves back to the page
     // the added line: replay its highlight now that it can be seen, and land focus on it
     var line = pendingReveal ? $('#ckItems .ck-item[data-sku="' + pendingReveal + '"]') : null;

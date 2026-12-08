@@ -3861,13 +3861,30 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* WCAG 2.4.11: the sticky checkout bar must not cover the focused element → keep focus scrolls clear of it */
 @media (max-width: 899px) { html { scroll-padding-bottom: 96px; } }
 
-/* ---- Mini-cart drawer ----------------------------------------- */
-.ck-drawer { position: fixed; inset: 0; z-index: 200; visibility: hidden; }
-.ck-drawer.is-open { visibility: visible; }
-.ck-drawer__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s; }
-.ck-drawer.is-open .ck-drawer__backdrop { opacity: 1; }
-.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px,100%); background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: var(--shadow-lg); transform: translateX(100%); transition: transform .32s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; }
-.ck-drawer.is-open .ck-drawer__panel { transform: translateX(0); }
+/* ---- Mini-cart drawer -----------------------------------------
+   Motion (user: „smooth and professional“ — opening and closing): the panel glides in on a decelerating curve (420 ms) and
+   leaves on a quicker accelerating one (300 ms); the backdrop fades on the same clocks. visibility waits until the exit has
+   finished, so closing animates instead of vanishing. Once the panel has (almost) landed the rows fade up, slightly
+   staggered (--i from cart.js, capped). Only transform and opacity move — nothing re-lays out. The page keeps its scrollbar
+   gutter, so nothing behind the drawer shifts when scrolling is locked. „Bewegung reduzieren“: a plain fade. */
+html { scrollbar-gutter: stable; }
+.ck-drawer { position: fixed; inset: 0; z-index: 200; visibility: hidden; transition: visibility 0s linear .3s; }
+.ck-drawer.is-open { visibility: visible; transition-delay: 0s; }
+.ck-drawer__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .3s cubic-bezier(.4,0,1,1); }
+.ck-drawer.is-open .ck-drawer__backdrop { opacity: 1; transition: opacity .42s cubic-bezier(.22,1,.36,1); }
+.ck-drawer__panel { position: absolute; top: 0; right: 0; height: 100%; width: min(480px,100%); background: var(--white);   /* 480px: names wrap a line less, the totals breathe */ box-shadow: none; transform: translate3d(100%,0,0);
+  transition: transform .3s cubic-bezier(.4,0,1,1), box-shadow .3s ease; display: flex; flex-direction: column; }
+.ck-drawer.is-open .ck-drawer__panel { transform: translate3d(0,0,0); box-shadow: var(--shadow-lg);
+  transition: transform .42s cubic-bezier(.22,1,.36,1), box-shadow .42s ease; }
+.ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini {
+  animation: ck-drawer-in .38s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(.14s + var(--i, 0) * .04s); }
+@keyframes ck-drawer-in { from { opacity: 0; transform: translate3d(0, .5rem, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .ck-drawer__panel, .ck-drawer.is-open .ck-drawer__panel { transform: none; transition: opacity .2s ease; }
+  .ck-drawer__panel { opacity: 0; }
+  .ck-drawer.is-open .ck-drawer__panel { opacity: 1; }
+  .ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini { animation: none; }
+}
 /* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
 .ck-drawer__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
@@ -3879,11 +3896,17 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-drawer__close:active { background: var(--color-graphite-200); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
-/* scroll cue: a soft fade over the bottom edge while more items sit below (.has-more set by cart.js). It fades into the
-   price section's paper grey, so the list runs into the checkout zone instead of a white haze over the last row. */
-.ck-drawer__body::after { content: ""; flex: none; position: sticky; bottom: 0; height: 40px; margin-top: -52px;   /* −(40 + gap) → overlays, no extra space */
-  background: linear-gradient(to bottom, rgba(245,246,250,0), var(--paper-white)); pointer-events: none; opacity: 0; transition: opacity .2s; }
-.ck-drawer__body.has-more::after { opacity: 1; }
+/* scroll edge — the same as the checkout's summary pane (user: „make the fade professional … along the checkout“): no wash
+   over the rows; a soft eased shadow where the list runs under the sticky price section (.has-more) and under the head
+   (.is-scrolled), both set by cart.js. The pseudo rows overlap (negative margin = their height + the body's gap). */
+.ck-drawer__body::before, .ck-drawer__body::after { content: ""; flex: none; position: sticky; height: 0.75rem; z-index: 1;
+  margin-inline: calc(-1 * var(--sp-5)); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+.ck-drawer__body::before { order: -1; top: 0; margin-bottom: calc(-0.75rem - var(--sp-3));
+  background: linear-gradient(to bottom, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
+.ck-drawer__body::after { bottom: 0; margin-top: calc(-0.75rem - var(--sp-3));
+  background: linear-gradient(to top, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
+.ck-drawer__body.is-scrolled::before, .ck-drawer__body.has-more::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ck-drawer__body::before, .ck-drawer__body::after { transition: none; } }
 /* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
    coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
 .alert { --a: var(--color-teal); --a-title: var(--color-teal);
@@ -6163,14 +6186,35 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); box-shadow: i
     setTimeout(updateMore, 0);
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
-    drawer.classList.add('is-open');
+    // rows fade up one after another once the panel lands (CSS reads --i; capped, so a long cart never waits)
+    $$('#ckDrawerList .ck-mini', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
     drawer.setAttribute('aria-hidden', 'false');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';      // locked on html, which keeps its scrollbar gutter → the page behind doesn't shift
     setInert(true);
-    if (sku) setTimeout(function () { revealMini(sku); }, 120);   // after the panel starts sliding in
+    // the list was just rebuilt: it lays out in this frame, the glide starts in the next one — the motion's first frame
+    // never pays for the rebuild
+    void panel.offsetHeight;
     var closeBtn = $('.ck-drawer__close', drawer);
-    if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);   // keyboard/screen-reader users land in the dialog
+    var opened = false;
+    var start = function () {
+      if (opened) return;
+      opened = true;
+      drawer.classList.add('is-open');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });   // keyboard/screen-reader users land in the dialog
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(start); });
+    setTimeout(start, 60);                                     // frames paused (background tab): open anyway
+    // a just-added line is scrolled into view once the panel has landed — one motion at a time
+    if (sku) onPanelIn(function () { revealMini(sku); });
+  }
+  // Runs fn once the panel's glide has finished (or after 520 ms: reduced motion has no transform transition).
+  function onPanelIn(fn) {
+    var panel = $('.ck-drawer__panel', drawer), done = false;
+    var end = function (e) { if (e.target === panel && e.propertyName === 'transform') go(); };
+    var go = function () { if (done) return; done = true; panel.removeEventListener('transitionend', end); fn(); };
+    panel.addEventListener('transitionend', end);
+    setTimeout(go, 520);
   }
   // The added line sits last in the list, usually below the fold: scroll whichever box scrolls (the list body, or the
   // whole panel on short screens) just far enough to show it, then tint it teal-50 for ~900 ms.
@@ -6192,6 +6236,7 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); box-shadow: i
   function updateMore() {
     var b = $('.ck-drawer__body', drawer); if (!b) return;
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+    b.classList.toggle('is-scrolled', b.scrollTop > 2);   // top shadow under the head once the list has moved
   }
   var lastFocus = null;
   // aria-modal is only true if the page behind is really unreachable → make it inert while open
@@ -6213,7 +6258,7 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); box-shadow: i
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
+    document.documentElement.style.overflow = '';
     setInert(false);                                         // before focus moves back to the page
     // the added line: replay its highlight now that it can be seen, and land focus on it
     var line = pendingReveal ? $('#ckItems .ck-item[data-sku="' + pendingReveal + '"]') : null;
