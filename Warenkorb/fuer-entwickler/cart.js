@@ -35,7 +35,6 @@
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
       if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
-      decorateSale(it, price, was);
       var unitEl = $('.ck-item__unit', it);
       var base = it.dataset.base ? parseFloat(it.dataset.base) : price;
       if (unitEl) unitEl.textContent = euro(base);       // Stückpreis = the product's own price (as live); paid extras are listed in
@@ -201,18 +200,6 @@
   });
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
-
-  // Sale line item (data-was > data-price): red "−X %" badge on the image
-  // (removed again if the sale ends). The saving itself is shown only once,
-  // as the overall total in the summary (#ckSave) — not per item.
-  function decorateSale(it, price, was) {
-    var media = $('.ck-item__media', it);
-    var badge = media && $('.ck-item__badge', media);
-    if (!(was > price + 0.001)) { if (badge) badge.remove(); return; }
-    var pct = Math.round((was - price) / was * 100);
-    if (media && !badge) { badge = document.createElement('span'); badge.className = 'ck-item__badge'; media.appendChild(badge); }
-    if (badge) { badge.textContent = '−' + pct + ' %'; badge.setAttribute('aria-label', 'Sale: ' + pct + ' % reduziert'); }
-  }
 
   // Free-shipping progress: every .ck-shipalert (order summary + drawer) shows the same state.
   function updateShip(total) {
@@ -755,28 +742,8 @@
     line.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   }
 
+  var ICON_CHECK = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
   // ---- Cross-sell add → accessible success state + open drawer -----------
-  // kit Button › Buy buttons: „In den Warenkorb“ always in full — one line where it fits, else two balanced rows
-  // (.is-two-rows). Measured against the row's narrowest state (the stepper shown beside the button), so the label
-  // never flips when the stepper reveals on hover.
-  var fitCtx;
-  function fitXadd(scope) {
-    fitCtx = fitCtx || document.createElement('canvas').getContext('2d');
-    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    $$('.ck-xadd', scope).forEach(function (btn) {
-      var row = btn.parentElement, qty = row && row.querySelector('.ck-xqty');
-      if (!row || !row.clientWidth) return;
-      fitCtx.font = '500 ' + rem + 'px ' + getComputedStyle(btn).fontFamily;
-      var need = fitCtx.measureText(btn.textContent.trim()).width + 2 * 1.2 * rem + 2;
-      var rs = getComputedStyle(row), beside = qty && rs.flexWrap !== 'wrap';
-      var avail = row.clientWidth - (beside ? qty.scrollWidth + (parseFloat(rs.columnGap) || 0) : 0);
-      btn.classList.toggle('is-two-rows', need > avail);
-    });
-  }
-  var fitTimer;
-  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { fitXadd(document); }, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitXadd(document); });
-
   // Set button label/aria on freshly rendered cards.
   function decorateXadd(scope) {
     $$('.ck-xadd', scope).forEach(function (btn) {
@@ -795,7 +762,6 @@
       $$('input', wrap).forEach(function (i) { i.setAttribute('aria-label', 'Menge' + (cardName ? ': ' + cardName : '')); });
       clampXqty(wrap.closest('.ck-xcard'), false);
     });
-    fitXadd(scope);
   }
 
   // One delegated handler — survives re-renders of the strip.
@@ -835,7 +801,7 @@
       btn.classList.add('is-added');
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
-      btn.innerHTML = '<span class="ck-xadd__label">Hinzugefügt</span>';
+      btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker, card.dataset.url);   // real line item + live totals
       // As on the live shop, the "Bestellübersicht" drawer slides in; the new
       // line is highlighted in the cart once the drawer closes.
