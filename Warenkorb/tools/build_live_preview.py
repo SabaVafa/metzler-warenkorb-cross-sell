@@ -96,7 +96,7 @@ page = f"""<!DOCTYPE html>
 <html lang="de" id="snackys-tpl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- LOCAL PREVIEW ONLY — live-shop shell snapshot (Warum Metzler O2/O9): never publish, never push. Built by tools/build_live_preview.py -->
   <meta name="robots" content="noindex, nofollow">
   <title>Warenkorb — Metzler (Live-Kopf, lokal)</title>
