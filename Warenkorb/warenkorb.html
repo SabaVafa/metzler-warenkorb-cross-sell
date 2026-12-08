@@ -3771,6 +3771,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item__badge { position: absolute; top: 0.375rem; left: 0.375rem; display: inline-flex; align-items: center;
   padding: 0.1875rem 0.4375rem; border-radius: 0.125rem; background: var(--color-metzler-rot); color: var(--white);
   font-size: var(--text-caption); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ck-item__pic:has(.ck-item__zoom) .ck-item__badge { left: 1.25rem; }   /* clears the magnifier on the top-left corner */
 /* Image magnifier (user: „must not cover the schield … easily overlooked“, then „a smart and creative solution“):
    1 · a round chip straddling the frame's top-right corner — off the photo, away from name plates and house numbers (they sit
        low on the products), always visible; teal on hover / keyboard focus. It is the keyboard and screen-reader button.
@@ -3780,7 +3781,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-item__media[data-zoom] { cursor: zoom-in; }
 /* the chip: brand teal with a white icon, a 2 px white ring that lifts it off the frame, a soft teal-tinted shadow (user:
    „premium and stand out“); hover / keyboard focus = teal-600, nothing moves */
-.ck-item__zoom { position: absolute; top: -0.875rem; right: -0.875rem; z-index: 1; display: grid; place-items: center; width: 1.875rem; height: 1.875rem;
+.ck-item__zoom { position: absolute; top: -0.875rem; left: -0.875rem; z-index: 1; display: grid; place-items: center; width: 1.875rem; height: 1.875rem;
   padding: 0; border: 2px solid var(--white); border-radius: 50%; background: var(--teal); color: var(--white);
   box-shadow: 0 2px 6px rgba(1,82,83,.28), 0 0 0 1px rgba(1,82,83,.12); cursor: zoom-in;
   transition: background-color .15s ease, box-shadow .15s ease; }
@@ -4090,7 +4091,7 @@ html { scrollbar-gutter: stable; }
   .ck-item { grid-template-columns: 5.3125rem minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-3);
     align-items: start; padding: var(--sp-5) var(--sp-4); }
   .ck-item__pic { grid-column: 1; grid-row: 1; }
-  .ck-item__zoom { top: -0.625rem; right: -0.625rem; }   /* the gap to the name is 12 px here */
+  .ck-item__zoom { top: -0.625rem; left: -0.625rem; }
   .ck-item__media { width: 5.3125rem; height: 5.3125rem; }
   .ck-item__main { display: contents; }
   .ck-item__main > * { grid-column: 1 / -1; }
