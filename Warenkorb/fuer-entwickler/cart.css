@@ -564,6 +564,9 @@
 }
 /* WCAG 2.4.11: the sticky checkout bar must not cover the focused element → keep focus scrolls clear of it */
 @media (max-width: 899px) { html { scroll-padding-bottom: 96px; } }
+/* … and not the end of the page: while it shows, the page gets its height as room below the footer
+   (audit: at full scroll the bar sat on the footer's last ~88px — legal links and © were unreachable) */
+@media (max-width: 899px) { body:has(.ck-stickybar.is-visible) { padding-bottom: 5.5rem; } }
 
 /* ---- Mini-cart drawer -----------------------------------------
    Motion (user: „smooth and professional“ — opening and closing): the panel glides in on a decelerating curve (420 ms) and
@@ -989,6 +992,8 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
   .ck-ticket__remove::after { content: ""; position: absolute; inset: -10px; }   /* 24px close → 44px tap area */
   .ck-voucher__other { position: relative; }
   .ck-voucher__other::after { content: ""; position: absolute; inset: -12px 0; }   /* link → 44px tap area */
+  .ck-item__zoom::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }   /* 30px magnifier → 44px tap area */
+  .ck-xadd, .ck-drawer__actions .btn, .ck-empty__cta { min-height: 44px; }                     /* "Hinzu", side-cart + empty-cart buttons: 42 → 44 */
   /* steppers: 44px inside their 1px border (the box was 44 outside → 42px buttons) */
   .ck-price .ck-qty, .ck-xqty { height: 46px; }
   .ck-xqty button { width: 44px; }
