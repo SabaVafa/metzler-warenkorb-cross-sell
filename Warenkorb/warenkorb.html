@@ -4238,20 +4238,29 @@ html { scrollbar-gutter: stable; }
 .ck-voucher__count { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 0.5rem;
   border: 1px solid rgba(0,153,81,.35); border-radius: 999px; background: var(--white);
   color: var(--green-text); font-size: var(--text-caption); font-weight: 600; line-height: 1; white-space: nowrap; }
-.ck-ticket { --stub: 4.5rem; --tb: var(--graphite-300); --hole: var(--paper-white);   /* --tb outline (ticket + notches), --hole = summary background */
+.ck-ticket { --stub: 4.5rem; --tb: var(--graphite-300); --n: 7px;   /* --tb outline (ticket + notches), --n notch radius */
   display: grid; grid-template-columns: var(--stub) minmax(0, 1fr) auto; align-items: stretch;
   width: 100%; min-height: 4.25rem; margin-top: var(--sp-3); padding: 0;
   border: 1px solid var(--tb); border-radius: var(--r-l); background: var(--white);
-  color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease; }
+  color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease;
+  /* perforation notches are cut out of the ticket (see-through on any background — the summary is paper on desktop, other
+     surfaces are white), centred on the dashed line: 1px border + stub − half the 1px dash */
+  --nx: calc(var(--stub) + 0.5px);
+  -webkit-mask: radial-gradient(circle at var(--nx) 0, transparent calc(var(--n) - 1px), #000 calc(var(--n) - 0.5px)),
+    radial-gradient(circle at var(--nx) 100%, transparent calc(var(--n) - 1px), #000 calc(var(--n) - 0.5px));
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at var(--nx) 0, transparent calc(var(--n) - 1px), #000 calc(var(--n) - 0.5px)),
+    radial-gradient(circle at var(--nx) 100%, transparent calc(var(--n) - 1px), #000 calc(var(--n) - 0.5px));
+  mask-composite: intersect; }
 .ck-ticket[hidden] { display: none; }
 .ck-ticket__stub { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   border-radius: calc(var(--r-l) - 1px) 0 0 calc(var(--r-l) - 1px);   /* tint follows the ticket's rounded corners */
   background: var(--teal-50); color: var(--teal); border-right: 1px dashed var(--tb); }
-/* perforation notches: half-circles in the summary background, outlined like the ticket, centred on the dashed line */
-.ck-ticket__stub::before, .ck-ticket__stub::after { content: ""; position: absolute; right: -8px; width: 14px; height: 14px;
-  border: 1px solid var(--tb); border-radius: 50%; background: var(--hole); transition: border-color .15s ease; }
-.ck-ticket__stub::before { top: -9px; clip-path: inset(50% -1px -1px -1px); }
-.ck-ticket__stub::after { bottom: -9px; clip-path: inset(-1px -1px 50% -1px); }
+/* the notches' outline: a ring on the cut's edge, outlined like the ticket (the mask hides the half outside the ticket) */
+.ck-ticket__stub::before, .ck-ticket__stub::after { content: ""; position: absolute; right: calc(0.5px - var(--n)); width: calc(2 * var(--n)); height: calc(2 * var(--n));
+  border: 1px solid var(--tb); border-radius: 50%; transition: border-color .15s ease; }
+.ck-ticket__stub::before { top: calc(-1px - var(--n)); }
+.ck-ticket__stub::after { bottom: calc(-1px - var(--n)); }
 .ck-ticket__stub b { font-size: var(--text-body-lg); font-weight: 800; line-height: 1; white-space: nowrap; }
 .ck-ticket__stub small { font-size: var(--text-caption); font-weight: 600; line-height: 1; }
 .ck-ticket__stub svg { width: 1.25rem; height: 1.25rem; }
