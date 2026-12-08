@@ -4221,10 +4221,13 @@ html { scrollbar-gutter: stable; }
 @container ckmain (max-width: 33rem) {
   .ck-price__row, .ck-live__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); }
   .ck-price dd, .ck-live dd { justify-self: end; text-align: right; }
+  /* the line total gets its own row: label on the left, price on the right — like the rows above it */
+  .ck-item__sum-price { flex: 1 0 100%; justify-content: space-between; margin-left: 0; }
 }
 @media (max-width: 560px) {
   .ck-price__row, .ck-live__row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); }
   .ck-price dd, .ck-live dd { justify-self: end; text-align: right; }
+  .ck-item__sum-price { flex: 1 0 100%; justify-content: space-between; margin-left: 0; }
 }
 
 /* Focus visible (WCAG 2.4.7 / 2.4.11): one consistent 2px teal ring for every interactive element in the cart and the
