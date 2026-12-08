@@ -3867,6 +3867,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* ---- Mobile sticky checkout bar ------------------------------- */
 .ck-stickybar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--white); border-top: 1px solid var(--graphite-300); box-shadow: 0 -1px 6px rgba(0,0,0,.05); padding: var(--sp-3) var(--sp-4); display: flex; align-items: center; gap: var(--sp-4); transform: translateY(110%); transition: transform .28s ease; }
 .ck-stickybar.is-visible { transform: translateY(0); }
+html.ck-typing .ck-stickybar { transform: translateY(110%); }   /* typing (keyboard open): the bar steps aside, the field stays visible */
 .ck-stickybar__info { display: flex; flex-direction: column; }
 .ck-stickybar__label { font-size: var(--text-caption); color: var(--text-muted); }
 .ck-stickybar__total { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; }
@@ -5668,6 +5669,14 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
   }
 
   // ---- Voucher ------------------------------------------------------------
+  // phones: while a text field has focus the sticky „Zur Kasse“ bar steps aside — above the keyboard it would cover the field
+  function bindTyping() {
+    var isText = function (el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit)$/.test(el.type))); };
+    document.addEventListener('focusin', function (e) { if (isText(e.target)) document.documentElement.classList.add('ck-typing'); });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () { if (!isText(document.activeElement)) document.documentElement.classList.remove('ck-typing'); }, 0);
+    });
+  }
   function bindVoucher() {
     var wrap = $('#ckVoucher'), toggle = $('#ckVoucherToggle');
     if (!wrap) return;
@@ -5681,14 +5690,36 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
       if (other) { other.hidden = open; other.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     }
     setManual(!$('#ckVoucherCard'));
+    // phones: the keyboard covers the lower half of the screen, so the field (with its button and message) is scrolled into
+    // the part left above it — also once the keyboard has finished opening (visualViewport resize); desktop keeps the page still
+    function focusField() {
+      var field = $('#ckVoucherInput');
+      var phone = window.matchMedia('(max-width: 899px)').matches;
+      field.focus({ preventScroll: !phone });
+      if (!phone) return;
+      var vv = window.visualViewport;
+      var fit = function () {
+        if (document.activeElement !== field) return;
+        var r = (manual || field).getBoundingClientRect();
+        var top = vv ? vv.offsetTop : 0, bottom = top + (vv ? vv.height : window.innerHeight);
+        var pad = 16;
+        if (r.bottom + pad > bottom) window.scrollBy(0, r.bottom + pad - bottom);
+      };
+      fit();
+      setTimeout(fit, 350);
+      if (vv) {
+        vv.addEventListener('resize', fit);
+        field.addEventListener('blur', function () { vv.removeEventListener('resize', fit); }, { once: true });
+      }
+    }
     if (other) other.addEventListener('click', function () {
       setManual(true);
-      $('#ckVoucherInput').focus({ preventScroll: true });
+      focusField();
     });
     toggle.addEventListener('click', function () {
       var open = wrap.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open && manual && !manual.hidden) setTimeout(function () { $('#ckVoucherInput').focus({ preventScroll: true }); }, 60);   // ready to type
+      if (open && manual && !manual.hidden) setTimeout(focusField, 60);   // ready to type
     });
     $('#ckVoucherInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); $('#ckVoucherApply').click(); }
@@ -6407,7 +6438,7 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
 
   // ---- init ---------------------------------------------------------------
   loadCatalog();                 // must run before the first recalc()/refreshXsell()
-  bindItems(); bindConfigToggles(); bindVoucher(); bindXsell(); bindSticky(); bindContinue();
+  bindItems(); bindConfigToggles(); bindVoucher(); bindTyping(); bindXsell(); bindSticky(); bindContinue();
   recalc();                      // computes totals AND renders the first suggestions
 })();
 </script>
