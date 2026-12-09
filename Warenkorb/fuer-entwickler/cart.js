@@ -1073,7 +1073,7 @@
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 
-  // ---- Mobile sticky bar (reveal on scroll) ------------------------------
+  // ---- Mobile sticky bar (visible from the first view) ---------------------
   function bindSticky() {
     var bar = $('#ckStickyBar'); if (!bar) return;
     // hidden while the summary's own "Zur Kasse" is on screen (no duplicate CTA)
@@ -1082,7 +1082,7 @@
       new IntersectionObserver(function (en) { ctaVisible = en[0].isIntersecting; onScroll(); }).observe(cta);
     }
     var onScroll = function () {
-      var show = window.scrollY > 260 && !$('#cartFilled').hidden && window.innerWidth < 900 && !ctaVisible;
+      var show = !$('#cartFilled').hidden && window.innerWidth < 900 && !ctaVisible;
       bar.classList.toggle('is-visible', show);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
