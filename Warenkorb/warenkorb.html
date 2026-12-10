@@ -3968,7 +3968,7 @@ html { scrollbar-gutter: stable; }
    (.is-scrolled), both set by cart.js. The pseudo rows overlap (negative margin = their height + the body's gap). */
 .ck-drawer__body::before, .ck-drawer__body::after { content: ""; flex: none; position: sticky; height: 0.75rem; z-index: 1;
   margin-inline: calc(-1 * var(--sp-5)); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-.ck-drawer__body::before { order: -1; top: 0; margin-bottom: calc(-0.75rem - var(--sp-3));
+.ck-drawer__body::before { order: -1; top: calc(-1 * var(--sp-4)); margin-bottom: calc(-0.75rem - var(--sp-3));   /* sticky stops at the body's 16px top padding → pull it up to the head's border, no strip of list above the shadow */
   background: linear-gradient(to bottom, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
 .ck-drawer__body::after { bottom: 0; margin-top: calc(-0.75rem - var(--sp-3));
   background: linear-gradient(to top, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
@@ -6125,7 +6125,7 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
   }
 
   var ICON_CHECK = '<span class="ck-xadd__icon"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
-  // ---- Cross-sell add → accessible success state + open drawer -----------
+  // ---- Cross-sell add → accessible success state (added in place) --------
   // Set button label/aria on freshly rendered cards.
   function decorateXadd(scope) {
     $$('.ck-xadd', scope).forEach(function (btn) {
@@ -6184,10 +6184,13 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
       card.classList.add('is-confirming');   // collapse the stepper → full-width confirmation
       btn.setAttribute('aria-disabled', 'true');
       btn.innerHTML = ICON_CHECK + '<span class="ck-xadd__label">Hinzugefügt</span>';
+      var stripTop = scroll.getBoundingClientRect().top;
       addAccessoryToCart(sku, name, price, img, qty, card.dataset.attrs, card.dataset.maker, card.dataset.url);   // real line item + live totals
-      // As on the live shop, the "Bestellübersicht" drawer slides in; the new
-      // line is highlighted in the cart once the drawer closes.
-      openDrawer(sku);
+      var shift = scroll.getBoundingClientRect().top - stripTop;   // the new line lands above the strip → keep the strip under the pointer
+      if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: 'instant' });
+      // Already on the cart page → no side cart: the card's ✓ "Hinzugefügt" is the confirmation,
+      // the new line flashes in the list (.is-adding) and the totals update; the customer stays in the strip.
+      announce(name + ' wurde zum Warenkorb hinzugefügt.');
 
       // Exclusion is now driven by the real cart line (SKU) — removing the item
       // re-enables the suggestion, so no separate "added" flag is kept.

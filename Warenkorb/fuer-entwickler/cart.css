@@ -653,7 +653,7 @@ html { scrollbar-gutter: stable; }
    (.is-scrolled), both set by cart.js. The pseudo rows overlap (negative margin = their height + the body's gap). */
 .ck-drawer__body::before, .ck-drawer__body::after { content: ""; flex: none; position: sticky; height: 0.75rem; z-index: 1;
   margin-inline: calc(-1 * var(--sp-5)); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-.ck-drawer__body::before { order: -1; top: 0; margin-bottom: calc(-0.75rem - var(--sp-3));
+.ck-drawer__body::before { order: -1; top: calc(-1 * var(--sp-4)); margin-bottom: calc(-0.75rem - var(--sp-3));   /* sticky stops at the body's 16px top padding → pull it up to the head's border, no strip of list above the shadow */
   background: linear-gradient(to bottom, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
 .ck-drawer__body::after { bottom: 0; margin-top: calc(-0.75rem - var(--sp-3));
   background: linear-gradient(to top, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
