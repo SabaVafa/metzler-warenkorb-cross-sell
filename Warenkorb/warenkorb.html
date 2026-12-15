@@ -3964,6 +3964,10 @@ html { scrollbar-gutter: stable; }
 /* kit: no focus ring on buttons, keyboard focus = the hover look; the panel itself takes focus on open, without a frame */
 .ck-drawer__close:focus-visible { outline: none; background: var(--color-graphite-100); }
 .ck-drawer__panel:focus { outline: none; }
+/* the header basket gets focus back when the side cart closes: no browser frame (user: blue box on iPhone);
+   keyboard focus shows the icon button's hover square */
+#ckHeadCart:focus { outline: none; }
+.icon-btn#ckHeadCart:focus-visible { background: var(--color-graphite-100); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
 /* scroll edge — the same as the checkout's summary pane (user: „make the fade professional … along the checkout“): no wash
@@ -4006,7 +4010,11 @@ html { scrollbar-gutter: stable; }
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
 .ck-shipalert__title b { font-weight: 700; }
 .ck-shipalert__where { white-space: nowrap; }   /* "(DE + AT)" never splits */
-.ck-shipalert__goal { flex: none; font-size: var(--text-body-sm); color: var(--text-muted); white-space: nowrap; }
+/* the goal "ab 99 €" = a tag mirroring the icon tile on the left (30px, r-m, same 8px inset), white with the status line,
+   so the fill edge never runs through its text (user: „enhance the style“) */
+.ck-shipalert__goal { flex: none; display: grid; place-items: center; height: 1.875rem; padding: 0 10px; border: 1px solid var(--a-line);
+  border-radius: var(--r-m); background: var(--white); font-size: .8125rem; font-weight: 700; color: var(--a-title); white-space: nowrap; }
+.ck-shipalert:has(.ck-shipalert__goal:not(:empty)) { padding-right: 8px; }
 .ck-shipalert__goal:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ck-shipalert::before { transition: none; } }
 .ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
