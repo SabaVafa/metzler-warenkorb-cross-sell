@@ -209,7 +209,7 @@
     $$('.ck-shipalert').forEach(function (ship) {
       ship.classList.toggle('is-reached', reached);
       ship.style.setProperty('--p', reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%');
-      $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand';
+      $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand <span class="ck-shipalert__where">(DE + AT)</span>';   // the countries also before the goal (user)
       $('.ck-shipalert__goal', ship).textContent = reached ? '' : 'ab ' + FREE_SHIP + ' €';
     });
   }

@@ -687,6 +687,7 @@ html { scrollbar-gutter: stable; }
 /* reached = the success alert's green, like "Zum Warenkorb hinzugefügt!" (user, 2026-12-15) */
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
 .ck-shipalert__title b { font-weight: 700; }
+.ck-shipalert__where { white-space: nowrap; }   /* "(DE + AT)" never splits */
 .ck-shipalert__goal { flex: none; font-size: var(--text-body-sm); color: var(--text-muted); white-space: nowrap; }
 .ck-shipalert__goal:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ck-shipalert::before { transition: none; } }
