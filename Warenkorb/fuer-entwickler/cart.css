@@ -646,6 +646,9 @@ html { scrollbar-gutter: stable; }
 .ck-drawer__close svg { width: 1.5rem; height: 1.5rem; }
 .ck-drawer__close:hover { background: var(--color-graphite-100); }
 .ck-drawer__close:active { background: var(--color-graphite-200); }
+/* kit: no focus ring on buttons, keyboard focus = the hover look; the panel itself takes focus on open, without a frame */
+.ck-drawer__close:focus-visible { outline: none; background: var(--color-graphite-100); }
+.ck-drawer__panel:focus { outline: none; }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
 .ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
 /* scroll edge — the same as the checkout's summary pane (user: „make the fade professional … along the checkout“): no wash

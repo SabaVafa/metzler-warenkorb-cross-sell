@@ -985,13 +985,12 @@
     // the list was just rebuilt: it lays out in this frame, the glide starts in the next one — the motion's first frame
     // never pays for the rebuild
     void panel.offsetHeight;
-    var closeBtn = $('.ck-drawer__close', drawer);
     var opened = false;
     var start = function () {
       if (opened) return;
       opened = true;
       drawer.classList.add('is-open');
-      if (closeBtn) closeBtn.focus({ preventScroll: true });   // keyboard/screen-reader users land in the dialog
+      panel.focus({ preventScroll: true });   // keyboard/screen-reader users land in the dialog — on the dialog, not the ✕ (kit)
     };
     requestAnimationFrame(function () { requestAnimationFrame(start); });
     setTimeout(start, 60);                                     // frames paused (background tab): open anyway
