@@ -1027,7 +1027,7 @@
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
     b.classList.toggle('is-scrolled', b.scrollTop > 2);   // top shadow under the head once the list has moved
   }
-  var lastFocus = null;
+  var lastFocus = null, focusBack = true;
   // aria-modal is only true if the page behind is really unreachable → make it inert while open
   var inerted = [];
   function setInert(on) {
@@ -1058,6 +1058,12 @@
       line.classList.add('is-adding');
       revealLine(line.dataset.sku);
     }
+    // opened by tap / click (not keyboard): no focus to restore → leave none behind (a focused basket shows its square)
+    if (!focusBack) {
+      focusBack = true;
+      if (drawer.contains(document.activeElement)) document.activeElement.blur();
+      return;
+    }
     // the triggering card may have been re-rendered meanwhile → fall back to the added line
     var target = lastFocus && lastFocus.isConnected && lastFocus !== document.body ? lastFocus
                : $('.ck-item__name a', line || $('#ckItems .ck-item:last-of-type'));
@@ -1084,7 +1090,8 @@
       lastAdded = null;
       openDrawer(sku, true);
       pendingReveal = null;
-      lastFocus = headCart;                                  // focus returns to the basket on close
+      lastFocus = headCart;                                  // focus returns to the basket on close …
+      focusBack = e.detail === 0;                            // … after a keyboard open only (Enter/Space: click.detail 0)
     });
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
@@ -1114,6 +1121,9 @@
     function update() {
       ticking = false;
       if (!mq.matches) { aside.style.removeProperty('--ck-cont-shift'); return; }
+      // short cart: the summary is as tall as the layout → it can't stick → no glide, the link stays in the head
+      var layout = aside.parentElement;
+      if (layout && aside.offsetHeight >= layout.clientHeight - 1) { aside.style.setProperty('--ck-cont-shift', '0px'); return; }
       var cs = getComputedStyle(aside), top = parseFloat(cs.top) || 0;
       var gap = parseFloat(cs.getPropertyValue('--ck-cont-gap')) || 0, docked = parseFloat(cs.getPropertyValue('--ck-cont-gap-stuck')) || 0;
       var shift = Math.min(Math.max(top - docked + gap - aside.getBoundingClientRect().top, 0), gap - docked);
