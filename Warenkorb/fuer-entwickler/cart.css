@@ -170,7 +170,7 @@
    sits under the chips it belongs to; hugs its text instead of spanning the column. */
 .ck-engrave-note { --a: #0070E3; --a-text: color-mix(in srgb, var(--a) 80%, black); /* info blue alone is 4.3:1 on the tint → AA needs darker text */
   display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
-  padding: 6px 14px 6px 6px; border: 1px solid color-mix(in srgb, var(--a) 28%, #fff); border-radius: var(--r-l);
+  padding: 8px 14px 8px 8px; border: 1px solid color-mix(in srgb, var(--a) 28%, #fff); border-radius: var(--r-l);   /* = .alert--compact */
   background: color-mix(in srgb, var(--a) 7%, #fff); }
 .ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
   background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); }
@@ -678,14 +678,18 @@ html { scrollbar-gutter: stable; }
 .alert--compact .alert__icon { width: 1.875rem; height: 1.875rem; border-radius: var(--r-m); }
 .alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
 .alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
-/* free shipping: same alert anatomy — teal (alert default) until reached, success green once reached; progress in the status colour */
+/* free shipping = the kit compact alert, same anatomy as "Zum Warenkorb hinzugefügt!" and the Hinweis notes (1px status line,
+   r-l, 30px icon tile, 14px status text), in teal; its tint fills up from the left with the order value (--p, set by cart.js) —
+   user chose the "Füllband" and asked for consistent notices (2026-12-15). Reached = completely filled = a plain kit alert. */
+.ck-shipalert { flex: none; position: relative; isolation: isolate; overflow: hidden; background: var(--white); }   /* flex: none — clipped boxes would shrink in the drawer's scrolling column */
+.ck-shipalert::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); z-index: -1;
+  background: var(--a-bg); transition: width .5s cubic-bezier(.4,0,.2,1); }
+/* reached = the success alert's green, like "Zum Warenkorb hinzugefügt!" (user, 2026-12-15) */
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
-.ck-shipalert { background: var(--white); }
-.ck-shipalert__where { color: var(--schwarz); }   /* the countries in black, the status in green (user: „make the marked section black“) */   /* white box on the tinted total band, like the savings box under it (user: „make the background white“); border, icon tile and bar keep the status colour */
-/* compact like the "hinzugefügt" alert (same icon box); the progress bar always shows — teal while it fills,
-   full and green once free shipping is reached, so customers can follow the threshold */
-.ck-shipalert__track { height: 5px; margin-top: 6px; border-radius: var(--r-pill); background: var(--a-chip); overflow: hidden; }
-.ck-shipalert__fill { height: 100%; border-radius: var(--r-pill); background: var(--a); transition: width .5s cubic-bezier(.4,0,.2,1); }
+.ck-shipalert__title b { font-weight: 700; }
+.ck-shipalert__goal { flex: none; font-size: var(--text-body-sm); color: var(--text-muted); white-space: nowrap; }
+.ck-shipalert__goal:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .ck-shipalert::before { transition: none; } }
 .ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.

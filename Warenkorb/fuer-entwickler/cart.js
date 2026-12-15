@@ -202,13 +202,15 @@
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
 
-  // Free-shipping progress: every .ck-shipalert (order summary + drawer) shows the same state.
+  // Free shipping: every .ck-shipalert (order summary + drawer) is the kit compact alert; its tint fills with the
+  // order value (--p) and is complete once free shipping is reached.
   function updateShip(total) {
     var reached = total >= FREE_SHIP;
     $$('.ck-shipalert').forEach(function (ship) {
       ship.classList.toggle('is-reached', reached);
-      $('.ck-shipalert__fill', ship).style.width = reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%';
-      $('.alert__title', ship).innerHTML = reached ? 'Gratis Versand <span class="ck-shipalert__where">(DE + AT)</span>' : 'Noch ' + euro(FREE_SHIP - total) + ' bis zum Gratisversand';
+      ship.style.setProperty('--p', reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%');
+      $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand';
+      $('.ck-shipalert__goal', ship).textContent = reached ? '' : 'ab ' + FREE_SHIP + ' €';
     });
   }
 
@@ -710,6 +712,7 @@
   function addAccessoryToCart(sku, name, price, img, qty, attrs, maker, url) {
     var list = $('#ckItems');
     if (!list) return;
+    lastAdded = sku || null;                         // the next side-cart open shows "hinzugefügt" for this line
     var existing = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
     if (existing) {
       var inp = $('.ck-qty input', existing);
@@ -897,9 +900,9 @@
     toastStack.insertBefore(t, toastStack.firstChild);
   }
 
-  // "Zur Kasse" (summary, drawer, phone bar) share one target. The checkout isn't part of the prototype yet:
-  // with CHECKOUT_URL empty they show the toast instead of jumping to "#".
-  var CHECKOUT_URL = '';
+  // "Zur Kasse" (summary, drawer, phone bar) share one target: step 1 of the checkout prototype (same sample cart).
+  // With CHECKOUT_URL empty they show the toast instead of jumping to "#".
+  var CHECKOUT_URL = 'https://sabavafa.github.io/checkout/adresse.html';
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-ck-checkout]');
     if (!a) return;
@@ -924,6 +927,7 @@
   var drawer = $('#ckDrawer');
   var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var pendingReveal = null, miniSeq = 0;
+  var lastAdded = null;   // SKU of the last add not yet seen in the side cart (set by addAccessoryToCart)
 
   function miniRow(it) {
     var nameEl = $('.ck-item__name a', it) || $('.ck-item__name', it);
@@ -952,7 +956,8 @@
       '</div></div>';
   }
 
-  function openDrawer(sku) {
+  // stay = keep the list at the top (header basket), so the "hinzugefügt" notice stays in view
+  function openDrawer(sku, stay) {
     if (!drawer) return;
     var items = $$('#ckItems .ck-item');                    // same order as the cart list on the page
     $('#ckDrawerList').innerHTML = items.length ? items.map(miniRow).join('')
@@ -991,7 +996,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(start); });
     setTimeout(start, 60);                                     // frames paused (background tab): open anyway
     // a just-added line is scrolled into view once the panel has landed — one motion at a time
-    if (sku) onPanelIn(function () { revealMini(sku); });
+    if (sku && !stay) onPanelIn(function () { revealMini(sku); });
   }
   // Runs fn once the panel's glide has finished (or after 520 ms: reduced motion has no transform transition).
   function onPanelIn(fn) {
@@ -1072,7 +1077,16 @@
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
     var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
     if (headCart) headCart.setAttribute('aria-expanded', 'false');
-    if (headCart) headCart.addEventListener('click', function (e) { e.preventDefault(); openDrawer(null); lastFocus = headCart; });   // focus returns to the basket on close
+    if (headCart) headCart.addEventListener('click', function (e) {
+      e.preventDefault();
+      // after an add on the cart page the first open shows "Zum Warenkorb hinzugefügt!" at the top
+      // (once; skipped if the line was removed meanwhile). The page line already flashed on add → no replay on close.
+      var sku = lastAdded && $('#ckItems .ck-item[data-sku="' + lastAdded + '"]') ? lastAdded : null;
+      lastAdded = null;
+      openDrawer(sku, true);
+      pendingReveal = null;
+      lastFocus = headCart;                                  // focus returns to the basket on close
+    });
     window.addEventListener('resize', function () { if (drawer.classList.contains('is-open')) updateMore(); });
   }
 
