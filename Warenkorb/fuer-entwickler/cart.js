@@ -203,12 +203,12 @@
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
 
   // Free shipping: every .ck-shipalert (order summary + drawer) is the kit compact alert; its tint fills with the
-  // order value (--p) and is complete once free shipping is reached.
+  // order value (--f = share of the goal, up to the finish line) and is complete once free shipping is reached.
   function updateShip(total) {
     var reached = total >= FREE_SHIP;
     $$('.ck-shipalert').forEach(function (ship) {
       ship.classList.toggle('is-reached', reached);
-      ship.style.setProperty('--p', reached ? '100%' : Math.max(6, (total / FREE_SHIP) * 100) + '%');
+      ship.style.setProperty('--f', reached ? '1' : Math.max(0.06, total / FREE_SHIP).toFixed(4));
       $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand <span class="ck-shipalert__where">(DE + AT)</span>';   // the countries also before the goal (user)
       $('.ck-shipalert__goal', ship).textContent = reached ? '' : 'ab ' + FREE_SHIP + ' €';
     });
