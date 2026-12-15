@@ -169,8 +169,9 @@
 /* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
    sits under the chips it belongs to; hugs its text instead of spanning the column. */
 .ck-engrave-note { --a: #0070E3; --a-text: color-mix(in srgb, var(--a) 80%, black); /* info blue alone is 4.3:1 on the tint → AA needs darker text */
+  --a-line: color-mix(in srgb, var(--a) 28%, #fff);   /* stroke = live shop .alert: .0625rem solid var(--a-line) */
   display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
-  padding: 8px 14px 8px 8px; border: 1px solid color-mix(in srgb, var(--a) 28%, #fff); border-radius: var(--r-l);   /* = .alert--compact */
+  padding: 8px 14px 8px 8px; border: .0625rem solid var(--a-line); border-radius: var(--r-l);   /* = .alert--compact */
   background: color-mix(in srgb, var(--a) 7%, #fff); }
 .ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
   background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); }
@@ -642,7 +643,8 @@ html { scrollbar-gutter: stable; }
 .ck-drawer__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.01em; }
 .ck-drawer__count { margin-left: 8px; font-size: var(--text-body-sm); font-weight: 400; letter-spacing: 0; color: var(--text-muted); }   /* tells how many items the list holds */
 /* DS Mini Cart close: 40px square, --radius (4px), graphite-100 hover / graphite-200 pressed — matches the header basket */
-.ck-drawer__close { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: var(--r-m); color: var(--schwarz); transition: background-color .15s; }
+.ck-drawer__close { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: var(--r-m); color: var(--schwarz); transition: background-color .15s;
+  margin-right: -14.5px; }   /* the drawn ✕ ends on the 20px content edge, like the title starts on it: (40 − 24) / 2 box inset + 6.5 glyph inset */
 .ck-drawer__close svg { width: 1.5rem; height: 1.5rem; }
 .ck-drawer__close:hover { background: var(--color-graphite-100); }
 .ck-drawer__close:active { background: var(--color-graphite-200); }
@@ -654,12 +656,14 @@ html { scrollbar-gutter: stable; }
 #ckHeadCart:focus { outline: none; }
 .icon-btn#ckHeadCart:focus-visible { background: var(--color-graphite-100); }
 /* scrollable body: added confirmation → free-shipping bar → all cart lines (same order as the cart list) */
-.ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) var(--sp-5) 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.ck-drawer__body { flex: 1; overflow-y: auto; padding: var(--sp-4) calc(var(--sp-5) - var(--ck-sb, 0px)) 0 var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
+/* --ck-sb = the list's scrollbar width (0 for overlay scrollbars, 15px on Windows), set by cart.js: taken out of the right padding,
+   so notices and prices end 20px from the panel edge like the head and the foot */
 /* scroll edge — the same as the checkout's summary pane (user: „make the fade professional … along the checkout“): no wash
    over the rows; a soft eased shadow where the list runs under the sticky price section (.has-more) and under the head
    (.is-scrolled), both set by cart.js. The pseudo rows overlap (negative margin = their height + the body's gap). */
 .ck-drawer__body::before, .ck-drawer__body::after { content: ""; flex: none; position: sticky; height: 0.75rem; z-index: 1;
-  margin-inline: calc(-1 * var(--sp-5)); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+  margin-left: calc(-1 * var(--sp-5)); margin-right: calc(var(--ck-sb, 0px) - var(--sp-5)); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
 .ck-drawer__body::before { order: -1; top: calc(-1 * var(--sp-4)); margin-bottom: calc(-0.75rem - var(--sp-3));   /* sticky stops at the body's 16px top padding → pull it up to the head's border, no strip of list above the shadow */
   background: linear-gradient(to bottom, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
 .ck-drawer__body::after { bottom: 0; margin-top: calc(-0.75rem - var(--sp-3));
@@ -697,7 +701,7 @@ html { scrollbar-gutter: stable; }
 .ck-shipalert__where { white-space: nowrap; }   /* "(DE + AT)" never splits */
 /* the goal "ab 99 €" = a tag mirroring the icon tile on the left (30px, r-m, same 8px inset), white with the status line,
    so the fill edge never runs through its text (user: „enhance the style“) */
-.ck-shipalert__goal { flex: none; display: grid; place-items: center; height: 1.875rem; padding: 0 10px; border: 1px solid var(--a-line);
+.ck-shipalert__goal { flex: none; display: grid; place-items: center; height: 1.875rem; padding: 0 10px; border: .0625rem solid var(--a-line);
   border-radius: var(--r-m); background: var(--white); font-size: .8125rem; font-weight: 700; color: var(--a-title); white-space: nowrap; }
 .ck-shipalert:has(.ck-shipalert__goal:not(:empty)) { padding-right: 8px; }
 .ck-shipalert__goal:empty { display: none; }
@@ -711,7 +715,7 @@ html { scrollbar-gutter: stable; }
 .ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
 /* every other line tinted, as the cart's entries (.ck-item:nth-of-type(even)); the rows run edge to edge
    (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
-.ck-mini { margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
+.ck-mini { margin-inline: calc(-1 * var(--sp-5)) calc(var(--ck-sb, 0px) - var(--sp-5)); padding-inline: var(--sp-5) calc(var(--sp-5) - var(--ck-sb, 0px)); }
 .ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
@@ -873,7 +877,7 @@ html { scrollbar-gutter: stable; }
 @media (pointer: coarse) {
   .ck-links button { min-height: 44px; }
   .ck-voucher__toggle { min-height: 44px; }
-  .ck-drawer__close { width: 44px; height: 44px; }
+  .ck-drawer__close { width: 44px; height: 44px; margin-right: -16.5px; }   /* (44 − 24) / 2 + 6.5 */
   .ck-undo__btn { min-height: 44px; }
   .ck-undo__close { width: 44px; height: 44px; }
   .ck-cfg-toggle { min-height: 44px; }

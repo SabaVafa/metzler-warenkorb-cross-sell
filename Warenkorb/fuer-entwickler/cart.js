@@ -1024,6 +1024,7 @@
   // Scroll cue: fade the list's bottom edge while more items sit below it.
   function updateMore() {
     var b = $('.ck-drawer__body', drawer); if (!b) return;
+    b.style.setProperty('--ck-sb', (b.offsetWidth - b.clientWidth) + 'px');   // scrollbar width → right inset stays 20px (CSS)
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
     b.classList.toggle('is-scrolled', b.scrollTop > 2);   // top shadow under the head once the list has moved
   }
