@@ -699,10 +699,10 @@ html { scrollbar-gutter: stable; }
 .ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
 .ck-shipalert__title b { font-weight: 700; }
 .ck-shipalert__where { white-space: nowrap; }   /* "(DE + AT)" never splits */
-/* the goal "ab 99 €" = a tag mirroring the icon tile on the left (30px, r-m, same 8px inset), white with the status line,
-   so the fill edge never runs through its text (user: „enhance the style“) */
-.ck-shipalert__goal { flex: none; display: grid; place-items: center; height: 1.875rem; padding: 0 10px; border: .0625rem solid var(--a-line);
-  border-radius: var(--r-m); background: var(--white); font-size: .8125rem; font-weight: 700; color: var(--a-title); white-space: nowrap; }
+/* the goal "ab 99 €" = a tag mirroring the icon tile on the left: 30px, r-m, same 8px inset, the tile's --a-chip fill and no
+   border of its own (user: no border inside a border), so the fill edge never runs through its text */
+.ck-shipalert__goal { flex: none; display: grid; place-items: center; height: 1.875rem; padding: 0 10px;
+  border-radius: var(--r-m); background: var(--a-chip); font-size: .8125rem; font-weight: 700; color: var(--a-title); white-space: nowrap; }
 .ck-shipalert:has(.ck-shipalert__goal:not(:empty)) { padding-right: 8px; }
 .ck-shipalert__goal:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .ck-shipalert::before { transition: none; } }
