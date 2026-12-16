@@ -3753,6 +3753,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: 0; }
+.ck-voucher:not(.has-code) { margin-top: -4px; }   /* optical: the line box's ~4px above the capitals → the visible gap above the title = the gap under the field */
 /* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
    the same content edges as "Zur Kasse" and PayPal (browser default was 6px in) */
 .ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
@@ -4073,7 +4074,8 @@ html { scrollbar-gutter: stable; }
 .alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
 /* free shipping in the order summary = the side cart's bar (.ck-shipbar, same markup and states — user: consistency, 2026-12-16), as a
    white card in the Gesamtsumme band, 16px under "Versandkosten"; its progress line runs along the card's bottom edge, inside the frame */
-.ck-summary .ck-shipbar { margin-top: var(--sp-4); padding: 10px 12px; background: var(--white); border: 1px solid var(--graphite-200);
+.ck-summary .ck-shipbar { margin-top: var(--sp-4); padding: 10px 12px; background: var(--white);
+  border: .0625rem solid color-mix(in srgb, var(--teal) 28%, var(--white));   /* light teal = the kit notices' status line (user) */
   border-radius: var(--r-l); overflow: hidden; }
 .ck-summary .ck-shipbar::after { bottom: 0; }
 .ck-drawer__list { display: flex; flex-direction: column; }
@@ -4259,7 +4261,10 @@ html { scrollbar-gutter: stable; }
    (keeps the compact sizing on precise-pointer/desktop). */
 @media (pointer: coarse) {
   .ck-links button { min-height: 44px; }
-  .ck-voucher__toggle { min-height: 44px; }
+  .ck-voucher__toggle { min-height: 44px; margin-block: -11.5px; }
+  .ck-voucher:not(.has-code) .ck-voucher__toggle { margin-top: calc(-11.5px - 4px); }   /* collapses with the row's −4px optical offset → apply it here too */   /* 44px hit area reaching 11.5px into the gaps around it (padding
+                                                                        only, never the field) — the 21px row keeps its place, so the
+                                                                        gaps look the same as with a mouse */
   .ck-drawer__close { width: 44px; height: 44px; margin-right: -16.5px; }   /* (44 − 24) / 2 + 6.5 */
   .ck-undo__btn { min-height: 44px; }
   .ck-undo__close { width: 44px; height: 44px; }
@@ -4441,6 +4446,10 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
 .ck-voucher__other:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-voucher__other[hidden], .ck-voucher__manual[hidden] { display: none; }
 .ck-voucher__manual { margin-top: var(--sp-4); }   /* room for the floated label above the field */
+/* no ticket (the default): the field follows the title directly — one even ~17px step above the title, between title and field and
+   below the field; the 14px still leave room for the floated label (it sits 9px above the field) */
+.ck-voucher__inner:not(:has(.ck-ticket)) > .ck-voucher__manual { margin-top: 0; }
+.ck-voucher.is-open .ck-voucher__inner:not(:has(.ck-ticket)) { padding-top: 14px; }
 /* applied */
 .ck-ticket.is-applied { --tb: rgba(0,153,81,.35); grid-template-columns: var(--stub) minmax(0, 1fr); margin-top: 0; cursor: default; }
 .ck-ticket.is-applied .ck-ticket__stub { background: rgba(0,153,81,.08); color: var(--green-text); }
