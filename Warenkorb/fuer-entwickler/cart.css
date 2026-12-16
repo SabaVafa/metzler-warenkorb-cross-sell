@@ -160,7 +160,8 @@
 @media (min-width: 561px) { .ck-item__main { container: ckmain / inline-size; } }
 /* bottom row: "Konfiguration ansehen" (left) sits next to the price it explains — "Preis wie konfiguriert: 1.290,00 €"
    (right; accessories "Zwischensumme:"); the breakdown opens under this row. Wraps on narrow phones. */
-.ck-item__sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: var(--sp-4); row-gap: var(--sp-1);
+/* baseline, not centre: with a struck old price under the amount the right block is two lines, the toggle stays on the price line */
+.ck-item__sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: var(--sp-4); row-gap: var(--sp-1);
   align-self: stretch; padding-top: var(--sp-4); border-top: 1px solid var(--graphite-300); }   /* full width also in the flex layouts */
 .ck-item__sum-price { display: flex; align-items: baseline; gap: var(--sp-4); margin-left: auto; }
 .ck-item__sum-label { font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }

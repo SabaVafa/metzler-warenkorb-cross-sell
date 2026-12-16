@@ -23,7 +23,7 @@ Für den Warenkorb werden nur diese drei Teile benötigt:
   | Szenario | Anzeige an der Position | Beispiel im Prototyp |
   |---|---|---|
   | Gravur ausgefüllt | in `dl.ck-live` zusätzlich „Schriftart:“ (vor Farbe) und je graviertem Feld zwei Zeilen: Feld (z. B. „Namensschild:“) mit dem Gravurtext, darunter „Schriftgröße:“ x,x (Komma statt Punkt). Mehrzeilig: Straße, Hausnummer je mit eigener Schriftgröße | VDM10 („Familie Weber“) |
-  | Gravur mehrzeilig + Zubehör, Menge 2 (wie live) | je Gravurfeld (Namensschild, Straße, Hausnummer) eine Zeile + „Schriftgröße“; Stückpreis 89,99 € (wie live); Aufschlüsselung: Zustellbenachrichtigung 59,99 € + 2 Briefkastenschilder je 8,99 €; Preis wie konfiguriert (89,99 + 77,97) × 2 = 335,92 € | Briefkasten Siebert 29323 (Bild = Platzhalter) |
+  | Gravur mehrzeilig + Zubehör, Menge 1 | je Gravurfeld (Namensschild, Straße, Hausnummer) eine Zeile + „Schriftgröße“; Stückpreis 89,99 € (wie live); Aufschlüsselung: Zustellbenachrichtigung 59,99 € + 2 Briefkastenschilder je 8,99 €; Preis wie konfiguriert 89,99 + 77,97 = 167,96 € | Briefkasten Siebert 29323 (Bild = Platzhalter) |
   | Gravierbar, aber leer | **keine** Schriftart/Schriftgröße (wären irreführend), stattdessen Hinweis `.ck-engrave-note` | Briefkastenanlage |
   | Variante „ohne Gravur“ | nur Farbe – kein Hinweis | Briefkasten Lepo |
   | Produkt ohne Gravuroption | nur Farbe bzw. Systemangaben | Video-Türstation |
