@@ -713,6 +713,7 @@
     var list = $('#ckItems');
     if (!list) return;
     lastAdded = sku || null;                         // the next side-cart open shows "hinzugefügt" for this line
+    if (sku) { addedOrder = addedOrder.filter(function (s) { return s !== sku; }); addedOrder.push(sku); }   // side cart: latest first
     var existing = sku ? $('#ckItems .ck-item[data-sku="' + sku + '"]') : null;
     if (existing) {
       var inp = $('.ck-qty input', existing);
@@ -920,14 +921,16 @@
   });
 
   // ---- Mini-cart drawer ("Bestellübersicht") -----------------------------
-  // Same data, same order as the live shop's drawer: added confirmation →
-  // free-shipping bar (#ckShip, kept current by recalc) → every cart line,
-  // in cart-list order → Gesamtsumme / USt. / Versandkosten → Zur Kasse / Zum Warenkorb.
+  // Same data as the live shop's drawer: free-shipping notice (#ckShip, kept current by recalc) → every cart line,
+  // the latest added first (then cart-list order) → Gesamtsumme / USt. / Versandkosten → Zur Kasse / Zum Warenkorb.
   // The list is rebuilt from the cart lines on every open, so it can't drift.
   var drawer = $('#ckDrawer');
   var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   var pendingReveal = null, miniSeq = 0;
   var lastAdded = null;   // SKU of the last add not yet seen in the side cart (set by addAccessoryToCart)
+  var addedOrder = [];    // SKUs added on the cart page, oldest → newest (the side cart lists them first, newest on top)
+  var miniAdded = null;   // SKU whose side-cart card shows „Gerade hinzugefügt“ in the open drawer
+  var ADDED_ICON = '<svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   function miniRow(it) {
     var nameEl = $('.ck-item__name a', it) || $('.ck-item__name', it);
@@ -946,7 +949,9 @@
       c.id = id; c.hidden = true;
       extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + (nameEl ? nameEl.textContent.trim().replace(/"/g, '&quot;') : '') + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
     }
-    return '<div class="ck-mini"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
+    var isAdded = !!miniAdded && it.dataset.sku === miniAdded;
+    return '<div class="ck-mini' + (isAdded ? ' is-added' : '') + '"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
+      (isAdded ? '<p class="ck-mini__added" id="ckMiniAdded">' + ADDED_ICON + 'Gerade hinzugefügt</p>' : '') +
       '<div class="ck-mini__media"><img src="' + (img ? img.getAttribute('src') : '') + '" alt=""></div>' +
       '<div class="ck-mini__main">' +
         '<p class="ck-mini__name">' + (nameEl ? nameEl.innerHTML : '') + '</p>' +
@@ -956,16 +961,19 @@
       '</div></div>';
   }
 
-  // stay = keep the list at the top (header basket), so the "hinzugefügt" notice stays in view
-  function openDrawer(sku, stay) {
+  // sku = a line just added on the cart page: its card says „Gerade hinzugefügt“ and is scrolled into view
+  function openDrawer(sku) {
     if (!drawer) return;
-    var items = $$('#ckItems .ck-item');                    // same order as the cart list on the page
+    var items = $$('#ckItems .ck-item');                    // cart-list order …
+    var rank = function (it) { return addedOrder.indexOf(it.dataset.sku); };
+    items = items.filter(function (it) { return rank(it) > -1; }).sort(function (a, b) { return rank(b) - rank(a); })
+      .concat(items.filter(function (it) { return rank(it) === -1; }));   // … with the products added here first, latest on top
+    miniAdded = sku || null;
     $('#ckDrawerList').innerHTML = items.length ? items.map(miniRow).join('')
       : '<p class="ck-drawer__empty">Ihr Warenkorb ist leer.</p>';
     drawer.classList.toggle('is-empty', !items.length);     // no totals / checkout for an empty cart
-    var addedMsg = $('#ckDrawerAdded'); if (addedMsg) addedMsg.hidden = !sku;   // "hinzugefügt" only after an add, not from the header basket
     var panel = $('.ck-drawer__panel', drawer);                 // read out once with the dialog name — no separate live announcement
-    if (sku) panel.setAttribute('aria-describedby', 'ckDrawerAdded'); else panel.removeAttribute('aria-describedby');
+    if (sku) panel.setAttribute('aria-describedby', 'ckMiniAdded'); else panel.removeAttribute('aria-describedby');
     set('#ckDrawerSub', $('#ckTotal').textContent);
     set('#ckDrawerVat', $('#ckVat').textContent);
     var free = $('#ckShipCost');
@@ -995,7 +1003,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(start); });
     setTimeout(start, 60);                                     // frames paused (background tab): open anyway
     // a just-added line is scrolled into view once the panel has landed — one motion at a time
-    if (sku && !stay) onPanelIn(function () { revealMini(sku); });
+    if (sku) onPanelIn(function () { revealMini(sku); });
   }
   // Runs fn once the panel's glide has finished (or after 520 ms: reduced motion has no transform transition).
   function onPanelIn(fn) {
@@ -1085,11 +1093,11 @@
     if (headCart) headCart.setAttribute('aria-expanded', 'false');
     if (headCart) headCart.addEventListener('click', function (e) {
       e.preventDefault();
-      // after an add on the cart page the first open shows "Zum Warenkorb hinzugefügt!" at the top
+      // after an add on the cart page the first open marks that card „Gerade hinzugefügt“ and scrolls to it
       // (once; skipped if the line was removed meanwhile). The page line already flashed on add → no replay on close.
       var sku = lastAdded && $('#ckItems .ck-item[data-sku="' + lastAdded + '"]') ? lastAdded : null;
       lastAdded = null;
-      openDrawer(sku, true);
+      openDrawer(sku);
       pendingReveal = null;
       lastFocus = headCart;                                  // focus returns to the basket on close …
       focusBack = e.detail === 0;                            // … after a keyboard open only (Enter/Space: click.detail 0)

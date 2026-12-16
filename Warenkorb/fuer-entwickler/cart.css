@@ -734,6 +734,18 @@ html { scrollbar-gutter: stable; }
 .ck-mini .ck-engrave-note p { font-size: var(--text-body-sm); }
 .ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
+/* just added (side cart opened after an add on the cart page; user chose design A, 2026-12-16): the card is the first entry and wears
+   the success tint of the green notices, with a hairline above and below; at the very top of the card, on its own line over the
+   image + name row (which stays exactly as on every other card), a tag ✓ „Gerade hinzugefügt“ (kit check STA-01, 13px bold — kit: 13px
+   only for bold labels — on green 14 %, like the notices' icon tile). */
+.ck-drawer__list .ck-mini.is-added { background: color-mix(in srgb, var(--green) 7%, var(--white));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--green) 28%, var(--white)), inset 0 -1px 0 color-mix(in srgb, var(--green) 28%, var(--white)); }
+.ck-mini.is-added .ck-mini__media, .ck-mini.is-added .ck-mini__name { grid-row: 2; }
+.ck-mini__added { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-bottom: 4px;   /* 4 + 4 row gap = 8px over the image */
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 6px; border-radius: var(--r-m);
+  background: color-mix(in srgb, var(--green) 14%, var(--white)); font-size: .8125rem; font-weight: 700; line-height: 1.25;
+  color: var(--green-text); white-space: nowrap; }
+.ck-mini__added svg { flex: none; width: .875rem; height: .875rem; }
 .ck-mini__cfg-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: none;
   font-size: var(--text-body-sm); font-weight: 600; color: var(--graphite-700); cursor: pointer; }
 .ck-mini__cfg-toggle svg { width: 16px; height: 16px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
