@@ -461,10 +461,12 @@
 .ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
 .ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
-/* border-box 44px to match the input's outer height; a 1px transparent border
-   (clipped bg) insets the black fill to 42px so it optically matches the input's
-   42px white interior (input loses 1px top/bottom to its visible border). No shadow. */
-.ck-voucher__apply { height: 44px; padding: 0 var(--sp-5); border: 1px solid transparent; background-clip: padding-box; border-radius: var(--r-m); background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
+/* „Einlösen“ inside the code field (user, 2026-12-16): one 44px control — the button sits 4px inside the field's right edge,
+   36px high, radius 2px (= the field's 4px minus the 4px inset, so the corners run parallel); the field's text stops before it */
+.ck-voucher__row { position: relative; display: block; }
+.ck-voucher__row input { padding-right: 7rem; }
+.ck-voucher__apply { position: absolute; top: 4px; right: 4px; height: 36px; padding: 0 var(--sp-4); border: 0; border-radius: 2px;
+  background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
 .ck-voucher__msg:empty { display: none; }                 /* status region stays in the DOM, invisible until filled */
 /* DS floating label (components/form-inputs): the label is the visible field name (WCAG 3.3.2), shown inside
@@ -650,49 +652,68 @@ html { scrollbar-gutter: stable; }
 .ck-drawer__close:hover { background: var(--color-graphite-100); }
 /* free shipping in the side cart = a bar under the title (user, 2026-12-16): full width, fixed under the title (outside the scrolling
    list), the DS paper grey of the totals area, teal 14px text in two lines (status · detail); a hairline under it replaces the head's
-   divider. The icon sits on a white disc that fills like a pie, clockwise from 12 o'clock, with the order value (user chose the
-   filled "wedge"; --share set by cart.js): the icon is teal on white and white on the fill — reached: the whole disc green, white check. */
+   divider and is the progress line: a 2px teal fill along the bar's bottom edge grows with the order value (--share, set by cart.js;
+   user moved the progress from the icon back to the border, 2026-12-16). The kit truck sits on a white disc (white ring, soft shadow).
+   Reached ("delivered"): a small teal badge with a white check on the disc's corner; the line is the plain divider again. */
 .ck-drawer__head:has(+ .ck-shipbar) { border-bottom: 0; }
 .ck-drawer.is-empty .ck-drawer__head { border-bottom: 1px solid var(--graphite-300); }   /* empty cart: no bar → the divider is back */
-.ck-shipbar { flex: none; position: relative; padding: 10px var(--sp-5); background: var(--paper-white); color: var(--teal);
+.ck-shipbar { flex: none; position: relative; padding: 8px var(--sp-5); background: var(--paper-white); color: var(--teal);
   border-bottom: 1px solid var(--graphite-300); font-size: var(--text-body-sm); line-height: 1.35; }
-.ck-shipbar__in { display: flex; align-items: center; gap: 12px; }
-@property --share { syntax: '<number>'; inherits: true; initial-value: 0; }   /* registered → the wedge can animate */
-.ck-shipbar { transition: --share .5s cubic-bezier(.4,0,.2,1); }
-.ck-shipbar__icon { flex: none; position: relative; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
-  overflow: hidden; isolation: isolate; background: var(--white); color: var(--teal);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--teal) 22%, var(--white)); }
-.ck-shipbar__fill, .ck-shipbar__on { position: absolute; inset: 0; }
-.ck-shipbar__fill { background: conic-gradient(var(--teal) calc(var(--share) * 1turn), transparent 0); }
+.ck-shipbar__in { display: flex; align-items: center; gap: 10px; }
+.ck-shipbar__icon { flex: none; position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  isolation: isolate; background: var(--white); color: var(--teal);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--teal) 22%, var(--white)), 0 0 0 2px var(--white), 0 1px 4px rgb(26 23 27 / .12); }   /* white ring lifts the disc off the grey bar */
+.ck-shipbar__icon svg[data-icon] { grid-area: 1 / 1; width: 1rem; height: 1rem; }
 .ck-shipbar__icon > svg[data-icon] { position: relative; }
-/* the icon again in white, visible only inside the wedge */
-.ck-shipbar__on { display: grid; place-items: center; color: var(--white);
-  -webkit-mask: conic-gradient(#000 calc(var(--share) * 1turn), transparent 0); mask: conic-gradient(#000 calc(var(--share) * 1turn), transparent 0); }
-.ck-shipbar.is-reached .ck-shipbar__icon { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 22%, var(--white)); }
-.ck-shipbar.is-reached .ck-shipbar__fill { background: conic-gradient(var(--green) calc(var(--share) * 1turn), transparent 0); }
-/* opening the side cart: the wedge sweeps in from 0 once the panel has landed (re-runs on every open, as .is-open is re-added);
-   reached: the green sweep closes the disc, then the white check draws itself — the same ck-check stroke as the card's ✓ "Hinzugefügt" */
-.ck-drawer.is-open .ck-shipbar { animation: ck-wedge-in .8s cubic-bezier(.4,0,.2,1) .3s both; }
-@keyframes ck-wedge-in { from { --share: 0; } }
-.ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__on [data-icon="STA-01-haekchen"] path { stroke-dasharray: 22; stroke-dashoffset: 22;
-  animation: ck-check .38s 1.05s cubic-bezier(.65,0,.35,1) forwards; }
+/* progress: the bottom edge fills (2px teal over the 1px divider) */
+/* drawn full width and scaled from the left: transform-only, so the browser animates it on the compositor (no layout per frame) */
+.ck-shipbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--teal);
+  transform-origin: 0 50%; transform: scaleX(var(--share, 0)); will-change: transform;
+  transition: transform .6s cubic-bezier(.22,1,.36,1); }   /* quantity / voucher changes glide to the new value */
+.ck-shipbar.is-reached::after { display: none; }
+/* reached: the check badge on the disc's lower right corner (teal, white check, white ring like the disc) */
+.ck-shipbar__badge { position: absolute; right: -4px; bottom: -4px; z-index: 3; display: none; place-items: center; width: 15px; height: 15px;
+  border-radius: 50%; background: var(--teal); color: var(--white); box-shadow: 0 0 0 2px var(--white); }
+.ck-shipbar.is-reached .ck-shipbar__badge { display: grid; }
+.ck-shipbar .ck-shipbar__icon .ck-shipbar__badge svg { width: 10px; height: 10px; stroke-width: 2; }
+/* opening the side cart: the progress line grows in from 0 once the panel has landed (re-runs on every open, as .is-open is re-added);
+   reached: the badge pops onto the truck and its check draws itself — the ck-badge-in / ck-check motion of the card's ✓ "Hinzugefügt" */
+.ck-drawer.is-open .ck-shipbar::after { animation: ck-ship-in .9s cubic-bezier(.22,1,.36,1) .3s both; }   /* ease-out-quint: fast start, soft landing */
+@keyframes ck-ship-in { from { transform: scaleX(0); } }
+.ck-drawer:not(.is-open) .ck-shipbar::after { transform: scaleX(0); transition: none; }   /* closed: rests at 0, so the next open starts clean */
+.ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__badge { animation: ck-badge-in .34s .35s cubic-bezier(.34,1.56,.64,1) both; }
+.ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__badge path { stroke-dasharray: 22; stroke-dashoffset: 22;
+  animation: ck-check .38s .6s cubic-bezier(.65,0,.35,1) forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .ck-drawer.is-open .ck-shipbar { animation: none; }
-  .ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__on [data-icon="STA-01-haekchen"] path { animation: none; stroke-dashoffset: 0; } }
-/* the check's drawing fills less of its box than the truck → 22px and a 2px line on the solid disc (user: tick looked tiny) */
-.ck-shipbar .ck-shipbar__icon svg[data-icon="STA-01-haekchen"] { width: 1.375rem; height: 1.375rem; stroke-width: 2; }
-.ck-shipbar.is-reached .ck-shipbar__icon { color: var(--green); }
-.ck-shipbar__icon svg[data-icon] { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; }
-.ck-shipbar__icon [data-icon="STA-01-haekchen"], .ck-shipbar.is-reached .ck-shipbar__icon [data-icon="USP-03-lieferung"] { display: none; }
-.ck-shipbar.is-reached .ck-shipbar__icon [data-icon="STA-01-haekchen"] { display: block; }
-@media (prefers-reduced-motion: reduce) { .ck-shipbar { transition: none; } }
+  .ck-shipbar::after, .ck-drawer.is-open .ck-shipbar::after, .ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__badge { transition: none; animation: none; }
+  .ck-drawer.is-open .ck-shipbar.is-reached .ck-shipbar__badge path { animation: none; stroke-dashoffset: 0; } }
 .ck-shipbar__t { margin: 0; min-width: 0; }
 .ck-shipbar__t b { font-weight: 700; }
 .ck-shipbar__goal { flex: none; margin-left: auto; color: var(--text-muted); white-space: nowrap; }
 .ck-shipbar__goal:empty { display: none; }
-.ck-shipbar__l1, .ck-shipbar__l2 { display: block; }
-.ck-shipbar__l2 { margin-top: 1px; color: var(--text-muted); }
+/* one sentence: status · detail; the detail is one unit (never „· ab“ / „99 €“ on two lines) — it stays on the line or drops below whole */
+.ck-shipbar__l2 { color: var(--text-muted); white-space: nowrap; }
+.ck-shipbar__l2::before { content: " · "; }
+/* reached: the long status stays whole (no break inside „Deutschland & Österreich“) — the saving takes its own line */
+.ck-shipbar.is-reached .ck-shipbar__l2 { display: block; }
+.ck-shipbar.is-reached .ck-shipbar__l2::before { content: none; }
+/* the reached status stays on one line (user): the full countries where the bar is wide enough, „(DE + AT)“ in narrow bars —
+   the order summary card and the side cart on phones (container query on the bar's own width) */
+.ck-shipbar { container-type: inline-size; }
+.ck-shipbar.is-reached .ck-shipbar__l1 { display: block; white-space: nowrap; }   /* not reached: the sentence may wrap as usual */
+.ck-shipbar__short { display: none; }
+@container (max-width: 389px) { .ck-shipbar__full { display: none; } .ck-shipbar__short { display: inline; } }
 .ck-shipbar__goal b { font-weight: 700; }
+/* not reached: a next step in the free space — „Zubehör ansehen ›“ (kit small action link: 500, teal, underlined, small chevron) */
+.ck-shipbar__in { flex-wrap: wrap; }
+.ck-shipbar__t { flex: 1 1 0; }
+.ck-shipbar__more { flex: none; display: inline-flex; align-items: center; gap: 2px; margin-left: auto; font-size: var(--text-body-sm); font-weight: 500;
+  color: var(--teal); text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
+.ck-shipbar__more svg { width: 1rem; height: 1rem; }
+.ck-shipbar__more:hover { color: var(--teal-600); }
+.ck-shipbar__more[hidden] { display: none; }
+@media (max-width: 559px) { .ck-shipbar__more { flex-basis: calc(100% - 38px); margin: 2px 0 0 38px; } }   /* narrow panel: under the text, on its left edge (38 = disc + gap) */
+#ckXsell { scroll-margin-top: 112px; }   /* clear the sticky header when the link scrolls to it */
 .ck-drawer__close:active { background: var(--color-graphite-200); }
 /* kit: no focus ring on buttons, keyboard focus = the hover look; the panel itself takes focus on open, without a frame */
 .ck-drawer__close:focus-visible { outline: none; background: var(--color-graphite-100); }
@@ -735,32 +756,19 @@ html { scrollbar-gutter: stable; }
 .alert--compact .alert__icon { width: 1.875rem; height: 1.875rem; border-radius: var(--r-m); }
 .alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
 .alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
-/* free shipping = the kit compact alert, same anatomy as "Zum Warenkorb hinzugefügt!" and the Hinweis notes (1px status line,
-   r-l, 30px icon tile, 14px status text), in teal; its tint fills up from the left with the order value (--f = share of the goal,
-   set by cart.js) up to the finish line — user chose the "Füllband" and asked for consistent notices (2026-12-15).
-   Reached = completely filled = a plain kit alert. */
-.ck-shipalert { --zone: 4.5rem; flex: none; position: relative; isolation: isolate; overflow: hidden; background: var(--white); }   /* flex: none — clipped boxes would shrink in the drawer's scrolling column */
-.ck-shipalert::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc((100% - var(--zone)) * var(--f, 0)); z-index: -1;
-  background: var(--a-bg); transition: width .5s cubic-bezier(.4,0,.2,1); }
-.ck-shipalert.is-reached::before { width: 100%; }
-/* reached = the success alert's green, like "Zum Warenkorb hinzugefügt!" (user, 2026-12-15) */
-.ck-shipalert.is-reached { --a: var(--color-green); --a-title: color-mix(in srgb, var(--color-green) 72%, black); }
-.ck-shipalert__title b { font-weight: 700; }
-.ck-shipalert__where { white-space: nowrap; }   /* "(DE + AT)" never splits */
-/* the goal = a finish zone at the right end (user chose the "Ziellinie", 2026-12-15): full height, a dashed finish line on its left,
-   „ab 99 €“ bold in the status colour; the fill runs up to the line, so it never crosses the text. No box inside the box. */
-.ck-shipalert__goal { flex: none; align-self: stretch; display: grid; place-items: center; width: var(--zone); margin: -8px 0 -8px auto;
-  border-left: .0625rem dashed var(--a-line); font-size: .8125rem; font-weight: 700; color: var(--a-title); white-space: nowrap; }
-.ck-shipalert:has(.ck-shipalert__goal:not(:empty)) { padding-right: 0; }
-.ck-shipalert__goal:empty { display: none; }
-@media (prefers-reduced-motion: reduce) { .ck-shipalert::before { transition: none; } }
-.ck-summary .ck-shipalert { margin-top: var(--sp-4); }   /* in the Gesamtsumme band: 16px under "Versandkosten" (the lines sit 8px apart, so the notices start a new group) */
+/* free shipping in the order summary = the side cart's bar (.ck-shipbar, same markup and states — user: consistency, 2026-12-16), as a
+   white card in the Gesamtsumme band, 16px under "Versandkosten"; its progress line runs along the card's bottom edge, inside the frame */
+.ck-summary .ck-shipbar { margin-top: var(--sp-4); padding: 10px 12px; background: var(--white); border: 1px solid var(--graphite-200);
+  border-radius: var(--r-l); overflow: hidden; }
+.ck-summary .ck-shipbar::after { bottom: 0; }
 .ck-drawer__list { display: flex; flex-direction: column; }
 /* line: image | name → Menge → (Konfiguration ansehen) → (empty-engraving note) → price label + amount.
    Kit type scale only, as in the cart: name + price 16px bold, everything else 14px (12px read as fine print in the narrow panel);
    the Konfiguration box is the cart's own (light grey, 14px rows, 8px row padding). */
 .ck-mini { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: start; padding-block: var(--sp-4); }
 .ck-mini + .ck-mini { border-top: 1px solid var(--graphite-100); }
+/* short list (e.g. one product): the last card closes with the same divider; a scrolling list ends on the foot's line instead (no double line) */
+.ck-drawer__body.is-short .ck-mini:last-child { border-bottom: 1px solid var(--graphite-100); }
 /* every other line tinted, as the cart's entries (.ck-item:nth-of-type(even)); the rows run edge to edge
    (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
 .ck-mini { margin-inline: calc(-1 * var(--sp-5)) calc(var(--ck-sb, 0px) - var(--sp-5)); padding-inline: var(--sp-5) calc(var(--sp-5) - var(--ck-sb, 0px)); }

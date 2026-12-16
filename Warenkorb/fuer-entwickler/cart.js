@@ -202,27 +202,19 @@
   decorateZoom(document);
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
 
-  // Free shipping: every .ck-shipalert (order summary + drawer) is the kit compact alert; its tint fills with the
-  // order value (--f = share of the goal, up to the finish line) and is complete once free shipping is reached.
+  // Free shipping: every .ck-shipbar (the side cart's bar under the title + the order summary's card) shows the same state —
+  // one sentence "status · detail", the bottom edge fills with the order value (--share); reached: badge on the truck, the saving.
   function updateShip(total) {
     var reached = total >= FREE_SHIP;
-    $$('.ck-shipalert').forEach(function (ship) {
-      ship.classList.toggle('is-reached', reached);
-      ship.style.setProperty('--f', reached ? '1' : Math.max(0.06, total / FREE_SHIP).toFixed(4));
-      $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand <span class="ck-shipalert__where">(DE + AT)</span>';   // the countries also before the goal (user)
-      $('.ck-shipalert__goal', ship).textContent = reached ? '' : 'ab ' + FREE_SHIP + ' €';
-    });
-    var bar = $('#ckDrawer .ck-shipbar');            // side cart: the brand bar under the title, same state
-    if (bar) {
+    var share = reached ? 1 : Math.max(0.06, total / FREE_SHIP);
+    $$('.ck-shipbar').forEach(function (bar) {
       bar.classList.toggle('is-reached', reached);
-      var share = reached ? 1 : Math.max(0.06, total / FREE_SHIP);   // the icon's disc fills like a pie with the order value
       bar.style.setProperty('--share', share.toFixed(4));
-      // two lines in both states: the status, then the detail (the threshold, or the shipping saved — user)
       $('.ck-shipbar__t', bar).innerHTML = reached
-        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span>'
+        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b><span class="ck-shipbar__full"> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__short"> (DE + AT)</span></span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span>'
         : '<span class="ck-shipbar__l1">Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand</span><span class="ck-shipbar__l2">ab ' + FREE_SHIP + ' € · DE + AT</span>';
       $('.ck-shipbar__goal', bar).textContent = '';
-    }
+    });
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --
@@ -463,14 +455,14 @@
     });
     // applied code → the green ticket replaces toggle + panel; "Entfernen" restores the totals and returns to the field
     var applied = $('#ckVoucherApplied'), removeBtn = $('#ckVoucherRemove');
-    function showChip(code) {
+    function showChip(code, auto) {
       if (!applied) return;
       set('#ckVoucherChipCode', code);
       removeBtn.setAttribute('aria-label', 'Gutschein ' + code + ' entfernen');
       removeBtn.title = 'Gutschein ' + code + ' entfernen';  // mouse users: the corner ✕ says what it removes
       applied.hidden = false;
       wrap.classList.add('has-code');
-      removeBtn.focus({ preventScroll: true });              // toggle and field just disappeared → focus stays in the voucher block
+      if (!auto) removeBtn.focus({ preventScroll: true });   // toggle and field just disappeared → focus stays in the voucher block
     }
     if (removeBtn) removeBtn.addEventListener('click', function () {
       var code = voucher ? voucher.code : '';
@@ -486,6 +478,13 @@
       announce('Gutschein ' + code + ' entfernt.');
       (card || field).focus({ preventScroll: true });
     });
+    // vouchers the shop knows for this customer are applied automatically (user, 2026-12-16) — no tap needed; the green ticket
+    // shows from the start, the totals include it from the first render (recalc runs after bindVoucher), ✕ still removes it
+    if (cardApply) {
+      voucher = { code: cardApply.dataset.code, pct: parseFloat(cardApply.dataset.pct) || 0 };
+      $('#ckVoucherInput').value = voucher.code;
+      showChip(voucher.code, true);
+    }
   }
 
   // =========================================================================
@@ -990,6 +989,8 @@
     var free = $('#ckShipCost');
     set('#ckDrawerShipCost', free ? free.textContent : '0,00 €');
     set('#ckDrawerCount', $('#ckCount').textContent);        // "7 Artikel" — same count as the cart head
+    var more = $('.ck-shipbar__more', drawer), xs = $('#ckXsell');   // „Zubehör ansehen“: only while free shipping is open and there are suggestions
+    if (more) more.hidden = $('#ckShip').classList.contains('is-reached') || !xs || xs.hidden || !$('.ck-xcard', xs);
     $('.ck-drawer__body', drawer).scrollTop = 0;
     panel.scrollTop = 0;
     setTimeout(updateMore, 0);
@@ -1045,6 +1046,7 @@
     var b = $('.ck-drawer__body', drawer); if (!b) return;
     b.style.setProperty('--ck-sb', (b.offsetWidth - b.clientWidth) + 'px');   // scrollbar width → right inset stays 20px (CSS)
     b.classList.toggle('has-more', b.scrollTop + b.clientHeight < b.scrollHeight - 4);
+    b.classList.toggle('is-short', b.scrollHeight <= b.clientHeight + 2);   // list doesn't fill the panel → divider under the last card
     b.classList.toggle('is-scrolled', b.scrollTop > 2);   // top shadow under the head once the list has moved
   }
   var lastFocus = null, focusBack = true;
@@ -1100,6 +1102,14 @@
       disclose(panel, open, updateMore);                     // scroll cue re-checked once the list has resized
     });
     $('.ck-drawer__body', drawer).addEventListener('scroll', updateMore, { passive: true });
+    var more = $('.ck-shipbar__more', drawer);               // „Zubehör ansehen“: close the side cart, then go to the suggestions
+    if (more) more.addEventListener('click', function (e) {
+      e.preventDefault();
+      closeDrawer();
+      var xs = $('#ckXsell'); if (!xs) return;
+      var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(function () { xs.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }, 320);   // after the panel has left
+    });
     var headCart = $('#ckHeadCart');                         // header basket opens the same drawer
     if (headCart) headCart.setAttribute('aria-expanded', 'false');
     if (headCart) headCart.addEventListener('click', function (e) {
