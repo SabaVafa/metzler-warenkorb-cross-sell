@@ -212,6 +212,17 @@
       $('.ck-shipalert__title', ship).innerHTML = reached ? '<b>Gratis Versand</b> nach Deutschland &amp; Österreich' : 'Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand <span class="ck-shipalert__where">(DE + AT)</span>';   // the countries also before the goal (user)
       $('.ck-shipalert__goal', ship).textContent = reached ? '' : 'ab ' + FREE_SHIP + ' €';
     });
+    var bar = $('#ckDrawer .ck-shipbar');            // side cart: the brand bar under the title, same state
+    if (bar) {
+      bar.classList.toggle('is-reached', reached);
+      var share = reached ? 1 : Math.max(0.06, total / FREE_SHIP);   // the icon's disc fills like a pie with the order value
+      bar.style.setProperty('--share', share.toFixed(4));
+      // two lines in both states: the status, then the detail (the threshold, or the shipping saved — user)
+      $('.ck-shipbar__t', bar).innerHTML = reached
+        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span>'
+        : '<span class="ck-shipbar__l1">Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand</span><span class="ck-shipbar__l2">ab ' + FREE_SHIP + ' € · DE + AT</span>';
+      $('.ck-shipbar__goal', bar).textContent = '';
+    }
   }
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --
