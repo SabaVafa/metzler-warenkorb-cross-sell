@@ -438,7 +438,8 @@
   border-bottom: 1px solid var(--graphite-300); }
 
 .ck-voucher { margin-bottom: 0; }
-.ck-voucher:not(.has-code) { margin-top: -4px; }   /* optical: the line box's ~4px above the capitals → the visible gap above the title = the gap under the field */
+.ck-voucher:not(.has-code) { margin-top: -4px; }
+.ck-voucher:not(.has-code):not(.is-open) { margin-bottom: -4px; }   /* closed: the same optical −4px below → the title sits centred between the lines */   /* optical: the line box's ~4px above the capitals → the visible gap above the title = the gap under the field */
 /* full-width toggle: label left, chevron pushed to the right edge — padding reset so both sit on
    the same content edges as "Zur Kasse" and PayPal (browser default was 6px in) */
 .ck-voucher__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 0; border: 0; background: none; font-size: var(--text-body-sm); font-weight: 600; color: var(--teal); }
@@ -703,7 +704,13 @@ html { scrollbar-gutter: stable; }
 .ck-shipbar { container-type: inline-size; }
 .ck-shipbar.is-reached .ck-shipbar__l1 { display: block; white-space: nowrap; }   /* not reached: the sentence may wrap as usual */
 .ck-shipbar__short { display: none; }
-@container (max-width: 389px) { .ck-shipbar__full { display: none; } .ck-shipbar__short { display: inline; } }
+@container (max-width: 389px) {
+  .ck-shipbar__full { display: none; } .ck-shipbar__short { display: inline; }
+  /* narrow: status on line 1, the detail on line 2 (no „ · “) — a glued „ · ab 99 €“ otherwise pulled „Gratisversand“ down with it */
+  .ck-shipbar__l2 { display: block; } .ck-shipbar__l2::before { content: none; } }
+/* the same when „Zubehör ansehen“ takes the right side: status line + detail line next to the link */
+.ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2 { display: block; }
+.ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2::before { content: none; }
 .ck-shipbar__goal b { font-weight: 700; }
 /* not reached: a next step in the free space — „Zubehör ansehen ›“ (kit small action link: 500, teal, underlined, small chevron) */
 .ck-shipbar__in { flex-wrap: wrap; }
