@@ -971,7 +971,10 @@
     if (cfg) {                                       // configured: collapsed breakdown, like the cart line
       var c = cfg.cloneNode(true), id = 'ckMiniCfg-' + (++miniSeq);
       c.id = id; c.hidden = true;
-      extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + (nameEl ? nameEl.textContent.trim().replace(/"/g, '&quot;') : '') + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
+      var nm = nameEl ? nameEl.textContent.trim().replace(/\s+/g, ' ').replace(/"/g, '&quot;') : '';
+      var edit = $('.ck-edit', it)                   // „Ändern“ like on the cart line (configurable products only); label hides in narrow rows (CSS)
+        ? '<button type="button" class="ck-mini__edit" aria-label="Ändern: ' + nm + '">' + ICON_EDIT + '<span>Ändern</span></button>' : '';
+      extra += '<div class="ck-mini__cfgrow"><button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + nm + '">Konfiguration ansehen' + CHEVRON + '</button>' + edit + '</div>' + c.outerHTML;
     }
     var isAdded = !!miniAdded && it.dataset.sku === miniAdded;
     return '<div class="ck-mini' + (isAdded ? ' is-added' : '') + '"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
@@ -1108,6 +1111,11 @@
   if (drawer) {
     $$('[data-drawer-close]', drawer).forEach(function (el) { el.addEventListener('click', closeDrawer); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+    drawer.addEventListener('click', function (e) {          // „Ändern“ inside the drawer = the cart line's „Ändern“ (configurator)
+      var ed = e.target.closest && e.target.closest('.ck-mini__edit'); if (!ed) return;
+      var row = ed.closest('.ck-mini'), it = row && row.dataset.sku && $('#ckItems .ck-item[data-sku="' + row.dataset.sku + '"]');
+      var btn = it && $('.ck-edit', it); if (btn) btn.click();
+    });
     drawer.addEventListener('click', function (e) {          // "Konfiguration ansehen" inside the drawer
       var btn = e.target.closest && e.target.closest('.ck-mini__cfg-toggle'); if (!btn) return;
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;

@@ -4143,7 +4143,8 @@ html { scrollbar-gutter: stable; }
 .ck-mini .ck-engrave-note__icon { width: 26px; height: 26px; }
 .ck-mini .ck-engrave-note__icon svg { width: 16px; height: 16px; }
 .ck-mini .ck-engrave-note p { font-size: .8125rem; }
-.ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
+.ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }   /* max. 3 lines, then „…“ (user, 2026-12-17) */
 .ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
 /* just added (side cart opened after an add on the cart page; user chose design A, 2026-12-16): the card is the first entry and wears
    the success tint of the green notices, with a hairline above and below; at the very top of the card, on its own line over the
@@ -4164,6 +4165,16 @@ html { scrollbar-gutter: stable; }
 .ck-mini__cfg-toggle:hover { color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; }
 .ck-mini__cfg-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 .ck-mini .ck-cfg { align-self: stretch; padding: 0 var(--sp-3); }
+/* „Ändern“ on the Konfiguration row (user, 2026-12-17): configurable products only, the cart's „Ändern“ look (kit NAV-25, teal 500),
+   flush right with the prices; where the row can't hold toggle + label, the label drops and the icon stays (named by aria-label) */
+.ck-mini__cfgrow { container-type: inline-size; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.ck-mini__edit { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none;
+  font-size: var(--text-body-sm); font-weight: 500; line-height: 1.3; color: var(--teal); white-space: nowrap; cursor: pointer; transition: color .15s; }
+.ck-mini__edit svg { flex: none; width: 18px; height: 18px; }
+.ck-mini__edit:hover { color: var(--teal-600); }
+.ck-mini__edit:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ck-mini__edit:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
+@container (max-width: 16.25rem) { .ck-mini__edit span { display: none; } }   /* toggle + 16px + label = 258px */
 .ck-mini .ck-cfg__row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; }
 .ck-mini__price { align-self: stretch; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-top: 4px; }
 .ck-mini__price > span:first-child { font-size: var(--text-body-sm); color: var(--text-muted); }
@@ -4522,6 +4533,8 @@ button.ck-ticket:focus-visible { outline: none; --tb: var(--teal); }   /* kit: k
   .ck-continue:not(.ck-continue--aside), .ck-mini__cfg-toggle { position: relative; }
   .ck-continue::after { content: ""; position: absolute; inset: -4px 0; }
   .ck-mini__cfg-toggle::after { content: ""; position: absolute; inset: -8px 0; }
+  .ck-mini__edit { position: relative; }
+  .ck-mini__edit::after { content: ""; position: absolute; inset: -9px -13px; }   /* 18px icon → 44px tap area */
 }
 
 /* ---- Drawer: voucher row above the Gesamtsumme (the total already includes it) — same look as the summary row */
@@ -6499,7 +6512,10 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
     if (cfg) {                                       // configured: collapsed breakdown, like the cart line
       var c = cfg.cloneNode(true), id = 'ckMiniCfg-' + (++miniSeq);
       c.id = id; c.hidden = true;
-      extra += '<button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + (nameEl ? nameEl.textContent.trim().replace(/"/g, '&quot;') : '') + '">Konfiguration ansehen' + CHEVRON + '</button>' + c.outerHTML;
+      var nm = nameEl ? nameEl.textContent.trim().replace(/\s+/g, ' ').replace(/"/g, '&quot;') : '';
+      var edit = $('.ck-edit', it)                   // „Ändern“ like on the cart line (configurable products only); label hides in narrow rows (CSS)
+        ? '<button type="button" class="ck-mini__edit" aria-label="Ändern: ' + nm + '">' + ICON_EDIT + '<span>Ändern</span></button>' : '';
+      extra += '<div class="ck-mini__cfgrow"><button type="button" class="ck-mini__cfg-toggle" aria-expanded="false" aria-controls="' + id + '" aria-label="Konfiguration ansehen: ' + nm + '">Konfiguration ansehen' + CHEVRON + '</button>' + edit + '</div>' + c.outerHTML;
     }
     var isAdded = !!miniAdded && it.dataset.sku === miniAdded;
     return '<div class="ck-mini' + (isAdded ? ' is-added' : '') + '"' + (it.dataset.sku ? ' data-sku="' + it.dataset.sku + '"' : '') + '>' +
@@ -6636,6 +6652,11 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
   if (drawer) {
     $$('[data-drawer-close]', drawer).forEach(function (el) { el.addEventListener('click', closeDrawer); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+    drawer.addEventListener('click', function (e) {          // „Ändern“ inside the drawer = the cart line's „Ändern“ (configurator)
+      var ed = e.target.closest && e.target.closest('.ck-mini__edit'); if (!ed) return;
+      var row = ed.closest('.ck-mini'), it = row && row.dataset.sku && $('#ckItems .ck-item[data-sku="' + row.dataset.sku + '"]');
+      var btn = it && $('.ck-edit', it); if (btn) btn.click();
+    });
     drawer.addEventListener('click', function (e) {          // "Konfiguration ansehen" inside the drawer
       var btn = e.target.closest && e.target.closest('.ck-mini__cfg-toggle'); if (!btn) return;
       var panel = document.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
