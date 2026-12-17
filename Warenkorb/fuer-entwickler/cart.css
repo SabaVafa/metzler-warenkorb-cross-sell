@@ -714,6 +714,13 @@ html { scrollbar-gutter: stable; }
 /* the same when „Zubehör ansehen“ takes the right side: status line + detail line next to the link */
 .ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2 { display: block; }
 .ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2::before { content: none; }
+/* phones, narrow bars, reached (user chose this, 2026-12-17): one line — „Gratis Versand (DE + AT)“ left, the saved shipping as a struck
+   „4,95 €“ right (read „statt 4,95 €“) instead of a second „Sie sparen“ line; cart.js sets .is-one-line only where both fit */
+.ck-shipbar__was { display: none; flex: none; margin-left: auto; padding-left: var(--sp-3); color: var(--text-muted); white-space: nowrap; }
+.ck-shipbar.is-one-line .ck-shipbar__t { display: flex; align-items: baseline; }
+.ck-shipbar.is-one-line .ck-shipbar__l1 { flex: none; }
+.ck-shipbar.is-one-line .ck-shipbar__l2 { display: none; }
+.ck-shipbar.is-one-line .ck-shipbar__was { display: inline; }
 .ck-shipbar__goal b { font-weight: 700; }
 /* not reached: a next step in the free space — „Zubehör ansehen ›“ (kit small action link: 500, teal, underlined, small chevron) */
 .ck-shipbar__in { flex-wrap: wrap; }

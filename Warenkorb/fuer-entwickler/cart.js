@@ -211,11 +211,26 @@
       bar.classList.toggle('is-reached', reached);
       bar.style.setProperty('--share', share.toFixed(4));
       $('.ck-shipbar__t', bar).innerHTML = reached
-        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b><span class="ck-shipbar__full"> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__short"> (DE + AT)</span></span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span>'
+        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b><span class="ck-shipbar__full"> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__short"> (DE + AT)</span></span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span><span class="ck-shipbar__was"><span class="ck-sr">statt </span><s>' + euro(SHIP_COST) + '</s></span>'
         : '<span class="ck-shipbar__l1">Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand</span><span class="ck-shipbar__l2">ab ' + FREE_SHIP + ' € · DE + AT</span>';
       $('.ck-shipbar__goal', bar).textContent = '';
+      fitShip(bar);
     });
   }
+  // phones, narrow bars („(DE + AT)“), reached: one line with the struck shipping price when status and price fit side by side
+  var shipPhone = window.matchMedia('(max-width: 47.99rem)');
+  function fitShip(bar) {
+    var t = $('.ck-shipbar__t', bar), s = $('.ck-shipbar__short', bar);
+    bar.classList.remove('is-one-line');
+    if (!shipPhone.matches || !t || !s || !bar.classList.contains('is-reached') || !t.clientWidth || getComputedStyle(s).display === 'none') return;
+    bar.classList.add('is-one-line');
+    if (t.scrollWidth > t.clientWidth + 0.5) bar.classList.remove('is-one-line');
+  }
+  if (window.ResizeObserver) {   // re-check when a bar changes width (rotation, drawer opened) and once the web font is in
+    var shipRO = new ResizeObserver(function (es) { es.forEach(function (e) { fitShip(e.target); }); });
+    $$('.ck-shipbar').forEach(function (b) { shipRO.observe(b); });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$('.ck-shipbar').forEach(fitShip); });
 
   // ---- Quantity + remove (per item, so dynamically added items work too) --
   function wireItem(it) {
