@@ -561,8 +561,15 @@
 .ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
   background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
 .ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
-/* receipt order (user, 2026-12-17): the total + what it includes under a hairline, after the shipping rows */
-.ck-total__sum { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }
+/* receipt order (user, 2026-12-17): the total + what it includes under a hairline, after the shipping rows.
+   One rhythm, measured on the text ink (user: audit the gaps and paddings): 16px between the groups (band edge ↔ card,
+   Versandkosten ↔ hairline ↔ Gesamtsumme, Sie sparen ↔ band edge), 12px inside a group (card ↔ Versandkosten,
+   Gesamtsumme ↔ inkl. USt. ↔ Sie sparen). The values make up for each font's line leading. */
+.ck-total__sum { margin-top: 14px; padding-top: 7px; border-top: 1px solid var(--graphite-300); }
+.ck-summary .ck-total { padding-bottom: 12px; }
+.ck-total > .ck-total__lines { margin-top: 7px; }
+.ck-total__sum .ck-total__lines { margin-top: 2.5px; gap: 2.5px; }
+.ck-summary .ck-shipbar__t { position: relative; top: -1px; }   /* the card's text sat 1.7px low (15 / 13.3px); the icon stays centred */
 /* total line as the kit cart page (.nx-csum__row--total): label and amount both 20px / 700 — proportional to the 18px title
    and the 14px lines below; fits the 20rem summary column on every width */
 .ck-total__label { font-size: 1.25rem; font-weight: 700; color: var(--schwarz); }
@@ -823,8 +830,8 @@ html { scrollbar-gutter: stable; }
 .ck-mini__meta { margin-top: var(--sp-2); }   /* 4 + 8 = 12px under the image row (= the image–name gap) */
 .ck-mini__cfg-toggle { justify-self: start; }
 /* side cart: the engraving note at 13px (user, 2026-12-17) — the alert scales with it: 26px icon tile (16px icon), 8px gap,
-   6px 12px 6px 6px padding (cart page: 30 / 18 / 10 / 8px 14px 8px 8px at 14px) */
-.ck-mini .ck-engrave-note { gap: 8px; padding: 6px 12px 6px 6px; }
+   8px 12px 9px 6px padding (cart page: 30 / 18 / 10 / 8px 14px 8px 8px at 14px) */
+.ck-mini .ck-engrave-note { gap: 8px; padding: 8px 12px 9px 6px; }   /* text ink 11.5px from the border above and below (user: even top/bottom) */
 .ck-mini .ck-engrave-note__icon { width: 26px; height: 26px; }
 .ck-mini .ck-engrave-note__icon svg { width: 16px; height: 16px; }
 .ck-mini .ck-engrave-note p { font-size: .8125rem; }
