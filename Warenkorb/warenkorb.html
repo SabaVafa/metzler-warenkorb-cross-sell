@@ -3361,9 +3361,10 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-crumbs svg { width: 6px; height: 10px; color: var(--graphite-500); }
 .ck-crumbs .is-current { color: var(--schwarz); font-weight: 500; }
 
-/* Page head — with a hairline divider under it for structure */
+/* Page head — no divider under it (user, 2026-12-17); content starts 32px under the title (kit: 2rem, phones 1.25rem) */
 .ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
-  margin-block: 0 var(--sp-8); padding-bottom: var(--sp-6); border-bottom: 1px solid var(--graphite-300); }
+  margin-block: 0 var(--sp-8); }
+@media (max-width: 47.99rem) { .ck-head { margin-bottom: var(--sp-5); } }
 .ck-head__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); }
 .ck-head__title h1 { font-size: var(--text-h1); font-weight: 700; letter-spacing: -0.025em; color: var(--schwarz); }
 /* "Weiter einkaufen" = a plain text link, tuned: 16px bold teal, centred on the H1 (its text centre = the title's cap centre;
@@ -3740,7 +3741,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
    + 12px + link (37px) + 12px, so the link is always visible. Below 900px (one column, summary not sticky) it stays in the head. */
 .ck-continue--aside { display: none; }
 @media (min-width: 900px) {
-  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 61px; --ck-cont-gap-stuck: 12px; }
+  .ck-aside { position: sticky; top: calc(81px + 12px + 37px + 12px); --ck-cont-gap: 36px; --ck-cont-gap-stuck: 12px; }
   .ck-head .ck-continue { visibility: hidden; }   /* keeps the head row's height; the aside copy takes its place */
   .ck-continue--aside { display: inline-block; position: absolute; right: 0; bottom: calc(100% + var(--ck-cont-gap));
     transform: translateY(var(--ck-cont-shift, 0px)); transition: transform .15s ease-out; }   /* smooths wheel jumps */
@@ -3875,6 +3876,8 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
   background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
 .ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+/* receipt order (user, 2026-12-17): the total + what it includes under a hairline, after the shipping rows */
+.ck-total__sum { margin-top: var(--sp-3); padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }
 /* total line as the kit cart page (.nx-csum__row--total): label and amount both 20px / 700 — proportional to the 18px title
    and the 14px lines below; fits the 20rem summary column on every width */
 .ck-total__label { font-size: 1.25rem; font-weight: 700; color: var(--schwarz); }
@@ -4059,6 +4062,25 @@ html { scrollbar-gutter: stable; }
 .ck-drawer__body::after { bottom: 0; margin-top: calc(-0.75rem - var(--sp-3));
   background: linear-gradient(to top, rgb(26 23 27 / .07), rgb(26 23 27 / .025) 45%, rgb(26 23 27 / 0)); }
 .ck-drawer__body.is-scrolled::before, .ck-drawer__body.has-more::after { opacity: 1; }
+/* scrollbar (user, 2026-12-17: „professional and unique“): no system arrows or grey slab — a 4px graphite pill on a 1px rail,
+   10px clear of the head and the price section; it darkens while the pointer is over the list and turns into a 6px teal grip
+   when hovered or dragged. 12px gutter → cart.js reads it into --ck-sb, prices stay 20px from the panel edge. Mouse only:
+   touch screens keep their own overlay bar. Firefox: the standard thin bar in the same colours. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar { width: 12px; }
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-corner { background: transparent; }
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-track { margin-block: 10px;
+    background: linear-gradient(90deg, transparent 5.5px, var(--graphite-300) 5.5px 6.5px, transparent 6.5px); }
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-thumb { min-height: 48px; border: 4px solid transparent; border-radius: 999px;
+    background-clip: padding-box; background-color: var(--graphite-500); }
+  :is(.ck-drawer__body, .ck-drawer__panel):hover::-webkit-scrollbar-thumb { background-color: var(--graphite-600); }
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-thumb:hover,
+  :is(.ck-drawer__body, .ck-drawer__panel)::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: var(--teal); }
+  @supports not selector(::-webkit-scrollbar) {
+    .ck-drawer__body, .ck-drawer__panel { scrollbar-width: thin; scrollbar-color: var(--graphite-500) transparent; }
+  }
+}
 @media (prefers-reduced-motion: reduce) { .ck-drawer__body::before, .ck-drawer__body::after { transition: none; } }
 /* DS Alerts (components/alerts, v1.43): tinted card mixed from the status token, icon in a tinted box,
    coloured title, message in Graphite 800. Mini Cart uses the success alert, compact + flat, no ×. */
@@ -4080,8 +4102,8 @@ html { scrollbar-gutter: stable; }
 .alert--compact .alert__icon svg { width: 1.125rem; height: 1.125rem; }
 .alert--compact .alert__title { font-size: var(--text-body-sm); font-weight: 400; }   /* kit v2.39: 14px (15px is outside the kit scale) */
 /* free shipping in the order summary = the side cart's bar (.ck-shipbar, same markup and states — user: consistency, 2026-12-16), as a
-   white card in the Gesamtsumme band, 16px under "Versandkosten"; its progress line runs along the card's bottom edge, inside the frame */
-.ck-summary .ck-shipbar { margin-top: var(--sp-4); padding: 10px 12px; background: var(--white);
+   white card at the top of the Gesamtsumme band, its "Versandkosten" row right under it; its progress line runs along the card's bottom edge, inside the frame */
+.ck-summary .ck-shipbar { margin-top: 0; padding: 10px 12px; background: var(--white);   /* first in the band (receipt order) */
   border: .0625rem solid color-mix(in srgb, var(--teal) 28%, var(--white));   /* light teal = the kit notices' status line (user) */
   border-radius: var(--r-l); overflow: hidden; }
 .ck-summary .ck-shipbar::after { bottom: 0; }
@@ -4108,7 +4130,12 @@ html { scrollbar-gutter: stable; }
 .ck-mini__main > :not(.ck-mini__name) { grid-column: 1 / -1; min-width: 0; }
 .ck-mini__meta { margin-top: var(--sp-2); }   /* 4 + 8 = 12px under the image row (= the image–name gap) */
 .ck-mini__cfg-toggle { justify-self: start; }
-.ck-mini .ck-engrave-note p { font-size: var(--text-body-sm); }
+/* side cart: the engraving note at 13px (user, 2026-12-17) — the alert scales with it: 26px icon tile (16px icon), 8px gap,
+   6px 12px 6px 6px padding (cart page: 30 / 18 / 10 / 8px 14px 8px 8px at 14px) */
+.ck-mini .ck-engrave-note { gap: 8px; padding: 6px 12px 6px 6px; }
+.ck-mini .ck-engrave-note__icon { width: 26px; height: 26px; }
+.ck-mini .ck-engrave-note__icon svg { width: 16px; height: 16px; }
+.ck-mini .ck-engrave-note p { font-size: .8125rem; }
 .ck-mini__name { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); line-height: 1.3; letter-spacing: -0.01em; }
 .ck-mini__meta { font-size: var(--text-body-sm); color: var(--text-muted); }
 /* just added (side cart opened after an add on the cart page; user chose design A, 2026-12-16): the card is the first entry and wears
@@ -4154,7 +4181,8 @@ html { scrollbar-gutter: stable; }
   .ck-drawer__legal { font-size: var(--text-caption); }
 }
 .ck-drawer__totals { display: flex; flex-direction: column; gap: 4px; }
-.ck-drawer__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
+.ck-drawer__sub { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4);
+  margin-top: 4px; padding-top: var(--sp-3); border-top: 1px solid var(--graphite-300); }   /* receipt order: Versandkosten above, total under a hairline */
 .ck-drawer__sub > span:first-child { font-size: var(--text-body); font-weight: 700; color: var(--schwarz); }
 .ck-drawer__sub > span:last-child { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .ck-drawer__line { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -4974,18 +5002,23 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
             </div>
 
             <div class="ck-total">
-              <div class="ck-total__main">
-                <span class="ck-total__label">Gesamtsumme</span>
-                <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
-              </div>
+              <!-- receipt order: shipping first (free-shipping card + its „Versandkosten“ row together), then the total under a hairline,
+                   what it includes, and „Zur Kasse“ right below — nothing that changes the price comes after the total -->
+              <div class="ck-shipbar"><div class="ck-shipbar__in"><span class="ck-shipbar__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg><span class="ck-shipbar__badge"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><p class="ck-shipbar__t"></p><span class="ck-shipbar__goal"></span></div></div>
               <div class="ck-total__lines">
-                <!-- savings first under the total, short and bold (kit .nx-csum__row--save); the reason is read out only — filled / hidden by recalc() -->
-                <div class="ck-total__line ck-total__line--save" id="ckSave"><span>Sie sparen<span class="ck-sr"> <span id="ckSaveSub">gegenüber dem regulären Preis</span></span></span><span id="ckSaveAmt">20,00 €</span></div>
-                <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
                 <div class="ck-total__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span class="ck-sum__free" id="ckShipCost">0,00 €</span></div>
               </div>
-              <!-- free-shipping progress right under "Versandkosten": explains its 0,00 € / what is missing (same component as in the drawer) -->
-              <div class="ck-shipbar"><div class="ck-shipbar__in"><span class="ck-shipbar__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="USP-03-lieferung" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(1.97 3.99) scale(0.7042)" stroke-width="2.13"><path d="M4 18.56H2.17A1.42 1.42 0 0 1 .75 17.15V2.16A1.41 1.41 0 0 1 2.17.75h13.31a1.41 1.41 0 0 1 1.41 1.41v2.55h3.38c.38 0 .74.15 1 .41l6.04 6.04c.27.27.42.63.42 1v4.97a1.41 1.41 0 0 1-1.42 1.41h-1.2"/><path d="M16.89 4.71v8.02M10.89 18.56h7.33M20.1 10.4c.7.75 1.85 1.72 3.5 2.25 1.45.46 2.8.4 3.6.25"/><circle cx="7.44" cy="18.56" r="3.45"/><circle cx="21.67" cy="18.56" r="3.45"/></g></svg><span class="ck-shipbar__badge"><svg aria-hidden="true" data-icon="STA-01-haekchen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span><p class="ck-shipbar__t"></p><span class="ck-shipbar__goal"></span></div></div>
+              <div class="ck-total__sum">
+                <div class="ck-total__main">
+                  <span class="ck-total__label">Gesamtsumme</span>
+                  <span class="ck-total__amount" id="ckTotal">1.426,00 €</span>
+                </div>
+                <div class="ck-total__lines">
+                  <div class="ck-total__line"><span>inkl. 19% USt.</span><span id="ckVat">227,68 €</span></div>
+                  <!-- savings last: already included in the total, short and bold (kit .nx-csum__row--save); the reason is read out only — filled / hidden by recalc() -->
+                  <div class="ck-total__line ck-total__line--save" id="ckSave"><span>Sie sparen<span class="ck-sr"> <span id="ckSaveSub">gegenüber dem regulären Preis</span></span></span><span id="ckSaveAmt">20,00 €</span></div>
+                </div>
+              </div>
             </div>
 
             <a href="#" class="btn btn--primary btn--lg ck-checkout" data-ck-checkout>
@@ -5215,9 +5248,9 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
     <div class="ck-drawer__foot">
       <div class="ck-drawer__totals">
         <div class="ck-drawer__line ck-drawer__voucher" hidden><span id="ckDrawerVoucherLabel">Gutschein</span><span id="ckDrawerVoucher">−0,00 €</span></div>
+        <div class="ck-drawer__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span id="ckDrawerShipCost">0,00 €</span></div>
         <div class="ck-drawer__sub"><span>Gesamtsumme</span><span id="ckDrawerSub">0,00 €</span></div>
         <div class="ck-drawer__line"><span>inkl. 19% USt.</span><span id="ckDrawerVat">0,00 €</span></div>
-        <div class="ck-drawer__line"><span class="ck-ship-label"><a class="ck-ship-link" href="https://edelstahl-tuerklingel.de/Zahlung-und-Versand" target="_blank" rel="noopener">Versandkosten<span class="ck-sr"> (öffnet in neuem Tab)</span></a><span class="ck-ship-carrier"><span aria-hidden="true"> · </span><span class="ck-sr">, Versand mit </span>DHL Paket</span></span><span id="ckDrawerShipCost">0,00 €</span></div>
       </div>
       <div class="ck-drawer__actions">
         <a href="#" class="btn btn--primary btn--lg" style="justify-content:center" data-ck-checkout>Zur Kasse</a>
