@@ -463,11 +463,11 @@
 .ck-voucher__row input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-m); font-size: var(--text-body); color: var(--schwarz); background: var(--white); outline: none; transition: border-color .15s; }
 .ck-voucher__apply { box-sizing: border-box; flex: none; }
 .ck-voucher__row input:focus { border-color: var(--teal); }
-/* „Einlösen“ inside the code field (user, 2026-12-16): one 44px control — the button sits 4px inside the field's right edge,
-   36px high, with the kit button radius (4px, like the field and the other cart buttons); the field's text stops before it */
+/* „Einlösen“ inside the code field (user, 2026-12-16): one 44px control — the button sits 6px inside the field on top, bottom
+   and right (even frame), 32px high, with the kit button radius (4px, like the field and the other cart buttons); the field's text stops before it */
 .ck-voucher__row { position: relative; display: block; }
 .ck-voucher__row input { padding-right: 7rem; }
-.ck-voucher__apply { position: absolute; top: 4px; right: 4px; height: 36px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-m);
+.ck-voucher__apply { position: absolute; top: 6px; right: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: var(--r-m);
   background-color: var(--schwarz); color: var(--white); font-weight: 700; font-size: var(--text-body-sm); box-shadow: none; }
 .ck-voucher__msg { font-size: var(--text-caption); margin-top: var(--sp-2); }
 .ck-voucher__msg:empty { display: none; }                 /* status region stays in the DOM, invisible until filled */
