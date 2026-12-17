@@ -120,8 +120,7 @@
     if (zoomDlg) return zoomDlg;
     zoomDlg = document.createElement('dialog');
     zoomDlg.className = 'ck-zoom';
-    zoomDlg.setAttribute('aria-labelledby', 'ckZoomT');
-    zoomDlg.innerHTML = '<div class="ck-zoom__hd"><p class="ck-zoom__t" id="ckZoomT"></p><button type="button" class="ck-zoom__x" aria-label="Schließen">' + ZOOM_X + '</button></div>' +
+    zoomDlg.innerHTML = '<button type="button" class="ck-zoom__x" aria-label="Schließen">' + ZOOM_X + '</button>' +   // no title bar (user): picture + close only
       '<div class="ck-zoom__bd"><img class="ck-zoom__img" alt=""></div>';
     document.body.appendChild(zoomDlg);
     zoomDlg.addEventListener('click', function (e) { if (e.target === zoomDlg || e.target.closest('.ck-zoom__x')) zoomDlg.close(); });
@@ -152,7 +151,7 @@
     var item = m.closest('.ck-item'), name = item && $('.ck-item__name', item);
     big.src = img.currentSrc || img.src;
     big.alt = img.alt;
-    $('.ck-zoom__t', d).textContent = (name ? name.textContent : img.alt).replace(/\s+/g, ' ').trim();
+    d.setAttribute('aria-label', (name ? name.textContent : img.alt).replace(/\s+/g, ' ').trim());   // the product name, read out only
     d.onclose = function () { if (from && from.isConnected) from.focus(); };
     d.showModal();
     d.focus();

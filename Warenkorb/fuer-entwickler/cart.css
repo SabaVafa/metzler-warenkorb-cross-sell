@@ -539,14 +539,14 @@
   background: var(--white); box-shadow: 0 1.5rem 4rem rgba(0,0,0,.25); }
 .ck-zoom::backdrop { background: rgba(26,23,27,.5); }
 .ck-zoom:focus { outline: none; }
-.ck-zoom__hd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: 0.75rem 0.75rem 0.75rem 1.5rem; border-bottom: 1px solid var(--graphite-100); }
-.ck-zoom__t { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: var(--schwarz); }
-.ck-zoom__x { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--schwarz); cursor: pointer; }
+/* no title bar (user, 2026-12-17): the close button sits in the dialog's top-right corner, over the picture's white margin */
+.ck-zoom__x { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 1; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: var(--r-m); background: none; color: var(--schwarz); cursor: pointer; }
+.ck-zoom__x { background: rgb(255 255 255 / .85); }
 .ck-zoom__x:hover, .ck-zoom__x:focus-visible { outline: none; background: var(--graphite-100); }
 .ck-zoom__x svg { width: 1.5rem; height: 1.5rem; }
 .ck-zoom__bd { display: grid; place-items: center; padding: 1.5rem; }
-.ck-zoom__img { display: block; max-width: 100%; max-height: calc(100vh - 10rem); object-fit: contain; }
-@media (max-width: 560px) { .ck-zoom__hd { padding-left: 1.25rem; } .ck-zoom__bd { padding: 1.25rem; } }
+.ck-zoom__img { display: block; max-width: 100%; max-height: calc(100vh - 6rem); object-fit: contain; }
+@media (max-width: 560px) { .ck-zoom__bd { padding: 1.25rem; } .ck-zoom__x { top: 0.5rem; right: 0.5rem; } }
 
 /* Savings: one short line right under „Gesamtsumme“ (kit CartPage .nx-csum__row--save; user: „not a card“, then „too much text …
    not noticeable at the first glance“) — „Sie sparen“ and the amount in bold green at 16 px, a step above the 14 px price lines */
@@ -1240,4 +1240,4 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
 /* toasts (top right) and the image viewer (dvh = the screen actually visible, without the browser bars) */
 .ck-toasts { margin-top: env(safe-area-inset-top, 0px); margin-right: env(safe-area-inset-right, 0px); }
 .ck-zoom { max-height: calc(100dvh - 2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
-.ck-zoom__img { max-height: calc(100dvh - 10rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.ck-zoom__img { max-height: calc(100dvh - 6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
