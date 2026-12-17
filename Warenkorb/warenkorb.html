@@ -3489,11 +3489,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
   --a-line: color-mix(in srgb, var(--a) 28%, #fff);   /* stroke = live shop .alert: .0625rem solid var(--a-line) */
   display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
   padding: 8px 14px 8px 8px; border: .0625rem solid var(--a-line); border-radius: var(--r-l);   /* = .alert--compact */
-  background: color-mix(in srgb, var(--a) 7%, #fff); }
+  background: color-mix(in srgb, var(--a) 4%, #fff); }   /* lighter tint (user, 2026-12-17: text reads better — 6.33:1, was 7 % / 6.08:1) */
 .ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
-  background: color-mix(in srgb, var(--a) 14%, #fff); color: var(--a); }
+  background: color-mix(in srgb, var(--a) 10%, #fff); color: var(--a); }   /* tile one step darker than the note (was 14 %) */
 .ck-engrave-note__icon svg { width: 18px; height: 18px; }
-.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--a-text); }
+.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--schwarz); }   /* message black, link blue (user) */
 .ck-engrave-note a { font-weight: 600; color: var(--a-text); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
 .ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 
