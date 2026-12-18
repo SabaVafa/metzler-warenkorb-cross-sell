@@ -104,19 +104,15 @@
     set('#ckHeadBadge', String(units));
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-label', 'Warenkorb, ' + label);
 
-    // set foot: bought one by one · set saving · set price
+    // set foot (as live): Set-Vorteil · Gesamtpreis Set (n Artikel); incomplete set: no saving, „Summe“
     $$('#ckItems .ck-set').forEach(function (s) {
       var reg = 0, now = 0;
       $$('.ck-item', s).forEach(function (it) { var l = lineOf(it); reg += l.was; now += l.line; });
-      set_(s, '[data-set-regular]', euro(reg));
       set_(s, '[data-set-save]', '−' + euro(reg - now));
       set_(s, '[data-set-total]', euro(now));
       var save = $('[data-set-save]', s); if (save) save.parentElement.hidden = reg - now < 0.005;
-      var broken = s.classList.contains('is-broken'), regRow = $('[data-set-regular]', s);
-      if (regRow) regRow.parentElement.hidden = broken;                       // incomplete: no set comparison, the plain sum
-      set_(s, '[data-set-label]', broken ? 'Summe:' : 'Set-Preis:');
-      var swas = $('[data-set-was]', s);
-      if (swas) { swas.innerHTML = '<span class="ck-sr">statt </span>' + euro(reg); swas.style.display = reg - now > 0.004 ? '' : 'none'; }
+      set_(s, '[data-set-label]', s.classList.contains('is-broken') ? 'Summe' : 'Gesamtpreis Set');
+      set_(s, '[data-set-count]', '(' + $$('.ck-item', s).length + ' Artikel)');
     });
 
     // free-shipping bar
@@ -179,7 +175,7 @@
     $$('.ck-item__media', scope).forEach(function (m) {
       var img = $('img', m), item = m.closest('.ck-item');
       if (!img || m.hasAttribute('data-zoom')) return;
-      if (!item || !$('.ck-cfg', item) || item.closest('.ck-set')) return;   // set rows: small thumbnails, no magnifier; only customizable products (they carry a configuration): plain items and accessories need no closer look
+      if (!item || !$('.ck-cfg', item) || m.classList.contains('ck-set__media')) return;   // only customizable products (they carry a configuration), set products included; plain items, accessories and the set's collage need no closer look
       m.setAttribute('data-zoom', '');
       if (!m.parentElement.classList.contains('ck-item__pic')) {   // a line without the wrapper: add it with the button
         var pic = document.createElement('div');
