@@ -22,19 +22,41 @@
   // ---- Totals -------------------------------------------------------------
   // skipXsell=true updates totals/counts only (used when adding an accessory,
   // so the strip's leave/enter choreography can run instead of an instant swap).
+  // A line's total and its regular total. Set products (data-set-max): only the first n pieces get the set price (live: Wandleuchte ≤ 4).
+  function lineOf(it) {
+    var price = parseFloat(it.dataset.price);
+    var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
+    var qty   = parseInt(it.dataset.qty, 10) || 1;
+    var max   = parseInt(it.dataset.setMax, 10) || 0;
+    return { qty: qty, line: max && qty > max ? price * max + was * (qty - max) : price * qty, was: was * qty };
+  }
+
   function recalc(skipXsell) {
+    // sets (live: plugin metzler_sets): the set price holds only while every product of the set is in the cart — else regular prices
+    $$('#ckItems .ck-set').forEach(function (s) {
+      var members = $$('.ck-item', s), complete = members.length >= (parseInt(s.dataset.setSize, 10) || members.length);
+      members.forEach(function (it) {
+        it.dataset.price = complete ? it.dataset.setPrice : it.dataset.was;
+        var lb = $('.ck-item__sum-label', it);                     // incomplete: the label of an ordinary line again
+        if (lb) lb.textContent = complete ? 'Preis im Set:' : ($('.ck-cfg', it) ? 'Preis wie konfiguriert:' : 'Zwischensumme:');
+      });
+      var note = $('.ck-set__broken', s); if (note) note.hidden = complete || !members.length;
+      s.classList.toggle('is-broken', !complete);
+      s.hidden = !members.length && !$('.ck-undo', s);          // every product removed and confirmed → no empty set frame
+    });
     var items = $$('#ckItems .ck-item');
     var sub = 0, wasSub = 0, units = 0;
     items.forEach(function (it) {
       var price = parseFloat(it.dataset.price);
-      var was   = it.dataset.was ? parseFloat(it.dataset.was) : price;
-      var qty   = parseInt(it.dataset.qty, 10) || 1;
-      var line  = price * qty;
-      sub += line; wasSub += was * qty; units += qty;
+      var l = lineOf(it), qty = l.qty, line = l.line;
+      sub += line; wasSub += l.was; units += qty;
       var lineEl = $('[data-line]', it);
       if (lineEl) lineEl.textContent = euro(line);
       var wasEl = $('.ck-item__was', it);
-      if (wasEl) wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(was * qty);   // read as "378,00 € statt 418,00 €"
+      if (wasEl) {
+        wasEl.innerHTML = '<span class="ck-sr">statt </span>' + euro(l.was);   // read as "378,00 € statt 418,00 €"
+        wasEl.style.display = l.was > line + 0.004 ? '' : 'none';             // no strike price when nothing is saved (broken set)
+      }
       var unitEl = $('.ck-item__unit', it);
       var base = it.dataset.base ? parseFloat(it.dataset.base) : price;
       if (unitEl) unitEl.textContent = euro(base);       // Stückpreis = the product's own price (as live); paid extras are listed in
@@ -82,6 +104,19 @@
     set('#ckHeadBadge', String(units));
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-label', 'Warenkorb, ' + label);
 
+    // set foot: bought one by one · set saving · set price
+    $$('#ckItems .ck-set').forEach(function (s) {
+      var reg = 0, now = 0;
+      $$('.ck-item', s).forEach(function (it) { var l = lineOf(it); reg += l.was; now += l.line; });
+      set_(s, '[data-set-regular]', euro(reg));
+      set_(s, '[data-set-save]', '−' + euro(reg - now));
+      set_(s, '[data-set-total]', euro(now));
+      var save = $('[data-set-save]', s); if (save) save.parentElement.hidden = reg - now < 0.005;
+      var broken = s.classList.contains('is-broken'), regRow = $('[data-set-regular]', s), tot = $('[data-set-total]', s);
+      if (regRow) regRow.parentElement.hidden = broken;                       // incomplete: one row, the plain sum
+      if (tot) tot.previousElementSibling.textContent = broken ? 'Summe' : 'Set-Preis';
+    });
+
     // free-shipping bar
     updateShip(payable);
 
@@ -92,6 +127,7 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+  function set_(root, sel, txt) { var el = $(sel, root); if (el) el.textContent = txt; }
 
   // Empty cart: once no line (and no pending undo) is left, the empty state replaces the layout.
   function updateEmpty(items) {
@@ -134,7 +170,7 @@
     $$('.ck-item__media', scope).forEach(function (m) {
       var img = $('img', m), item = m.closest('.ck-item');
       if (!img || m.hasAttribute('data-zoom')) return;
-      if (!item || !$('.ck-cfg', item)) return;   // only customizable products (they carry a configuration): plain items and accessories need no closer look
+      if (!item || !$('.ck-cfg', item) || item.closest('.ck-set')) return;   // set rows: small thumbnails, no magnifier; only customizable products (they carry a configuration): plain items and accessories need no closer look
       m.setAttribute('data-zoom', '');
       if (!m.parentElement.classList.contains('ck-item__pic')) {   // a line without the wrapper: add it with the button
         var pic = document.createElement('div');
@@ -292,7 +328,8 @@
   // runs out (8 s, paused on hover/focus) or is closed.
   var UNDO_MS = 8000;
   function showUndo(it, hadFocus) {
-    var name = (($('.ck-item__name', it) || {}).textContent || 'Artikel').trim();
+    var name = ((it.classList.contains('ck-set') ? $('.ck-set__name', it) : $('.ck-item__name', it)) || {}).textContent;
+    name = (name || 'Artikel').trim();
     var note = document.createElement('div');
     note.className = 'ck-undo';
     note.innerHTML =
@@ -324,7 +361,7 @@
       it.classList.add('is-adding');               // same arrival flash as a new line
       recalc();
       announce(name + ' ist wieder im Warenkorb.');
-      var link = $('.ck-item__name a', it);
+      var link = $('.ck-set__name a', it) || $('.ck-item__name a', it);
       if (link) link.focus({ preventScroll: true });
     });
     if (hadFocus) $('.ck-undo__btn', note).focus({ preventScroll: true });   // the trash button is gone
@@ -379,6 +416,16 @@
   }
   function bindItems() {
     $$('#ckItems .ck-item').forEach(wireItem);
+    $$('#ckItems .ck-set').forEach(function (s) {        // „Set entfernen“: the whole set leaves at once, with the same undo notice
+      var rm = $('.ck-set__remove', s); if (!rm) return;
+      rm.addEventListener('click', function () {
+        var hadFocus = s.contains(document.activeElement);
+        s.style.height = s.offsetHeight + 'px';
+        void s.offsetHeight;
+        s.classList.add('is-removing');
+        setTimeout(function () { showUndo(s, hadFocus); }, 420);
+      });
+    });
   }
 
   // ---- Voucher ------------------------------------------------------------
