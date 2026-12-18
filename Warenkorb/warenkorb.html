@@ -3446,7 +3446,11 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-set__ref { margin: 0; padding: 8px 0; font-size: var(--text-body-sm); color: var(--graphite-700); }   /* Artikelnummer · Hersteller: first line of the breakdown */
 .ck-set__ref + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
 .ck-set__foot { padding: var(--sp-5) var(--sp-6) var(--sp-6); background: var(--paper-white); border-top: 1px solid var(--graphite-100); }
-.ck-set__rows { margin: 0 0 0 auto; display: grid; gap: 6px; max-width: 22rem; }
+.ck-set__rows { margin: 0; display: grid; gap: 6px; }
+/* same columns as the entries: image column + gap, then the rows run along the product text to the price edge (user: no floating block) */
+.ck-set__foot { --ck-img: clamp(6.25rem, 7vw + 0.5rem, 7.875rem); display: grid; grid-template-columns: var(--ck-img) minmax(0, 1fr); column-gap: var(--sp-5); }
+.ck-set__rows { grid-column: 2; }
+@media (min-width: 900px) and (max-width: 1023px) { .ck-set__foot { grid-template-columns: 80px minmax(0, 1fr); column-gap: var(--sp-4); } }
 .ck-set__row { display: flex; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--graphite-700); }
 .ck-set__row[hidden] { display: none; }
 .ck-set.is-broken .ck-set__badge { display: none; }   /* incomplete set: no set discount, so no badge */
@@ -3458,7 +3462,7 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 @media (max-width: 560px) {
   .ck-set__head { flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); }
   .ck-set__broken { margin-inline: var(--sp-4); }
-  .ck-set__foot { padding: var(--sp-4); }
+  .ck-set__foot { padding: var(--sp-4); display: block; }   /* phones: the entries' price rows run full width too */
 }
 
 /* Undo notice in place of a removed line: one quiet row (name · "Rückgängig"),
