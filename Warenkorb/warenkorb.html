@@ -3430,73 +3430,54 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-set .ck-set__media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: var(--r-m); background: var(--white); }
 .ck-set .ck-set__media img:first-child { grid-row: 1 / span 2; }
 .ck-item__main > .ck-set__inc, .ck-item__main > .ck-set__broken, .ck-item__main > .ck-set__foot { grid-column: 1 / -1; }
-/* foot (live order): the saving with the sale badge, then the set total — labels left, amounts right, full width */
-.ck-set__foot { align-self: stretch; }   /* no lines: the list's frame closes the block above, the total stands out by size */
-@media (min-width: 561px) { .ck-set__foot { padding-bottom: 6px; } }   /* same space under the last line as the entries' bottom row (30px; its toggle carries padding) */
-.ck-set__sums { margin: 0; }
-.ck-set__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); }
-.ck-set__row dt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-weight: 700; color: var(--schwarz); }
-.ck-set__row dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* foot: the saving with the sale badge, then the set total — in the form of the entries' price row (right-aligned pairs) */
+.ck-set__foot { padding: var(--sp-4) 0; border-top: 1px solid var(--graphite-300); }   /* last row inside the set's block (as live), the list's hairline above */
+.ck-set__sums { display: grid; grid-template-columns: auto auto; justify-content: end; align-items: baseline;
+  column-gap: var(--sp-4); row-gap: var(--sp-1); margin: 0; }   /* label + amount pairs on the right, like the entries' price row */
+.ck-set__row { display: contents; }
 .ck-set__row[hidden] { display: none; }
-.ck-set__save dt, .ck-set__save dd { font-size: var(--text-body-sm); }
-.ck-set__save dd { font-weight: 700; color: var(--green-text); }   /* the saving in the success green, as in the summary */
-.ck-set__save + .ck-set__grand { margin-top: var(--sp-2); }
-.ck-set__save[hidden] + .ck-set__grand { margin-top: 0; }   /* incomplete set: the sum only */
-.ck-set__grand dt { font-size: var(--text-body); }
+.ck-set__row dt { justify-self: end; font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
+.ck-set__row dd { justify-self: end; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ck-set__save dt { display: inline-flex; align-items: center; gap: var(--sp-2); }   /* kit sale badge in front of the label */
+.ck-set__save dd { font-size: var(--text-body-sm); font-weight: 700; color: var(--green-text); }   /* the saving in the success green, as in the summary */
 .ck-set__count { font-size: var(--text-caption); font-weight: 400; color: var(--graphite-700); }
+/* side cart: its rows read „label … amount“ across the full width (no colon) → the set's foot the same there */
+.ck-mini-set .ck-set__sums { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-1); padding: var(--sp-3) 0; border-top: 1px solid var(--graphite-300); }   /* last row inside the block */
+.ck-mini-set .ck-set__row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); }
+.ck-mini-set .ck-set__row[hidden] { display: none; }
+.ck-mini-set .ck-set__grand dt { font-size: var(--text-body); }
 .ck-set__broken { margin: 0; }
 .ck-set__broken[hidden] { display: none; }   /* .ck-engrave-note sets display: flex */
 .ck-set__cap { margin: 0 0 var(--sp-2); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 /* the list = the breakdown panel's look (paper, graphite-300 frame + row lines); white on a tinted entry, like .ck-cfg */
-.ck-set__list { padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); }
-.ck-item.is-alt .ck-set__list, .ck-set:hover .ck-set__list { background: var(--white); }
-.ck-set__list { container: ckset / inline-size; }   /* the rows switch to the stacked order by the list's own width */
-.ck-set .ck-set__item { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; gap: var(--sp-1) var(--sp-3); align-items: center;
-  padding: var(--sp-3) 0; background: none; }
+.ck-set__box { padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); }
+.ck-item.is-alt .ck-set__box, .ck-set:hover .ck-set__box { background: var(--white); }
+/* each product IS a normal entry (same markup → same data, placement and responsive rules: name ↔ Ändern | Entfernen,
+   Artikelnummer / Hersteller ↔ Stückpreis / Anzahl, „Konfiguration ansehen“ ↔ Preis im Set). Set-only: the 44px thumbnail,
+   16px name and price (one level under the set), the list's padding and hairlines; the breakdown opens as lines (no box in the box) */
+.ck-set .ck-set__item { --ck-img: 2.75rem; grid-template-columns: var(--ck-img) minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-4) 0; background: none; }
 .ck-set .ck-set__item:hover { background: none; }
 .ck-set .ck-set__item + .ck-set__item, .ck-set__list > .ck-undo + .ck-set__item, .ck-set__list > .ck-set__item + .ck-undo { border-top: 1px solid var(--graphite-300); }
 .ck-set__list > .ck-undo { margin-inline: calc(-1 * var(--sp-4)); border-top: 0; }
-/* each product reads like a small entry and reuses the entries' parts: thumbnail, full name + Ändern | Entfernen (.ck-links),
-   Artikelnummer (.ck-live), then „Konfiguration ansehen“ (.ck-cfg-toggle) or „Anzahl:“ (.ck-price row + stepper) next to the
-   price; the breakdown opens below in the list's hairlines — no second frame inside the list (user: no container inside a container) */
-.ck-set .ck-set__pic { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
-.ck-set .ck-set__thumb { width: 2.75rem; height: 2.75rem; border-radius: var(--r-m); border: 1px solid var(--graphite-100); background: var(--white); }
+.ck-set .ck-set__thumb { width: var(--ck-img); height: var(--ck-img); border-radius: var(--r-m); }
 /* the entries' chip scaled to the 44px thumbnail: 24px = the WCAG 2.2 minimum target (2.5.8), 14px icon (white on teal 9.0:1),
-   same white ring; touch gets a 44px tap area (below) */
+   same white ring; touch gets a 44px tap area */
 .ck-set__pic .ck-item__zoom { top: -0.5rem; left: -0.5rem; width: 1.5rem; height: 1.5rem; }
 .ck-set__pic .ck-item__zoom svg { width: .875rem; height: .875rem; }
-.ck-set .ck-set__iname { grid-column: 2; grid-row: 1; margin: 0; font-size: var(--text-body); font-weight: 700; line-height: 1.35; letter-spacing: 0; }
-.ck-set__iname a { color: inherit; text-decoration: none; }
-.ck-set__iname a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.ck-set__acts { grid-column: 3; grid-row: 1; align-self: start; display: flex; align-items: center; justify-content: flex-end; }
-.ck-set__acts .ck-links { margin: 0; }   /* same gap, divider and padding as the actions of every entry */
-.ck-set__item > .ck-set__no { grid-column: 2; grid-row: 2; }   /* Artikelnummer: as in every entry's spec list */
-.ck-set__item > .ck-set__cfgbtn, .ck-set__qtyrow { grid-column: 2; grid-row: 3; justify-self: start; }
-.ck-set__item > .ck-set__cfgbtn { white-space: nowrap; }   /* the entries' toggle as is (8px padding) */
-.ck-set__qtyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
-.ck-set__qtyrow > .ck-price { min-width: 0; }   /* the entries' „Anzahl:“ row, only as wide as label + stepper */
-.ck-set__hint { font-size: var(--text-body-sm); color: var(--graphite-700); }
-.ck-set.is-broken .ck-set__hint { display: none; }   /* incomplete set: no set price, so no 4-piece rule */
-.ck-set__iprice { grid-column: 3; grid-row: 3; margin: 0; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.3; white-space: nowrap; }
-.ck-set__iprice .ck-item__total { font-size: var(--text-body); }
-.ck-set .ck-set__list .ck-set__item > .ck-cfg { grid-column: 2 / -1; grid-row: 4; margin-top: var(--sp-2); padding: 0; border: 0;
-  border-top: 1px solid var(--graphite-300); border-radius: 0; background: none; }
-.ck-set__ref { margin: 0; padding: 8px 0; font-size: var(--text-body-sm); color: var(--graphite-700); }   /* Stückpreis */
-.ck-set__ref + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
-/* narrow list (phones, tablets, narrow windows): as the entries on phones — name, the actions right-aligned under it, the
-   Artikelnummer, then „Konfiguration ansehen“ / Anzahl + price */
-@container ckset (max-width: 36rem) {
-  .ck-set .ck-set__item { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
-  .ck-set .ck-set__thumb { width: 2.5rem; height: 2.5rem; }
-  .ck-set .ck-set__iname, .ck-set__acts { grid-column: 2 / -1; }
-  .ck-set__acts { grid-row: 2; }
-  .ck-set__item > .ck-set__no { grid-column: 2 / -1; grid-row: 3; }
-  .ck-set__item > .ck-set__cfgbtn, .ck-set__qtyrow, .ck-set__iprice { grid-row: 4; }
-  .ck-set .ck-set__list .ck-set__item > .ck-cfg { grid-column: 1 / -1; grid-row: 5; }
+.ck-set .ck-set__iname { margin: 0; font-size: var(--text-body); line-height: 1.35; }
+.ck-set .ck-set__item .ck-item__total { font-size: var(--text-body); }
+/* one rhythm inside a product (measured ink ≈ 20px everywhere): 12px between the groups and under the price-row divider */
+.ck-set .ck-set__item .ck-item__main { row-gap: var(--sp-3); }
+.ck-set .ck-set__item .ck-item__sum { padding-top: var(--sp-3); }
+/* actions centred on the 16px name line — the entries' formula with the body size */
+@media (min-width: 561px) {
+  .ck-set__item .ck-item__pricebox > .ck-links { margin-block: calc((var(--text-body) * 1.35 - (var(--text-body-sm) * 1.3 + 16px)) / 2); }
 }
+.ck-set .ck-set__list .ck-set__item .ck-cfg { padding: 0; border: 0; border-top: 1px solid var(--graphite-300); border-radius: 0; background: none; }
 @media (max-width: 560px) {
-  .ck-set__list { padding: 0 var(--sp-3); }
+  .ck-set__box { padding: 0 var(--sp-3); }
   .ck-set__list > .ck-undo { margin-inline: calc(-1 * var(--sp-3)); }
+  .ck-set .ck-set__item { --ck-img: 2.5rem; padding: var(--sp-3) 0; }
 }
 
 /* Undo notice in place of a removed line: one quiet row (name · "Rückgängig"),
@@ -4047,14 +4028,15 @@ html { scrollbar-gutter: stable; }
   transition: transform .3s cubic-bezier(.4,0,1,1), box-shadow .3s ease; display: flex; flex-direction: column; }
 .ck-drawer.is-open .ck-drawer__panel { transform: translate3d(0,0,0); box-shadow: var(--shadow-lg);
   transition: transform .42s cubic-bezier(.22,1,.36,1), box-shadow .42s ease; }
-.ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini {
+.ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini, .ck-drawer.is-open .ck-mini-set {
   animation: ck-drawer-in .38s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(.14s + var(--i, 0) * .04s); }
+.ck-drawer.is-open .ck-mini-set .ck-mini { animation: none; }   /* a set block fades in as one */
 @keyframes ck-drawer-in { from { opacity: 0; transform: translate3d(0, .5rem, 0); } }
 @media (prefers-reduced-motion: reduce) {
   .ck-drawer__panel, .ck-drawer.is-open .ck-drawer__panel { transform: none; transition: opacity .2s ease; }
   .ck-drawer__panel { opacity: 0; }
   .ck-drawer.is-open .ck-drawer__panel { opacity: 1; }
-  .ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini { animation: none; }
+  .ck-drawer.is-open .ck-drawer__body > :not(#ckDrawerList), .ck-drawer.is-open .ck-mini, .ck-drawer.is-open .ck-mini-set { animation: none; }
 }
 /* header: "Bestellübersicht" title (as on the live drawer) + close; structural divider = graphite-300 */
 .ck-drawer__head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--graphite-300); }
@@ -4221,6 +4203,27 @@ html { scrollbar-gutter: stable; }
    (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
 .ck-mini { margin-inline: calc(-1 * var(--sp-5)) calc(var(--ck-sb, 0px) - var(--sp-5)); padding-inline: var(--sp-5) calc(var(--sp-5) - var(--ck-sb, 0px)); }
 .ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
+/* a set = ONE block (one position in the alternation), built like the cart's set entry: collage + badge + set name, „Im Set
+   enthalten“ = the cart's paper list with the products as compact rows (44px image; breakdown as lines, no box inside the box),
+   then Set-Vorteil + Gesamtpreis Set */
+.ck-mini-set { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-4);
+  margin-inline: calc(-1 * var(--sp-5)) calc(var(--ck-sb, 0px) - var(--sp-5)); padding-inline: var(--sp-5) calc(var(--sp-5) - var(--ck-sb, 0px)); }
+.ck-mini-set:nth-child(even) { background: rgba(1,82,83,.025); }
+.ck-mini + .ck-mini-set, .ck-mini-set + .ck-mini, .ck-mini-set + .ck-mini-set { border-top: 1px solid var(--graphite-100); }
+.ck-drawer__body.is-short .ck-mini-set:last-child { border-bottom: 1px solid var(--graphite-100); }
+.ck-mini-set__head { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
+.ck-mini-set__media { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; padding: 3px; }
+.ck-mini-set__media img { min-height: 0; border-radius: 2px; }
+.ck-mini-set__media img:first-child { grid-row: 1 / span 2; }
+.ck-mini-set__tags { display: flex; margin: 0 0 4px; }
+.ck-mini-set__cap { margin: 0 0 calc(-1 * var(--sp-1)); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
+.ck-mini-set__list { padding: 0 var(--sp-3); border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); }
+.ck-mini-set:nth-child(even) .ck-mini-set__list { background: var(--white); }
+.ck-mini-set__list .ck-mini { grid-template-columns: 44px minmax(0, 1fr); margin-inline: 0; padding: var(--sp-3) 0; background: none; }
+.ck-mini-set__list .ck-mini + .ck-mini { border-top-color: var(--graphite-300); }
+.ck-mini-set__list .ck-mini__media { width: 44px; height: 44px; }
+.ck-mini-set__list .ck-mini .ck-cfg { padding: 0; border: 0; border-top: 1px solid var(--graphite-300); border-radius: 0; background: none; }
+.ck-drawer__body.is-short .ck-mini-set__list .ck-mini:last-child { border-bottom: 0; }
 .ck-mini__media { width: 60px; height: 60px; border-radius: var(--r-m); background: var(--white); border: 1px solid var(--graphite-100); display: grid; place-items: center; overflow: hidden; }
 .ck-mini__media img { width: 100%; height: 100%; object-fit: contain; }
 /* only the name sits beside the image (centred on it; a long name starts level with the image top); Menge, notes,
@@ -4972,33 +4975,37 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
                   <!-- shown by cart.js when a product of the set was removed: the set price no longer applies (DS Hinweis, compact) -->
                   <div class="ck-set__broken ck-engrave-note" hidden><span class="ck-engrave-note__icon" aria-hidden="true"><svg aria-hidden="true" data-icon="STA-04-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5" /><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none" /></svg></span><p><b>Set unvollständig: Es gelten die Einzelpreise.</b> Der Set-Vorteil von −10 % greift, sobald alle 3 Artikel des Sets im Warenkorb liegen.</p></div>
                   <div class="ck-set__inc"><p class="ck-set__cap" id="ckSet1Inc">Im Set enthalten</p>
-                    <div class="ck-set__list" role="list" aria-labelledby="ckSet1Inc">
+                    <div class="ck-set__box"><div class="ck-set__list" role="list" aria-labelledby="ckSet1Inc">
                     <div class="ck-item ck-set__item" role="listitem" data-sku="SET1-29323" data-base="89.99" data-set-price="89.08" data-price="89.08" data-was="98.98" data-qty="1" data-cat="briefkasten" data-model="siebert">
                       <div class="ck-item__pic ck-set__pic"><div class="ck-item__media ck-set__thumb"><img src="https://metzlergmbh.de/media/image/product/29323/lg/metzler-briefkasten-anthrazit-ral-7016-hochwertiger-stahl-siebert.jpg" alt="Metzler Briefkasten Siebert Anthrazit RAL 7016" loading="lazy"></div><button type="button" class="ck-item__zoom" aria-label="Bild vergrößern: Metzler Briefkasten Siebert Anthrazit RAL 7016"><svg aria-hidden="true" data-icon="NAV-19-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8.5v5M8.5 11h5"/></svg></button></div>
-                      <p class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-briefkasten-anthrazit-ral-7016-hochwertiger-stahl-siebert">Metzler Briefkasten Anthrazit RAL 7016 hochwertiger Stahl | Siebert</a></p><dl class="ck-live ck-set__no"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>29323</dd></div></dl>
-                      <div class="ck-set__acts"><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div></div>
-                      <button type="button" class="ck-cfg-toggle ck-set__cfgbtn" aria-expanded="false" aria-controls="ckCfg-SET1-29323"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-                      <p class="ck-set__iprice"><span class="ck-item__total" data-line>89,08 €</span><span class="ck-item__was">98,98 €</span></p>
-                      <div class="ck-cfg ck-set__cfg" id="ckCfg-SET1-29323" hidden><p class="ck-set__ref">Stückpreis 89,99 €</p><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Schriftart 7</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Namensschild „Familie Muster“, Schriftgröße 14,6</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkastendeckel Absenkautomatik</span><span class="ck-cfg__p">8,99 €</span></div></div>
+                      <div class="ck-item__main">
+                        <div class="ck-item__head"><h4 class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-briefkasten-anthrazit-ral-7016-hochwertiger-stahl-siebert">Metzler Briefkasten Anthrazit RAL 7016 hochwertiger Stahl | Siebert</a></h4><div class="ck-item__pricebox"><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div><dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">89,99 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">1</dd></div></dl></div></div>
+                        <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>29323</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div></dl>
+                        <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-SET1-29323"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis im Set:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>89,08 €</span><span class="ck-item__was">98,98 €</span></span></span></div>
+                        <div class="ck-cfg" id="ckCfg-SET1-29323" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Schriftart 7</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Namensschild „Familie Muster“, Schriftgröße 14,6</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Briefkastendeckel Absenkautomatik</span><span class="ck-cfg__p">8,99 €</span></div></div>
+                      </div>
                     </div>
                     <div class="ck-item ck-set__item" role="listitem" data-sku="SET1-5189" data-base="24.99" data-set-price="31.49" data-price="31.49" data-was="34.99" data-qty="1" data-cat="tuerklingel" data-model="stella">
                       <div class="ck-item__pic ck-set__pic"><div class="ck-item__media ck-set__thumb"><img src="https://metzlergmbh.de/media/image/product/5189/lg/metzler-tuerklingel-mit-gravur-led-taster-ral7016-anthrazit-stella.jpg" alt="Metzler Türklingel Stella Anthrazit RAL 7016" loading="lazy"></div><button type="button" class="ck-item__zoom" aria-label="Bild vergrößern: Metzler Türklingel Stella Anthrazit RAL 7016"><svg aria-hidden="true" data-icon="NAV-19-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/><path d="M11 8.5v5M8.5 11h5"/></svg></button></div>
-                      <p class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-tuerklingel-mit-gravur-led-taster-ral7016-anthrazit-stella">Metzler Türklingel mit Gravur + LED-Taster | RAL7016 Anthrazit | Stella</a></p><dl class="ck-live ck-set__no"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>5189</dd></div></dl>
-                      <div class="ck-set__acts"><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div></div>
-                      <button type="button" class="ck-cfg-toggle ck-set__cfgbtn" aria-expanded="false" aria-controls="ckCfg-SET1-5189"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-                      <p class="ck-set__iprice"><span class="ck-item__total" data-line>31,49 €</span><span class="ck-item__was">34,99 €</span></p>
-                      <div class="ck-cfg ck-set__cfg" id="ckCfg-SET1-5189" hidden><p class="ck-set__ref">Stückpreis 24,99 €</p><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Größe 8 × 8 cm</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Mit Gravur: „Muster“, Schriftart 7, Schriftgröße 10,2</span><span class="ck-cfg__p">10,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Ausrichtung F</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Edelstahl-Taster, LED-Ring weiß</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Aufputz, ohne Befestigung</span><span class="ck-cfg__p is-incl">inklusive</span></div></div>
+                      <div class="ck-item__main">
+                        <div class="ck-item__head"><h4 class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-tuerklingel-mit-gravur-led-taster-ral7016-anthrazit-stella">Metzler Türklingel mit Gravur + LED-Taster | RAL7016 Anthrazit | Stella</a></h4><div class="ck-item__pricebox"><div class="ck-links"><button type="button" class="ck-edit" aria-label="Ändern"><svg aria-hidden="true" data-icon="NAV-25-bearbeiten" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.75 5.75l3.5 3.5"/><path d="M4.5 19.5l.85-4.1 10.6-10.6a2 2 0 0 1 2.8 0l.45.45a2 2 0 0 1 0 2.8L8.6 18.65z"/></svg><span>Ändern</span></button><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div><dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">24,99 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd class="ck-item__menge">1</dd></div></dl></div></div>
+                        <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>5189</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div></dl>
+                        <div class="ck-item__sum"><button type="button" class="ck-cfg-toggle" aria-expanded="false" aria-controls="ckCfg-SET1-5189"><span class="ck-cfg-toggle__label">Konfiguration<span class="ck-cfg-toggle__more"> ansehen</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis im Set:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>31,49 €</span><span class="ck-item__was">34,99 €</span></span></span></div>
+                        <div class="ck-cfg" id="ckCfg-SET1-5189" hidden><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Größe 8 × 8 cm</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Mit Gravur: „Muster“, Schriftart 7, Schriftgröße 10,2</span><span class="ck-cfg__p">10,00 €</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Ausrichtung F</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Edelstahl-Taster, LED-Ring weiß</span><span class="ck-cfg__p is-incl">inklusive</span></div><div class="ck-cfg__row"><span class="ck-cfg__q">1×</span><span class="ck-cfg__n">Aufputz, ohne Befestigung</span><span class="ck-cfg__p is-incl">inklusive</span></div></div>
+                      </div>
                     </div>
                     <div class="ck-item ck-set__item" role="listitem" data-sku="SET1-37601" data-base="24.99" data-set-price="22.49" data-price="22.49" data-was="24.99" data-qty="2" data-set-max="4" data-cat="aussenleuchte" data-model="cube">
                       <div class="ck-item__pic ck-set__pic"><div class="ck-item__media ck-set__thumb"><img src="https://metzlergmbh.de/media/image/product/37601/lg/metzler-led-wandleuchte-up-down-ip65-lichtkegel-einstellbar-9w-warmweiss-3000k-austauschbares-g9-leuchtmittel-ral-7016-anthrazit-cube.webp" alt="Metzler LED-Wandleuchte Cube Anthrazit RAL 7016" loading="lazy"></div></div>
-                      <p class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-led-wandleuchte-up-down-ip65-lichtkegel-einstellbar-9w-warmweiss-3000k-austauschbares-g9-leuchtmittel-ral-7016-anthrazit-cube">Metzler LED Wandleuchte Up-Down | IP65 | 9W | warmweiß 3000K | RAL 7016 Anthrazit | Cube</a></p><dl class="ck-live ck-set__no"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>37601</dd></div></dl>
-                      <div class="ck-set__acts"><div class="ck-links"><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div></div>
-                      <div class="ck-set__qtyrow"><dl class="ck-price"><div class="ck-price__row"><dt>Anzahl:</dt><dd><div class="ck-qty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="2" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div></dd></div></dl><span class="ck-set__hint">bis zu 4 Stück mit Set-Vorteil</span></div>
-                      <p class="ck-set__iprice"><span class="ck-item__total" data-line>44,98 €</span><span class="ck-item__was">49,98 €</span></p>
+                      <div class="ck-item__main">
+                        <div class="ck-item__head"><h4 class="ck-item__name ck-set__iname"><a href="https://metzlergmbh.de/metzler-led-wandleuchte-up-down-ip65-lichtkegel-einstellbar-9w-warmweiss-3000k-austauschbares-g9-leuchtmittel-ral-7016-anthrazit-cube">Metzler LED Wandleuchte Up-Down | IP65 | 9W | warmweiß 3000K | RAL 7016 Anthrazit | Cube</a></h4><div class="ck-item__pricebox"><div class="ck-links"><button type="button" class="ck-remove" aria-label="Entfernen"><svg aria-hidden="true" data-icon="NAV-26-entfernen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.25 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2.5a1.5 1.5 0 0 1 1.5 1.5v1.5"/><path d="M6 6.5l.85 12.1a2 2 0 0 0 2 1.9h6.3a2 2 0 0 0 2-1.9L18 6.5"/><path d="M10 10.5v6M14 10.5v6"/></svg><span>Entfernen</span></button></div><dl class="ck-price"><div class="ck-price__row"><dt>Stückpreis:</dt><dd class="ck-item__unit">24,99 €</dd></div><div class="ck-price__row"><dt>Anzahl:</dt><dd><div class="ck-qty" data-qty><button type="button" data-dec aria-label="Menge verringern"><svg aria-hidden="true" data-icon="NAV-21-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"/></svg></button><input type="text" inputmode="numeric" value="2" aria-label="Menge"><button type="button" data-inc aria-label="Menge erhöhen"><svg aria-hidden="true" data-icon="NAV-22-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12M6 12h12"/></svg></button></div></dd></div></dl></div></div>
+                        <dl class="ck-live"><div class="ck-live__row"><dt>Artikelnummer:</dt><dd>37601</dd></div><div class="ck-live__row"><dt>Hersteller:</dt><dd>Metzler</dd></div></dl>
+                        <div class="ck-item__sum"><span class="ck-item__sum-price"><span class="ck-item__sum-label">Preis im Set:</span><span class="ck-item__sum-val"><span class="ck-item__total" data-line>44,98 €</span><span class="ck-item__was">49,98 €</span></span></span></div>
+                      </div>
                     </div>
+                    </div>
+                    <div class="ck-set__foot"><dl class="ck-set__sums"><div class="ck-set__row ck-set__save"><dt><span class="ck-set__badge">−10 %</span>Set-Vorteil:</dt><dd data-set-save>−18,40 €</dd></div><div class="ck-set__row ck-set__grand"><dt><span data-set-label>Gesamtpreis Set</span> <span class="ck-set__count" data-set-count>(3 Artikel)</span>:</dt><dd class="ck-item__total" data-set-total>165,55 €</dd></div></dl></div>
                     </div>
                   </div>
-                  <div class="ck-set__foot"><dl class="ck-set__sums"><div class="ck-set__row ck-set__save"><dt>Set-Vorteil <span class="ck-set__badge">−10 %</span></dt><dd data-set-save>−18,40 €</dd></div><div class="ck-set__row ck-set__grand"><dt><span data-set-label>Gesamtpreis Set</span> <span class="ck-set__count" data-set-count>(3 Artikel)</span></dt><dd class="ck-item__total" data-set-total>165,55 €</dd></div></dl></div>
                 </div>
               </article>
             <!-- Engraved products with different fonts (cart.js shows it): the live configurator warns "Bereits in Ihrem
@@ -6722,6 +6729,26 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
       '</div></div>';
   }
 
+  // a set = one block, as in the cart: collage, badge + set name, „Im Set enthalten“ with its products, Set-Vorteil + Gesamtpreis Set
+  function miniSet(s) {
+    var members = $$('.ck-item', s); if (!members.length) return '';
+    var name = $('.ck-set__name a', s), broken = s.classList.contains('is-broken'), pct = s.dataset.setPct || '';
+    var txt = function (sel) { var e = $(sel, s); return e ? e.textContent : ''; };
+    var save = $('[data-set-save]', s);
+    var imgs = $$('.ck-set__media img', s).map(function (i) { return '<img src="' + i.getAttribute('src') + '" alt="">'; }).join('');
+    var label = (name ? name.textContent.trim().replace(/\s+/g, ' ') : 'Set').replace(/"/g, '&quot;');
+    return '<div class="ck-mini-set" role="group" aria-label="' + label + '">' +
+      '<div class="ck-mini-set__head"><div class="ck-mini__media ck-mini-set__media">' + imgs + '</div><div>' +
+        (broken ? '' : '<p class="ck-mini-set__tags"><span class="ck-set__badge">−' + pct + ' % im Set</span></p>') +
+        '<p class="ck-mini__name">' + (name ? name.innerHTML : '') + '</p></div></div>' +
+      '<p class="ck-mini-set__cap">Im Set enthalten</p>' +
+      '<div class="ck-mini-set__list">' + members.map(miniRow).join('') +
+      '<dl class="ck-set__sums">' +
+        (save && !save.parentElement.hidden ? '<div class="ck-set__row ck-set__save"><dt>Set-Vorteil <span class="ck-set__badge">−' + pct + ' %</span></dt><dd>' + save.textContent + '</dd></div>' : '') +
+        '<div class="ck-set__row ck-set__grand"><dt><span>' + txt('[data-set-label]') + '</span> <span class="ck-set__count">' + txt('[data-set-count]') + '</span></dt>' +
+        '<dd class="ck-item__total">' + txt('[data-set-total]') + '</dd></div></dl></div></div>';   // the totals close the set's block
+  }
+
   // sku = a line just added on the cart page: its card says „Gerade hinzugefügt“ and is scrolled into view
   function openDrawer(sku) {
     if (!drawer) return;
@@ -6730,7 +6757,12 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
     items = items.filter(function (it) { return rank(it) > -1; }).sort(function (a, b) { return rank(b) - rank(a); })
       .concat(items.filter(function (it) { return rank(it) === -1; }));   // … with the products added here first, latest on top
     miniAdded = sku || null;
-    $('#ckDrawerList').innerHTML = items.length ? items.map(miniRow).join('')
+    var sets = [];                                           // a set's products → one set block, where its first product stands
+    var rows = items.map(function (it) {
+      var s = it.closest('.ck-set'); if (!s) return miniRow(it);
+      if (sets.indexOf(s) > -1) return ''; sets.push(s); return miniSet(s);
+    });
+    $('#ckDrawerList').innerHTML = items.length ? rows.join('')
       : '<p class="ck-drawer__empty">Ihr Warenkorb ist leer.</p>';
     drawer.classList.toggle('is-empty', !items.length);     // no totals / checkout for an empty cart
     var panel = $('.ck-drawer__panel', drawer);                 // read out once with the dialog name — no separate live announcement
@@ -6748,7 +6780,7 @@ html .container { padding-inline: var(--page-inset); }   /* the page's base CSS 
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     // rows fade up one after another once the panel lands (CSS reads --i; capped, so a long cart never waits)
-    $$('#ckDrawerList .ck-mini', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
+    $$('#ckDrawerList > .ck-mini, #ckDrawerList > .ck-mini-set', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
     drawer.setAttribute('aria-hidden', 'false');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'true');
     document.documentElement.style.overflow = 'hidden';      // locked on html, which keeps its scrollbar gutter → the page behind doesn't shift

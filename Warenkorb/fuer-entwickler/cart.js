@@ -1040,6 +1040,26 @@
       '</div></div>';
   }
 
+  // a set = one block, as in the cart: collage, badge + set name, „Im Set enthalten“ with its products, Set-Vorteil + Gesamtpreis Set
+  function miniSet(s) {
+    var members = $$('.ck-item', s); if (!members.length) return '';
+    var name = $('.ck-set__name a', s), broken = s.classList.contains('is-broken'), pct = s.dataset.setPct || '';
+    var txt = function (sel) { var e = $(sel, s); return e ? e.textContent : ''; };
+    var save = $('[data-set-save]', s);
+    var imgs = $$('.ck-set__media img', s).map(function (i) { return '<img src="' + i.getAttribute('src') + '" alt="">'; }).join('');
+    var label = (name ? name.textContent.trim().replace(/\s+/g, ' ') : 'Set').replace(/"/g, '&quot;');
+    return '<div class="ck-mini-set" role="group" aria-label="' + label + '">' +
+      '<div class="ck-mini-set__head"><div class="ck-mini__media ck-mini-set__media">' + imgs + '</div><div>' +
+        (broken ? '' : '<p class="ck-mini-set__tags"><span class="ck-set__badge">−' + pct + ' % im Set</span></p>') +
+        '<p class="ck-mini__name">' + (name ? name.innerHTML : '') + '</p></div></div>' +
+      '<p class="ck-mini-set__cap">Im Set enthalten</p>' +
+      '<div class="ck-mini-set__list">' + members.map(miniRow).join('') +
+      '<dl class="ck-set__sums">' +
+        (save && !save.parentElement.hidden ? '<div class="ck-set__row ck-set__save"><dt>Set-Vorteil <span class="ck-set__badge">−' + pct + ' %</span></dt><dd>' + save.textContent + '</dd></div>' : '') +
+        '<div class="ck-set__row ck-set__grand"><dt><span>' + txt('[data-set-label]') + '</span> <span class="ck-set__count">' + txt('[data-set-count]') + '</span></dt>' +
+        '<dd class="ck-item__total">' + txt('[data-set-total]') + '</dd></div></dl></div></div>';   // the totals close the set's block
+  }
+
   // sku = a line just added on the cart page: its card says „Gerade hinzugefügt“ and is scrolled into view
   function openDrawer(sku) {
     if (!drawer) return;
@@ -1048,7 +1068,12 @@
     items = items.filter(function (it) { return rank(it) > -1; }).sort(function (a, b) { return rank(b) - rank(a); })
       .concat(items.filter(function (it) { return rank(it) === -1; }));   // … with the products added here first, latest on top
     miniAdded = sku || null;
-    $('#ckDrawerList').innerHTML = items.length ? items.map(miniRow).join('')
+    var sets = [];                                           // a set's products → one set block, where its first product stands
+    var rows = items.map(function (it) {
+      var s = it.closest('.ck-set'); if (!s) return miniRow(it);
+      if (sets.indexOf(s) > -1) return ''; sets.push(s); return miniSet(s);
+    });
+    $('#ckDrawerList').innerHTML = items.length ? rows.join('')
       : '<p class="ck-drawer__empty">Ihr Warenkorb ist leer.</p>';
     drawer.classList.toggle('is-empty', !items.length);     // no totals / checkout for an empty cart
     var panel = $('.ck-drawer__panel', drawer);                 // read out once with the dialog name — no separate live announcement
@@ -1066,7 +1091,7 @@
     pendingReveal = sku || null;
     lastFocus = document.activeElement;            // return focus here on close
     // rows fade up one after another once the panel lands (CSS reads --i; capped, so a long cart never waits)
-    $$('#ckDrawerList .ck-mini', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
+    $$('#ckDrawerList > .ck-mini, #ckDrawerList > .ck-mini-set', drawer).forEach(function (row, i) { row.style.setProperty('--i', Math.min(i, 6)); });
     drawer.setAttribute('aria-hidden', 'false');
     var head = $('#ckHeadCart'); if (head) head.setAttribute('aria-expanded', 'true');
     document.documentElement.style.overflow = 'hidden';      // locked on html, which keeps its scrollbar gutter → the page behind doesn't shift
