@@ -90,24 +90,27 @@
 .ck-item { --ck-img: clamp(6.25rem, 7vw + 0.5rem, 7.875rem); display: grid; grid-template-columns: var(--ck-img) 1fr; gap: var(--sp-5);
   padding: var(--sp-6); transition: background .15s ease; }
 .ck-item + .ck-item { border-top: 1px solid var(--graphite-100); }
-.ck-item:nth-of-type(even) { background: rgba(1,82,83,.025); }
+.ck-item.is-alt, .ck-set.is-alt { background: rgba(1,82,83,.025); }   /* every other position (cart.js recalc; a set = one position) */
 .ck-item:hover { background: rgba(1,82,83,.055); }
 /* removal: fade, then collapse height so the rows below glide up (no snap / layout jump) */
 .ck-item.is-removing { overflow: hidden; opacity: 0; height: 0 !important; padding-block: 0; border-top-color: transparent;
   transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
 
-/* ---- Set (compact set card; user chose it 2026-12-18, live: plugin metzler_sets) ------------------------------------------
-   One purchase = one unit: a paper head band (tags „Set · 3 Artikel“ + kit sale badge „−10 % im Set“, set name, Set-Farbe,
-   „Set entfernen“), the products as compact rows on white (thumbnail, name, set price over the struck regular price, one summary
-   line, „Konfiguration ansehen“ + Ändern / Entfernen), and a paper foot band with Einzeln gekauft · Set-Vorteil · Set-Preis.
-   No accent stripe: the two bands frame the set. Each product is a normal .ck-item (cart.js totals, side cart, undo). */
-.ck-set { border-top: 1px solid var(--graphite-100); }
-.ck-items__head + .ck-set, .ck-items__head + .ck-undo + .ck-set { border-top: 0; }
-.ck-set + .ck-item, .ck-set + .ck-undo { border-top: 1px solid var(--graphite-100); }
-.ck-set.is-removing { overflow: hidden; opacity: 0; height: 0 !important; border-top-color: transparent;
+/* ---- Set (user chose it 2026-12-18, live: plugin metzler_sets) ---------------------------------------------------------------
+   One purchase = one position: head (tags „Set · 3 Artikel“ + kit sale badge „−10 % im Set“, set name, Set-Farbe, „Set entfernen“),
+   the products as ordinary cart lines, foot with Einzeln gekauft · Set-Vorteil · Set-Preis. Colour logic of the entries (user,
+   2026-12-18): the set is ONE position in the white / tint alternation (cart.js .is-alt), its products on that ground with the
+   entries' grey hairlines. Head and foot are light teal bands that bracket the products (user: on white the set was not easy to
+   tell apart) — light teal lines at the set's edges and where the bands meet the products; no frame, no own ground. Each product
+   is a normal .ck-item (cart.js totals, side cart, undo). */
+.ck-set { --set-band: var(--teal-50); --set-edge: color-mix(in srgb, var(--teal) 28%, var(--white)); --set-inner: var(--graphite-100);
+  border-top: 1px solid var(--set-edge); transition: background .15s ease; }
+.ck-items__head + .ck-set { border-top: 0; }   /* the list head's line is the edge */
+.ck-set + .ck-item, .ck-set + .ck-undo { border-top: 1px solid color-mix(in srgb, var(--teal) 28%, var(--white)); }   /* the set's bottom edge */
+.ck-set.is-removing { overflow: hidden; opacity: 0; height: 0 !important; border-color: transparent;
   transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s; }
 .ck-set__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4);
-  padding: var(--sp-6) var(--sp-6) var(--sp-5); background: var(--paper-white); }   /* 24px like the entries, 20px to the list */
+  padding: var(--sp-6) var(--sp-6) var(--sp-5); background: var(--set-band); }   /* 24px like the entries, 20px to the list */
 .ck-set__tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-2); }
 .ck-set__pill, .ck-set__badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--r-m);
   font-size: .8125rem; font-weight: 700; line-height: 1.35; }   /* kit: 13px only for bold labels */
@@ -122,15 +125,15 @@
 .ck-set__broken { margin: 0 var(--sp-6) var(--sp-4); }   /* DS Hinweis under the head when a product was removed */
 .ck-set__broken[hidden] { display: none; }   /* .ck-engrave-note sets display: flex */
 .ck-set:has(.ck-set__broken:not([hidden])) .ck-set__head { padding-bottom: var(--sp-3); }
-.ck-set__list { background: var(--white); border-top: 1px solid var(--graphite-100); }
+.ck-set__list { border-top: 1px solid var(--set-edge); }
+.ck-set .ck-item + .ck-item, .ck-set__list > .ck-undo + .ck-item { border-top-color: var(--set-inner); }
 /* rhythm audit (user, 2026-12-18): the set products ARE ordinary cart lines — same image column, 24px padding, 18px title, actions
    on the name line, Stückpreis / Anzahl, „Konfiguration ansehen“ + price row at the bottom; only the content is compact (one summary
    line instead of the spec table). No zebra inside the set: the bands frame it. */
-.ck-set .ck-item:nth-of-type(even) { background: none; }
 .ck-set__spec { margin: 0; font-size: var(--text-body-sm); color: var(--graphite-700); }
 .ck-set__ref { margin: 0; padding: 8px 0; font-size: var(--text-body-sm); color: var(--graphite-700); }   /* Artikelnummer · Hersteller: first line of the breakdown */
 .ck-set__ref + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }
-.ck-set__foot { padding: var(--sp-5) var(--sp-6) var(--sp-6); background: var(--paper-white); border-top: 1px solid var(--graphite-100); }
+.ck-set__foot { padding: var(--sp-5) var(--sp-6) var(--sp-6); background: var(--set-band); border-top: 1px solid var(--set-edge); }
 .ck-set__rows { margin: 0; display: grid; gap: 6px; }
 /* same columns as the entries: image column + gap, then the rows run along the product text to the price edge (user: no floating block) */
 .ck-set__foot { --ck-img: clamp(6.25rem, 7vw + 0.5rem, 7.875rem); display: grid; grid-template-columns: var(--ck-img) minmax(0, 1fr); column-gap: var(--sp-5); }
@@ -260,7 +263,7 @@
 .ck-cfg { padding: var(--sp-1) var(--sp-4); border-radius: var(--r-l); background: var(--paper-white); border: 1px solid var(--graphite-300); }
 .ck-cfg[hidden] { display: none; }
 /* on a teal-tinted entry (every other one, hover) the box goes white so it stays a box, not a grey patch */
-.ck-item:nth-of-type(even) .ck-cfg, .ck-item:hover .ck-cfg, .ck-mini:nth-child(even) .ck-cfg { background: var(--white); }
+.ck-item.is-alt .ck-cfg, .ck-set.is-alt .ck-cfg, .ck-item:hover .ck-cfg, .ck-mini:nth-child(even) .ck-cfg { background: var(--white); }
 .ck-cfg__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: var(--sp-2); align-items: baseline;
   padding: 8px 0; font-size: var(--text-body-sm); color: var(--schwarz); }
 .ck-cfg__row + .ck-cfg__row { border-top: 1px solid var(--graphite-300); }

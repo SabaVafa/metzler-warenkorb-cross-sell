@@ -123,6 +123,13 @@
     // dynamic accessory recommendations react to every cart change
     if (!skipXsell) refreshXsell();
 
+    // white / tint alternation of the list: a set is ONE position (its products share its ground), undo notices don't count
+    var pos = 0, list = $('#ckItems');
+    if (list) Array.prototype.forEach.call(list.children, function (el) {
+      if (el.hidden || !(el.classList.contains('ck-item') || el.classList.contains('ck-set'))) return;
+      el.classList.toggle('is-alt', pos % 2 === 1); pos++;
+    });
+
     updateEmpty(items);
   }
 
