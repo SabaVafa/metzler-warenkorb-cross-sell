@@ -44,7 +44,7 @@
       s.classList.toggle('is-broken', !complete);
       s.hidden = !members.length && !$('.ck-undo', s);          // every product removed and confirmed → no empty set frame
     });
-    var items = $$('#ckItems .ck-item');
+    var items = $$('#ckItems .ck-item:not(.ck-set)');           // a set entry is a wrapper: its products are the lines
     var sub = 0, wasSub = 0, units = 0;
     items.forEach(function (it) {
       var price = parseFloat(it.dataset.price);
@@ -112,9 +112,11 @@
       set_(s, '[data-set-save]', '−' + euro(reg - now));
       set_(s, '[data-set-total]', euro(now));
       var save = $('[data-set-save]', s); if (save) save.parentElement.hidden = reg - now < 0.005;
-      var broken = s.classList.contains('is-broken'), regRow = $('[data-set-regular]', s), tot = $('[data-set-total]', s);
-      if (regRow) regRow.parentElement.hidden = broken;                       // incomplete: one row, the plain sum
-      if (tot) tot.previousElementSibling.textContent = broken ? 'Summe' : 'Set-Preis';
+      var broken = s.classList.contains('is-broken'), regRow = $('[data-set-regular]', s);
+      if (regRow) regRow.parentElement.hidden = broken;                       // incomplete: no set comparison, the plain sum
+      set_(s, '[data-set-label]', broken ? 'Summe:' : 'Set-Preis:');
+      var swas = $('[data-set-was]', s);
+      if (swas) { swas.innerHTML = '<span class="ck-sr">statt </span>' + euro(reg); swas.style.display = reg - now > 0.004 ? '' : 'none'; }
     });
 
     // free-shipping bar
@@ -422,7 +424,7 @@
     });
   }
   function bindItems() {
-    $$('#ckItems .ck-item').forEach(wireItem);
+    $$('#ckItems .ck-item:not(.ck-set)').forEach(wireItem);
     $$('#ckItems .ck-set').forEach(function (s) {        // „Set entfernen“: the whole set leaves at once, with the same undo notice
       var rm = $('.ck-set__remove', s); if (!rm) return;
       rm.addEventListener('click', function () {
@@ -613,7 +615,7 @@
   // Snapshot the cart as plain data: categories present, line-item SKUs, product models (data-model,
   // matched against the accessories' data-fits) and accessory keys already in a configuration (data-included).
   function readCart() {
-    var cats = [], skus = {}, models = {}, included = {}, items = $$('#ckItems .ck-item');
+    var cats = [], skus = {}, models = {}, included = {}, items = $$('#ckItems .ck-item:not(.ck-set)');
     items.forEach(function (it) {
       // data-cat may list several categories (combo products), space/comma separated
       (it.dataset.cat || '').split(/[\s,]+/).forEach(function (c) {
@@ -1045,7 +1047,7 @@
   // sku = a line just added on the cart page: its card says „Gerade hinzugefügt“ and is scrolled into view
   function openDrawer(sku) {
     if (!drawer) return;
-    var items = $$('#ckItems .ck-item');                    // cart-list order …
+    var items = $$('#ckItems .ck-item:not(.ck-set)');       // cart-list order (a set's products, not its wrapper) …
     var rank = function (it) { return addedOrder.indexOf(it.dataset.sku); };
     items = items.filter(function (it) { return rank(it) > -1; }).sort(function (a, b) { return rank(b) - rank(a); })
       .concat(items.filter(function (it) { return rank(it) === -1; }));   // … with the products added here first, latest on top
