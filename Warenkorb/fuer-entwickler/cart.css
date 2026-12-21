@@ -647,7 +647,8 @@
 /* "Versandkosten" links to the shipping terms (Zahlung & Versand) — kit text link: teal, regular, underlined */
 .ck-ship-link { color: var(--teal); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ck-ship-link:hover { color: var(--teal-600); }
-/* delivery line under „Versandkosten“: carrier + shipping date („Versand mit DHL Paket: Di., 01.12. – Do., 03.12.2026“) —
+/* delivery line under „Versandkosten“: carrier + SHIPPING date („DHL-Versand: Di., 01.12. – Do., 03.12.2026“ — „Versand“ so it is
+   never read as a delivery date; one line, below 17rem the year drops) —
    the carrier is delivery info, not part of the cost label; never in the amounts column */
 .ck-total__line:has(.ck-ship-date), .ck-drawer__line:has(.ck-ship-date) { display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline; gap: 0 var(--sp-4); }   /* line 1: „Versandkosten“ ↔ amount · line 2: the delivery line, full width */
@@ -655,6 +656,8 @@
 :is(.ck-total__line, .ck-drawer__line):has(.ck-ship-date) > span:last-child { grid-row: 1; grid-column: 2; white-space: nowrap; }
 :is(.ck-total__line, .ck-drawer__line) .ck-ship-link { grid-row: 1; grid-column: 1; justify-self: start; }
 :is(.ck-total__line, .ck-drawer__line) .ck-ship-date { grid-row: 2; grid-column: 1 / -1; }
+:is(.ck-total__line, .ck-drawer__line):has(.ck-ship-date) { container: ckship / inline-size; }
+@container ckship (max-width: 17rem) { .ck-ship-year { display: none; } }   /* 272px line: narrower → „… Do., 03.12.“ */
 .ck-ship-date { display: block; margin-top: .125rem; font-size: var(--text-body-sm); color: var(--graphite-700); }
 .ck-ship-date[hidden] { display: none; }
 .ck-ship-date b { font-weight: 600; color: var(--schwarz); white-space: nowrap; }

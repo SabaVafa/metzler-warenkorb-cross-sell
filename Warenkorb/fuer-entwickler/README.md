@@ -118,7 +118,7 @@ wird nur für eine als 2-Draht konfigurierte Sprechanlage empfohlen (`data-cat="
 | | `data-multi="1"` | optional: Verbrauchsartikel |
 | | `data-attrs="Farbe: Weiß"` | Attribute → Zeilen der Datenliste `dl.ck-live` an der Zubehör-Position |
 | | `data-maker` | Hersteller → Info-Zeile der Position |
-| `.ck-item` (Position) | `data-ship`, `data-ship-note` | `data-ship` („JJJJ-MM-TT/JJJJ-MM-TT“) → Zeile „Versand mit DHL Paket: Di., 01.12. – Do., 03.12.2026“ unter „Versandkosten“ (Bestellübersicht + Seiten-Warenkorb, `[data-ship-date]`): spätester Beginn – spätestes Ende aller Positionen, wie im Checkout. `data-ship-note` wird nicht angezeigt. |
+| `.ck-item` (Position) | `data-ship`, `data-ship-note` | `data-ship` („JJJJ-MM-TT/JJJJ-MM-TT“) → Zeile „DHL-Versand: Di., 01.12. – Do., 03.12.2026“ (Versanddatum, nicht Lieferdatum; Jahr entfällt unter 17rem Zeilenbreite) unter „Versandkosten“ (Bestellübersicht + Seiten-Warenkorb, `[data-ship-date]`): spätester Beginn – spätestes Ende aller Positionen, wie im Checkout. `data-ship-note` wird nicht angezeigt. |
 
 ### Phase 2 – Konkreter JTL-Plugin-Bauplan
 
