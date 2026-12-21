@@ -135,7 +135,7 @@
 .ck-set__broken[hidden] { display: none; }   /* .ck-engrave-note sets display: flex */
 .ck-set__cap { margin: 0 0 var(--sp-2); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 /* the list = the breakdown panel's look (paper, graphite-300 frame + row lines); white on a tinted entry, like .ck-cfg */
-.ck-set__box { padding: 0 var(--sp-4); border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); }
+.ck-set__box { padding: 0 var(--sp-4); border-radius: var(--r-l); background: var(--paper-white); }   /* no frame (user, 2026-12-21) */
 .ck-item.is-alt .ck-set__box, .ck-set:hover .ck-set__box { background: var(--white); }
 /* each product IS a normal entry (same markup → same data, placement and responsive rules: name ↔ Ändern | Entfernen,
    Artikelnummer / Hersteller ↔ Stückpreis / Anzahl, „Konfiguration ansehen“ ↔ Preis im Set). Set-only: the 44px thumbnail,
@@ -902,7 +902,7 @@ html { scrollbar-gutter: stable; }
 .ck-mini-set__media img:first-child { grid-row: 1 / span 2; }
 .ck-mini-set__tags { display: flex; margin: 0 0 4px; }
 .ck-mini-set__cap { margin: 0 0 calc(-1 * var(--sp-1)); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
-.ck-mini-set__list { padding: 0 var(--sp-3); border: 1px solid var(--graphite-300); border-radius: var(--r-l); background: var(--paper-white); }
+.ck-mini-set__list { padding: 0 var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); }   /* no frame, as in the cart (user, 2026-12-21) */
 .ck-mini-set:nth-child(even) .ck-mini-set__list { background: var(--white); }
 .ck-mini-set__list .ck-mini { grid-template-columns: 44px minmax(0, 1fr); margin-inline: 0; padding: var(--sp-3) 0; background: none; }
 .ck-mini-set__list .ck-mini + .ck-mini { border-top-color: var(--graphite-300); }
