@@ -63,6 +63,11 @@
                                                          // "Konfiguration ansehen", the line total is (Stückpreis + extras) × Anzahl
     });
 
+    // shipping date (as the checkout): the order ships once its last product is ready → latest start – latest end
+    var s0 = '', s1 = '';
+    items.forEach(function (it) { var p = (it.dataset.ship || '').split('/'); if (p.length === 2) { if (p[0] > s0) s0 = p[0]; if (p[1] > s1) s1 = p[1]; } });
+    $$('[data-ship-date]').forEach(function (el) { el.textContent = s0 ? shipDay(s0) + ' – ' + shipDay(s1, true) : ''; el.parentElement.hidden = !s0; });
+
     var saleDisc    = wasSub - sub;                         // saved through sale prices
     var voucherDisc = voucher ? sub * voucher.pct : 0;      // voucher on the discounted subtotal
     var payable = sub - voucherDisc;
@@ -132,6 +137,10 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
+  function shipDay(iso, year) {   // „Di., 01.12.“ (+ year on the end date)
+    var d = new Date(iso + 'T12:00:00'), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'][d.getDay()] + ', ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + (year ? d.getFullYear() : '');
+  }
   function set_(root, sel, txt) { var el = $(sel, root); if (el) el.textContent = txt; }
 
   // Empty cart: once no line (and no pending undo) is left, the empty state replaces the layout.

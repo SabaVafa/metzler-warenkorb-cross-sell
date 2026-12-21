@@ -649,6 +649,11 @@
 .ck-ship-link:hover { color: var(--teal-600); }
 /* the delivery partner after the link, as the live checkout names it ("DHL Paket") — plain muted text, not part of the link */
 .ck-ship-carrier { color: var(--text-muted); white-space: nowrap; }
+/* shipping date = a second line under „Versandkosten · DHL Paket“ (as the checkout), never in the amounts column */
+.ck-total__line:has(.ck-ship-date), .ck-drawer__line:has(.ck-ship-date) { align-items: baseline; }   /* the amount stays on the carrier line */
+.ck-ship-date { display: block; margin-top: .125rem; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-ship-date[hidden] { display: none; }
+.ck-ship-date b { font-weight: 600; color: var(--schwarz); white-space: nowrap; }
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 /* "oder" separator between the two checkout CTAs */
