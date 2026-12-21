@@ -239,16 +239,16 @@
 
 /* Empty engraving: DS Alert "Hinweis" (.alert-info .alert--flat .alert--compact) — info blue, no ×,
    sits under the chips it belongs to; hugs its text instead of spanning the column. */
-.ck-engrave-note { --a: #0070E3; --a-text: color-mix(in srgb, var(--a) 80%, black); /* info blue alone is 4.3:1 on the tint → AA needs darker text */
-  --a-line: color-mix(in srgb, var(--a) 28%, #fff);   /* stroke = live shop .alert: .0625rem solid var(--a-line) */
+.ck-engrave-note { --a: #0070E3;   /* = kit --color-info; kit Alerts v3.06 „Hauch“: only a hint of the status colour */
+  --a-line: color-mix(in srgb, var(--a) 18%, #fff);   /* frame 18 % (#D1E5FA) */
   display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%;
   padding: 8px 14px 8px 8px; border: .0625rem solid var(--a-line); border-radius: var(--r-l);   /* = .alert--compact */
-  background: color-mix(in srgb, var(--a) 4%, #fff); }   /* lighter tint (user, 2026-12-17: text reads better — 6.33:1, was 7 % / 6.08:1) */
+  background: color-mix(in srgb, var(--a) 2.5%, #fff); }   /* background 2.5 % (#F9FBFE) */
 .ck-engrave-note__icon { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--r-m);
-  background: color-mix(in srgb, var(--a) 10%, #fff); color: var(--a); }   /* tile one step darker than the note (was 14 %) */
+  background: color-mix(in srgb, var(--a) 8%, #fff); color: var(--a); }   /* icon box 8 % (#EBF4FD), icon info blue 4.3:1 (≥ 3:1) */
 .ck-engrave-note__icon svg { width: 18px; height: 18px; }
-.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--schwarz); }   /* message black, link blue (user) */
-.ck-engrave-note a { font-weight: 600; color: var(--a-text); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
+.ck-engrave-note p { margin: 0; font-size: var(--text-body-sm); line-height: 1.4; color: var(--schwarz); }   /* kit v3.06: text and link Digital Black — colour only in icon, frame and tint */
+.ck-engrave-note a { font-weight: 600; color: var(--schwarz); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }   /* = kit .alert__link */
 .ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 
 /* Entry anatomy: name → one aligned data list (Artikelnummer, Hersteller, attributes)
