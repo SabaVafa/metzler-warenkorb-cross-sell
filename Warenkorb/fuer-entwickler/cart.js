@@ -175,7 +175,7 @@
     $$('.ck-item__media', scope).forEach(function (m) {
       var img = $('img', m), item = m.closest('.ck-item');
       if (!img || m.hasAttribute('data-zoom')) return;
-      if (!item || !$('.ck-cfg', item) || m.classList.contains('ck-set__media')) return;   // only customizable products (they carry a configuration), set products included; plain items, accessories and the set's collage need no closer look
+      if (!item || !$('.ck-cfg', item) || m.classList.contains('ck-set__media')) return;   // only customizable products (they carry a configuration), set products included; plain items, accessories and the set photo need no closer look
       m.setAttribute('data-zoom', '');
       if (!m.parentElement.classList.contains('ck-item__pic')) {   // a line without the wrapper: add it with the button
         var pic = document.createElement('div');
@@ -1040,16 +1040,16 @@
       '</div></div>';
   }
 
-  // a set = one block, as in the cart: collage, badge + set name, „Im Set enthalten“ with its products, Set-Vorteil + Gesamtpreis Set
+  // a set = one block, as in the cart: set photo, badge + set name, „Im Set enthalten“ with its products, Set-Vorteil + Gesamtpreis Set
   function miniSet(s) {
     var members = $$('.ck-item', s); if (!members.length) return '';
     var name = $('.ck-set__name a', s), broken = s.classList.contains('is-broken'), pct = s.dataset.setPct || '';
     var txt = function (sel) { var e = $(sel, s); return e ? e.textContent : ''; };
     var save = $('[data-set-save]', s);
-    var imgs = $$('.ck-set__media img', s).map(function (i) { return '<img src="' + i.getAttribute('src') + '" alt="">'; }).join('');
+    var img = $('.ck-set__media img', s);
     var label = (name ? name.textContent.trim().replace(/\s+/g, ' ') : 'Set').replace(/"/g, '&quot;');
     return '<div class="ck-mini-set" role="group" aria-label="' + label + '">' +
-      '<div class="ck-mini-set__head"><div class="ck-mini__media ck-mini-set__media">' + imgs + '</div><div>' +
+      '<div class="ck-mini-set__head"><div class="ck-mini__media">' + (img ? '<img src="' + img.getAttribute('src') + '" alt="">' : '') + '</div><div>' +
         (broken ? '' : '<p class="ck-mini-set__tags"><span class="ck-set__badge">−' + pct + ' % im Set</span></p>') +
         '<p class="ck-mini__name">' + (name ? name.innerHTML : '') + '</p></div></div>' +
       '<p class="ck-mini-set__cap">Im Set enthalten</p>' +

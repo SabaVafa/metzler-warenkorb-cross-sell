@@ -97,8 +97,8 @@
   transition: opacity .15s ease, height .3s cubic-bezier(.4,0,.2,1) .1s, padding .3s cubic-bezier(.4,0,.2,1) .1s; }
 
 /* ---- Set = ONE cart entry (user approved the lead UI proposal, 2026-12-18; live: plugin metzler_sets) -------------------------
-   Same anatomy as every entry, only helpful data (lead UX + UI pass): the image column holds a collage of the set's products (the
-   one visual marker of a set), the kit sale badge over the set name, „Set entfernen“ where the actions sit, Set-Farbe as a spec row,
+   Same anatomy as every entry, only helpful data (lead UX + UI pass): the image column holds the set's own product photo from the live
+   shop, the kit sale badge over the set name, „Set entfernen“ where the actions sit, Set-Farbe as a spec row,
    the products in an „Im Set enthalten“ list (breakdown panel style), and at the bottom — as on the live shop — „Set-Vorteil −10 %“
    and, under a hairline, „Gesamtpreis Set (3 Artikel)“. No own colour, band or frame — the set follows the list's white / tint alternation. Each product is a
    .ck-item inside (cart.js totals, side cart, undo). */
@@ -110,10 +110,6 @@
 .ck-set.is-broken .ck-set__badge { display: none; }   /* incomplete set: no set discount, so no badge */
 .ck-set__name a { color: inherit; text-decoration: none; }
 .ck-set__name a:hover { text-decoration: underline; text-underline-offset: .2em; }
-/* collage: the first product large on the left, the other two stacked on the right — on the entries' white image tile */
-.ck-set .ck-set__media { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; padding: 6px; }
-.ck-set .ck-set__media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: var(--r-m); background: var(--white); }
-.ck-set .ck-set__media img:first-child { grid-row: 1 / span 2; }
 .ck-item__main > .ck-set__inc, .ck-item__main > .ck-set__broken, .ck-item__main > .ck-set__foot { grid-column: 1 / -1; }
 /* foot: the saving with the sale badge, then the set total — in the form of the entries' price row (right-aligned pairs) */
 .ck-set__foot { padding: var(--sp-4) 0; border-top: 1px solid var(--graphite-300); }   /* last row inside the set's block (as live), the list's hairline above */
@@ -888,7 +884,7 @@ html { scrollbar-gutter: stable; }
    (out through the body's 20px inset) so the tint reads as a band, content stays on the panel inset */
 .ck-mini { margin-inline: calc(-1 * var(--sp-5)) calc(var(--ck-sb, 0px) - var(--sp-5)); padding-inline: var(--sp-5) calc(var(--sp-5) - var(--ck-sb, 0px)); }
 .ck-mini:nth-child(even) { background: rgba(1,82,83,.025); }
-/* a set = ONE block (one position in the alternation), built like the cart's set entry: collage + badge + set name, „Im Set
+/* a set = ONE block (one position in the alternation), built like the cart's set entry: set photo + badge + set name, „Im Set
    enthalten“ = the cart's paper list with the products as compact rows (44px image; breakdown as lines, no box inside the box),
    then Set-Vorteil + Gesamtpreis Set */
 .ck-mini-set { display: flex; flex-direction: column; gap: var(--sp-3); padding-block: var(--sp-4);
@@ -897,9 +893,6 @@ html { scrollbar-gutter: stable; }
 .ck-mini + .ck-mini-set, .ck-mini-set + .ck-mini, .ck-mini-set + .ck-mini-set { border-top: 1px solid var(--graphite-100); }
 .ck-drawer__body.is-short .ck-mini-set:last-child { border-bottom: 1px solid var(--graphite-100); }
 .ck-mini-set__head { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--sp-3); align-items: center; }
-.ck-mini-set__media { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; padding: 3px; }
-.ck-mini-set__media img { min-height: 0; border-radius: 2px; }
-.ck-mini-set__media img:first-child { grid-row: 1 / span 2; }
 .ck-mini-set__tags { display: flex; margin: 0 0 4px; }
 .ck-mini-set__cap { margin: 0 0 calc(-1 * var(--sp-1)); font-size: var(--text-body-sm); font-weight: 700; color: var(--schwarz); }
 .ck-mini-set__list { padding: 0 var(--sp-3); border-radius: var(--r-l); background: var(--paper-white); }   /* no frame, as in the cart (user, 2026-12-21) */
