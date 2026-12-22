@@ -3354,12 +3354,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 /* eyebrow / section label */
 .ck-eyebrow { display: block; font-size: var(--text-caption); font-weight: 700; letter-spacing: .15em; line-height: 1.4; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--sp-2); }
 
-/* Breadcrumb */
-.ck-crumbs { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--text-body-sm); color: var(--text-muted); padding-top: var(--sp-5); }
-.ck-crumbs a { color: var(--text-muted); transition: color .15s; }
-.ck-crumbs a:hover { color: var(--teal); text-decoration: underline; }
-.ck-crumbs svg { width: 6px; height: 10px; color: var(--graphite-500); }
-.ck-crumbs .is-current { color: var(--schwarz); font-weight: 500; }
 
 /* Page head — no divider under it (user, 2026-12-17); content starts 32px under the title (kit: 2rem, phones 1.25rem) */
 .ck-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap;
@@ -3562,11 +3556,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-engrave-note a { font-weight: 600; color: var(--schwarz); text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }   /* = kit .alert__link */
 .ck-engrave-note a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 2px; }
 
-/* Entry anatomy: name → one aligned data list (Artikelnummer, Hersteller, attributes)
-   → empty-engraving note → controls (+ configuration). */
-.ck-item__avail { font-size: var(--text-body-sm); color: var(--text-muted); display: inline-flex; align-items: center; gap: 8px; }
-.ck-item__avail::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
-.ck-item__avail b { color: var(--schwarz); font-weight: 600; }
 
 
 /* "Konfiguration ansehen" — the controls row (edit/remove and Menge live in the price column).
@@ -3615,7 +3604,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-links button:hover { color: var(--teal-600); }
 .ck-links .ck-remove { color: var(--red); }            /* delete = universal red (kit --color-red, 4.9:1 on white); edit stays teal */
 .ck-links .ck-remove:hover { color: var(--red-600); }
-.ck-links__sep { color: var(--graphite-300); }
 
 /* quantity stepper */
 .ck-qty { display: inline-flex; align-items: center; border: 1px solid var(--graphite-300); border-radius: var(--r-m); height: 40px; background: var(--white); overflow: hidden; }
@@ -3633,7 +3621,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-xsell { margin-top: calc(var(--sp-10) + var(--sp-4)); }   /* no divider (user: „extra divider“) — the space and the „Empfohlen“ heading separate it from the cart */
 .ck-xsell__head { margin-bottom: var(--sp-5); }
 .ck-xsell__title { font-size: var(--text-h3); font-weight: 700; color: var(--schwarz); letter-spacing: -0.015em; }
-.ck-xsell__sub { font-size: var(--text-body-sm); color: var(--text-muted); margin-top: 4px; }
 /* Fixed 5 tracks (= XSELL_N) so a card keeps its 1/5 width when fewer remain —
    auto-fit stretched a lone card across the full row (huge image). Desktop only;
    ≤1023px this becomes the swipe carousel below. */
@@ -3657,8 +3644,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .pcard__pricerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .pcard__ab { font-size: var(--text-body); font-weight: 400; color: var(--ink-60); }
 .pcard__price { font-size: var(--text-h4); font-weight: 800; color: var(--schwarz); }
-.pcard__price--sale { color: var(--red-default); }
-.pcard__uvp { font-size: var(--text-body-sm); color: var(--red); text-decoration: line-through; }
 .pcard__cart { margin-top: auto; padding-top: var(--sp-4); display: flex; align-items: stretch; gap: var(--sp-2); }
 .pcard__cart .ck-xadd { flex: 1 1 auto; min-width: 0; }
 /* While confirming ("Hinzugefügt"), collapse the stepper so the button is full-width
@@ -3874,14 +3859,6 @@ h1, h2, h3, h4, h5, h6, p { margin: 0; }
 .ck-voucher__msg.is-err { color: var(--red-default); }
 
 
-.ck-sum { display: flex; flex-direction: column; }
-.ck-sum__row { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-body-sm); color: var(--text-muted); padding-block: var(--sp-3); }
-/* hairline divider between each summary row (graphite-300 so it reads on the paper-white box) */
-.ck-sum__row + .ck-sum__row { border-top: 1px solid var(--graphite-300); }
-.ck-sum__row span:last-child { font-variant-numeric: tabular-nums; color: var(--schwarz); }
-.ck-sum__row[hidden] { display: none; }   /* display:flex would otherwise override [hidden] */
-/* DS cart pattern: saving label black, amount green */
-.ck-sum__row.is-discount span:last-child { color: var(--green-text); font-weight: 700; }
 
 /* ---- Sale & savings ------------------------------------------------------
    No per-item sale badge (user: removed the "−X %" label) — a sale line shows its struck-through regular price
