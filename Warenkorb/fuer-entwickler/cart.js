@@ -66,7 +66,7 @@
     // shipping date (as the checkout): the order ships once its last product is ready → latest start – latest end
     var s0 = '', s1 = '';
     items.forEach(function (it) { var p = (it.dataset.ship || '').split('/'); if (p.length === 2) { if (p[0] > s0) s0 = p[0]; if (p[1] > s1) s1 = p[1]; } });
-    $$('[data-ship-date]').forEach(function (el) { el.innerHTML = s0 ? shipDay(s0) + ' – ' + shipDay(s1, true) : ''; el.parentElement.hidden = !s0; });
+    $$('[data-ship-date]').forEach(function (el) { el.innerHTML = s0 ? shipDay(s0) + ' – ' + shipDay(s1) : ''; el.parentElement.hidden = !s0; });
 
     var saleDisc    = wasSub - sub;                         // saved through sale prices
     var voucherDisc = voucher ? sub * voucher.pct : 0;      // voucher on the discounted subtotal
@@ -88,7 +88,7 @@
     set('#ckTotal', euro(total));
     set('#ckStickyTotal', euro(total));
     var shipEl = $('#ckShipCost');
-    if (shipEl) { shipEl.textContent = euro(ship); shipEl.classList.toggle('ck-sum__free', ship === 0); }   // green only when free
+    if (shipEl) shipEl.textContent = euro(ship);   // black like every amount; green stays for the saving
 
     // savings callout (total band) + mobile sticky bar
     var saveBox = $('#ckSave');
@@ -137,10 +137,9 @@
   }
 
   function set(sel, txt) { var el = $(sel); if (el) el.textContent = txt; }
-  function shipDay(iso, year) {   // „Di., 01.12.“ (+ year on the end date)
+  function shipDay(iso) {   // „Di., 01.12.“ — no year: shipping is days away, the year only cluttered the row (user, 2026-12-22)
     var d = new Date(iso + 'T12:00:00'), p = function (n) { return (n < 10 ? '0' : '') + n; };
-    return ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'][d.getDay()] + ', ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' +
-      (year ? '<span class="ck-ship-year">' + d.getFullYear() + '</span>' : '');   // the year drops where the line is too narrow (CSS)
+    return ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'][d.getDay()] + ', ' + p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.';
   }
   function set_(root, sel, txt) { var el = $(sel, root); if (el) el.textContent = txt; }
 
@@ -253,7 +252,8 @@
   new MutationObserver(function () { decorateZoom(document); }).observe(document.body, { childList: true, subtree: true });
 
   // Free shipping: every .ck-shipbar (the side cart's bar under the title + the order summary's card) shows the same state —
-  // one sentence "status · detail", the bottom edge fills with the order value (--share); reached: badge on the truck, the saving.
+  // one sentence "status · detail", the bottom edge fills with the order value (--share); reached: badge on the truck and the
+  // struck shipping price („statt 4,95 €“) — never a second „Sie sparen“ next to the total's
   function updateShip(total) {
     var reached = total >= FREE_SHIP;
     var share = reached ? 1 : Math.max(0.06, total / FREE_SHIP);
@@ -261,18 +261,17 @@
       bar.classList.toggle('is-reached', reached);
       bar.style.setProperty('--share', share.toFixed(4));
       $('.ck-shipbar__t', bar).innerHTML = reached
-        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b><span class="ck-shipbar__full"> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__short"> (DE + AT)</span></span><span class="ck-shipbar__l2">Sie sparen <b>' + euro(SHIP_COST) + '</b></span><span class="ck-shipbar__was"><span class="ck-sr">statt </span><s>' + euro(SHIP_COST) + '</s></span>'
+        ? '<span class="ck-shipbar__l1"><b>Gratis Versand</b><span class="ck-shipbar__full"> nach Deutschland &amp; Österreich</span><span class="ck-shipbar__short"> (DE + AT)</span></span><span class="ck-shipbar__l2"><span class="ck-sr">statt </span><s>' + euro(SHIP_COST) + '</s></span><span class="ck-shipbar__was"><span class="ck-sr">statt </span><s>' + euro(SHIP_COST) + '</s></span>'
         : '<span class="ck-shipbar__l1">Noch <b>' + euro(FREE_SHIP - total) + '</b> bis zum Gratisversand</span><span class="ck-shipbar__l2">ab ' + FREE_SHIP + ' € · DE + AT</span>';
       $('.ck-shipbar__goal', bar).textContent = '';
       fitShip(bar);
     });
   }
-  // phones, narrow bars („(DE + AT)“), reached: one line with the struck shipping price when status and price fit side by side
-  var shipPhone = window.matchMedia('(max-width: 47.99rem)');
+  // reached: one line — status left, the struck shipping price right — wherever both fit side by side (user, 2026-12-22: every bar)
   function fitShip(bar) {
-    var t = $('.ck-shipbar__t', bar), s = $('.ck-shipbar__short', bar);
+    var t = $('.ck-shipbar__t', bar);
     bar.classList.remove('is-one-line');
-    if (!shipPhone.matches || !t || !s || !bar.classList.contains('is-reached') || !t.clientWidth || getComputedStyle(s).display === 'none') return;
+    if (!t || !bar.classList.contains('is-reached') || !t.clientWidth) return;
     bar.classList.add('is-one-line');
     if (t.scrollWidth > t.clientWidth + 0.5) bar.classList.remove('is-one-line');
   }

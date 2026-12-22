@@ -597,20 +597,19 @@
 .ck-total__line--save[hidden] { display: none; }
 .ck-stickybar__save { font-size: var(--text-caption); font-weight: 700; color: var(--green-text); }
 .ck-stickybar__save:empty { display: none; }
-.ck-sum__free { color: var(--green-text); font-weight: 700; }
 
 /* full-bleed tinted total band */
 .ck-total { margin: var(--sp-4) calc(-1 * var(--ck-pad)) 0; padding: var(--sp-4) var(--ck-pad);
   background: var(--teal-5); border-top: 1px solid var(--graphite-300); }
 .ck-total__main { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); }
 /* receipt order (user, 2026-12-17): the total + what it includes under a hairline, after the shipping rows.
-   One rhythm, measured on the text ink (user: audit the gaps and paddings): 16px between the groups (band edge ↔ card,
-   Versandkosten ↔ hairline ↔ Gesamtsumme, Sie sparen ↔ band edge), 12px inside a group (card ↔ Versandkosten,
+   One rhythm, measured baseline → cap height (user, 2026-12-22: „alignment issues“): 16px between the groups (band edge ↔ card,
+   card ↔ Versandkosten, DHL-Versand ↔ hairline ↔ Gesamtsumme, Sie sparen ↔ band edge), 12px between the rows of a group (Versandkosten ↔ DHL-Versand,
    Gesamtsumme ↔ inkl. USt. ↔ Sie sparen). The values make up for each font's line leading. */
-.ck-total__sum { margin-top: 14px; padding-top: 7px; border-top: 1px solid var(--graphite-300); }
-.ck-summary .ck-total { padding-bottom: 12px; }
-.ck-total > .ck-total__lines { margin-top: 7px; }
-.ck-total__sum .ck-total__lines { margin-top: 2.5px; gap: 2.5px; }
+.ck-total__sum { margin-top: 11px; padding-top: 8px; border-top: 1px solid var(--graphite-300); }   /* DHL-Versand ↔ hairline ↔ Gesamtsumme: 16 / 16 */
+.ck-summary .ck-total { padding-bottom: 10px; }   /* Sie sparen ↔ band edge: 16 */
+.ck-total > .ck-total__lines { margin-top: 11px; }   /* card ↔ Versandkosten: 16 (the card is its own group) */
+.ck-total__sum .ck-total__lines { margin-top: 0; gap: 2px; }   /* Gesamtsumme ↔ inkl. USt. ↔ Sie sparen: 12 / 12 */
 .ck-summary .ck-shipbar__t { position: relative; top: -1px; }   /* the card's text sat 1.7px low (15 / 13.3px); the icon stays centred */
 /* total line as the kit cart page (.nx-csum__row--total): label and amount both 20px / 700 — proportional to the 18px title
    and the 14px lines below; fits the 20rem summary column on every width */
@@ -620,24 +619,23 @@
 .ck-total__lines { margin-top: var(--sp-3); display: flex; flex-direction: column; gap: 8px; }
 .ck-total__line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-total__line > span:last-child { color: var(--schwarz); font-weight: 600; font-variant-numeric: tabular-nums; }
-.ck-total__line .ck-sum__free { color: var(--green-text); }
 /* "Versandkosten" links to the shipping terms (Zahlung & Versand) — kit text link: teal, regular, underlined */
 .ck-ship-link { color: var(--teal); font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .ck-ship-link:hover { color: var(--teal-600); }
-/* delivery line under „Versandkosten“: carrier + SHIPPING date („DHL-Versand: Di., 01.12. – Do., 03.12.2026“ — „Versand“ so it is
-   never read as a delivery date; one line, below 17rem the year drops) —
-   the carrier is delivery info, not part of the cost label; never in the amounts column */
+/* shipping date row under „Versandkosten“ (user, 2026-12-22: as a full-width line and as a caption it broke the rhythm — lead UI):
+   a normal detail row like „inkl. 19% USt.“ — „DHL-Versand“ left, the SHIPPING date right in the amounts column („Versand“ so it is
+   never read as a delivery date); same size, same 12px step; no year (user: „cramped and cluttered“ — the short date leaves air) */
 .ck-total__line:has(.ck-ship-date), .ck-drawer__line:has(.ck-ship-date) { display: grid; grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline; gap: 0 var(--sp-4); }   /* line 1: „Versandkosten“ ↔ amount · line 2: the delivery line, full width */
+  align-items: baseline; gap: 0 var(--sp-4); }   /* row 1: „Versandkosten“ ↔ amount · row 2: „DHL-Versand“ ↔ date */
 :is(.ck-total__line, .ck-drawer__line):has(.ck-ship-date) > .ck-ship-label { display: contents; }
 :is(.ck-total__line, .ck-drawer__line):has(.ck-ship-date) > span:last-child { grid-row: 1; grid-column: 2; white-space: nowrap; }
 :is(.ck-total__line, .ck-drawer__line) .ck-ship-link { grid-row: 1; grid-column: 1; justify-self: start; }
 :is(.ck-total__line, .ck-drawer__line) .ck-ship-date { grid-row: 2; grid-column: 1 / -1; }
-:is(.ck-total__line, .ck-drawer__line):has(.ck-ship-date) { container: ckship / inline-size; }
-@container ckship (max-width: 17rem) { .ck-ship-year { display: none; } }   /* 272px line: narrower → „… Do., 03.12.“ */
-.ck-ship-date { display: block; margin-top: .125rem; font-size: var(--text-body-sm); color: var(--graphite-700); }
+.ck-ship-date { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-4); margin-top: .0625rem;   /* 12px baseline → cap height, as every row pair */
+  font-size: var(--text-body-sm); color: var(--text-muted); }
 .ck-ship-date[hidden] { display: none; }
-.ck-ship-date b { font-weight: 600; color: var(--schwarz); white-space: nowrap; }
+.ck-ship-date b { font-weight: 400; color: var(--schwarz); white-space: nowrap; font-variant-numeric: tabular-nums; }   /* black but regular: bold stays for money (lead UI audit, 2026-12-22) */
+.ck-drawer__line .ck-ship-date b { font-weight: 400; color: inherit; }   /* side cart: = its regular grey amounts */
 
 .ck-checkout { width: 100%; justify-content: center; margin-top: var(--sp-4); }
 /* "oder" separator between the two checkout CTAs */
@@ -760,6 +758,7 @@ html { scrollbar-gutter: stable; }
 .ck-shipbar__goal:empty { display: none; }
 /* one sentence: status · detail; the detail is one unit (never „· ab“ / „99 €“ on two lines) — it stays on the line or drops below whole */
 .ck-shipbar__l2 { color: var(--text-muted); white-space: nowrap; }
+.ck-shipbar__l2 s { text-decoration-thickness: 1px; }   /* reached, two-line fallback: struck „4,95 €“ („statt“ only for screen readers) */
 .ck-shipbar__l2::before { content: " · "; }
 /* reached: the long status stays whole (no break inside „Deutschland & Österreich“) — the saving takes its own line */
 .ck-shipbar.is-reached .ck-shipbar__l2 { display: block; }
@@ -776,8 +775,8 @@ html { scrollbar-gutter: stable; }
 /* the same when „Zubehör ansehen“ takes the right side: status line + detail line next to the link */
 .ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2 { display: block; }
 .ck-shipbar:has(.ck-shipbar__more:not([hidden])) .ck-shipbar__l2::before { content: none; }
-/* phones, narrow bars, reached (user chose this, 2026-12-17): one line — „Gratis Versand (DE + AT)“ left, the saved shipping as a struck
-   „4,95 €“ right (read „statt 4,95 €“) instead of a second „Sie sparen“ line; cart.js sets .is-one-line only where both fit */
+/* reached, every bar (user, 2026-12-17 phones → 2026-12-22 everywhere): one line — „Gratis Versand (DE + AT)“ left, the saved shipping
+   as a struck „4,95 €“ right (read „statt 4,95 €“), no second „Sie sparen“; cart.js sets .is-one-line only where both fit */
 .ck-shipbar__was { display: none; flex: none; margin-left: auto; padding-left: var(--sp-3); color: var(--text-muted); white-space: nowrap; }
 .ck-shipbar.is-one-line .ck-shipbar__t { display: flex; align-items: baseline; }
 .ck-shipbar.is-one-line .ck-shipbar__l1 { flex: none; }
